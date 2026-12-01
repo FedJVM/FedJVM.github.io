@@ -1,0 +1,132 @@
+<h1>Rejections are data, not crashes</h1>
+<p class="lead">When a request breaks a rule, most Java services throw, log a stack trace and send a vague error. This article argues that a rejected request is a fact worth keeping: which rule, at which level, by whom and when. It covers exceptions versus result types in Java, sealed outcome types with exhaustive <code>switch</code>, mapping to RFC 9457 problem details, and using rejections as evidence.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>A rejection should carry a stable rule id and a constraint level, not just a message.</li>
+    <li>Use exceptions to abort deep inside construction; convert them to a sealed outcome type where a caller has to decide what to do.</li>
+    <li>An exhaustive <code>switch</code> over a sealed outcome makes "forgot to handle the failure" a compile error.</li>
+    <li>Map levels, not individual rules, to HTTP statuses, and return RFC 9457 problem details carrying the rule id.</li>
+    <li>Publish rejections as facts. Repeated rule violations are some of the best evidence of cheating or abuse you will ever get.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem with throwing and forgetting</h2>
+<p>Keystone's design audit describes the old behaviour plainly: constraint violations threw <code>IllegalArgumentException</code>, which reached clients as a generic 500 error and was never recorded. A player who tried to teleport across the map, or fire faster than the weapon allows, got the same response as a server bug, and left no trace. The anti-cheat system that was supposed to count repeated violations had nothing to count.</p>
+<p>That is two failures in one. The client cannot tell what it did wrong, so it cannot fix it or explain it to a user. And the server throws away the most useful signal it has about bad behaviour.</p>
+
+<div class="callout callout-design">
+  <p class="callout-title">Design rule R4</p>
+  <p>Constraint failures are data, not crashes. A rejected intent is itself a typed fact (which rule, which level, by whom, when). It is returned to the caller as a precise error and recorded as evidence.</p>
+</div>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>A good referee does not just blow the whistle. They say which rule was broken, they write it in the match report, and if the same player keeps doing it, the report shows a pattern. A rejection in Keystone works the same way: a named rule for the player, an entry in the report for the officials.</p>
+</div>
+
+<h2 id="shape-of-a-rejection">The shape of a rejection</h2>
+<p>Keystone builds rejections from three small types. A <code>RuleId</code> enum names every rule and knows its level and a one-sentence description. A <code>Rejection</code> record pairs a rule with a detail message for this specific case. A <code>RejectionFact</code> adds the actor, the resource and the time, which turns a refusal into evidence.</p>
+<pre><code class="language-java">public enum ConstraintLevel { FIELD, AGGREGATE, LIFECYCLE, AUTHORIZATION }
+
+public record Rejection(RuleId rule, String detail) {
+    public ConstraintLevel level() {
+        return rule.level();
+    }
+}
+
+public record RejectionFact(Actor actor, ResourceRef resource, Rejection rejection, Instant rejectedAt) {}</code></pre>
+<p>These are simplified from Keystone's rule types. The important decision is the enum. Free-text error codes drift, get misspelt and cannot be enumerated. An enum can be listed (Keystone publishes all 68 rules at <code>GET /api/v1/rules</code>), switched over, and used as a key in tests: "this input must fail with <code>WEAPON_COOLDOWN</code>" is a much stronger assertion than "this input must fail".</p>
+
+<h2 id="exceptions-or-results">Exceptions or result types?</h2>
+<p>Java offers two ways to report failure, and both have a place.</p>
+<p><strong>Exceptions</strong> are the only way to stop a constructor. When a compact constructor finds a speed over the limit, it must throw, or a bad object exists. They also unwind deep call stacks cheaply in code terms: a geometry check six calls down does not need to thread a result back through every frame.</p>
+<p><strong>Result types</strong> make failure part of the method signature. A caller cannot ignore a return value it has to unpack, and the compiler can check that every case is handled. They suit the points where a decision is made: send a socket message or not, count a rejection or not.</p>
+<p>Keystone uses both, with a clear boundary. Inside the domain, checks throw a single <code>ConstraintViolation</code> exception that carries a <code>RuleId</code>. It is created without a stack trace, because it is an expected outcome rather than a bug, which also makes it cheap enough to throw inside the game loop. At the point where an intent is submitted, the governor catches it, publishes the fact and returns a sealed outcome instead.</p>
+<figure class="figure">
+  <img src="/site/diagrams/rejections-are-data-rejection-flow.svg" alt="A ConstraintViolation is caught by the governor and sent two ways: to the caller as problem details and to anti-cheat as a RejectionFact" width="960" height="520" loading="lazy" decoding="async">
+  <figcaption>One failure serves two readers: the caller gets a precise answer, and the evidence trail gets a fact.</figcaption>
+</figure>
+
+<div class="callout callout-java">
+  <p class="callout-title">The Java idea</p>
+  <p>A <code>RuntimeException</code> subclass can call the four-argument constructor with <code>writableStackTrace</code> set to <code>false</code>. Filling in a stack trace is the expensive part of throwing; skipping it makes an exception used for control flow close to free. Do this only for exceptions that represent expected outcomes, never for bugs.</p>
+</div>
+
+<p>In Keystone the exception is a small final class. Simplified:</p>
+<pre><code class="language-java">public final class ConstraintViolation extends RuntimeException {
+    private final RuleId rule;
+    private final String detail;
+
+    public ConstraintViolation(RuleId rule, String detail) {
+        super(rule.name() + ": " + detail, null, false, false);
+        this.rule = rule;
+        this.detail = detail;
+    }
+
+    public Rejection toRejection() {
+        return new Rejection(rule, detail);
+    }
+}</code></pre>
+
+<h2 id="sealed-outcomes">Sealed outcomes and exhaustive switch</h2>
+<p>The outcome type has exactly two cases, and the <code>permits</code> clause says so:</p>
+<pre><code class="language-java">public sealed interface IntentOutcome&lt;T&gt; permits Accepted, Rejected {
+    record Accepted&lt;T&gt;(T result) implements IntentOutcome&lt;T&gt; {}
+    record Rejected&lt;T&gt;(Rejection rejection) implements IntentOutcome&lt;T&gt; {}
+}
+
+switch (arena.submitIntent(matchId, player, frame)) {
+    case Accepted&lt;Integer&gt; accepted -&gt; send(QUEUED, new IntentReceipt(accepted.result()));
+    case Rejected&lt;Integer&gt; rejected -&gt; send(REJECTION, RejectionView.of(rejected.rejection()));
+}</code></pre>
+<p>This mirrors how Keystone's WebSocket handler responds to a game frame. There is no <code>default</code> branch, and none is needed: the compiler knows the two cases are the only ones. If someone later adds a third outcome, say <code>Deferred</code>, every switch like this one stops compiling until it decides what to do. Compare that with a boolean flag plus a nullable error field, where forgetting the failure branch is silent.</p>
+<p>Record patterns can go one step further and destructure in the case label, for example <code>case Rejected(Rejection(var rule, var detail))</code>, when the handler only needs the parts.</p>
+
+<h2 id="problem-details">Mapping to RFC 9457 problem details</h2>
+<p>Over HTTP, a rejection becomes a <code>application/problem+json</code> response as defined by RFC 9457, the standard format for machine-readable HTTP errors. Spring's <code>ProblemDetail</code> class builds it. Keystone sets the <code>type</code> to a stable URN per rule, the <code>title</code> to the rule's description, the <code>detail</code> to the specific message, and adds <code>ruleId</code> and <code>level</code> as extension members.</p>
+<pre><code class="language-json">{
+  "type": "urn:keystone:rule:PARTNER_ORIGIN_FORMAT",
+  "title": "Partner origins are https hosts without wildcard, path, query or credentials",
+  "status": 422,
+  "detail": "partner origin requires the https scheme",
+  "ruleId": "PARTNER_ORIGIN_FORMAT",
+  "level": "FIELD"
+}</code></pre>
+<p>The status code comes from the level, in one switch: field and aggregate failures are 422 Unprocessable Content, lifecycle failures are 409 Conflict, and authorization failures are 401 when credentials are missing, invalid or expired, otherwise 403. Because the switch is over the level enum and has no default, adding a rule never needs new mapping code, and adding a level forces a decision.</p>
+<p>A simplified version of that switch:</p>
+<pre><code class="language-java">static HttpStatus statusFor(RuleId rule) {
+    return switch (rule.level()) {
+        case FIELD, AGGREGATE -&gt; HttpStatus.UNPROCESSABLE_CONTENT;
+        case LIFECYCLE -&gt; HttpStatus.CONFLICT;
+        case AUTHORIZATION -&gt; UNAUTHENTICATED_RULES.contains(rule) ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN;
+    };
+}</code></pre>
+
+<h2 id="rejections-as-evidence">Rejections as anti-cheat evidence</h2>
+<p>Every rejection that passes through Keystone's mutation gateway or intent submission is published as a <code>RejectionFact</code> on an internal event topic. The anti-cheat governor subscribes. It ignores lifecycle and authorization failures (an expired session is not cheating) and counts field and aggregate failures by a player inside a match: speed over the limit, firing during cooldown, hits that do not match the server's raycast, shots through walls.</p>
+<figure class="figure">
+  <img src="/site/diagrams/rejections-are-data-level-to-http-status.svg" alt="Table of constraint levels with example rules: field and aggregate return 422 and count as evidence; lifecycle 409 and authorization 401 or 403 do not" width="960" height="414" loading="lazy" decoding="async">
+  <figcaption>The level alone decides both the HTTP status and whether anti-cheat counts the rejection.</figcaption>
+</figure>
+<p>Each counted rejection becomes an evidence item with a severity that grows with the count. When the count reaches the policy threshold, five by default and adjustable by operators, the match is quarantined and a verdict case opens for human review. The evidence trail names the rules, so a moderator sees "<code>SHOT_OCCLUDED</code>, rejection #4" rather than "suspicious activity".</p>
+<p>This is where R4 pays for itself. The same data structure serves the player who needs to know why a request failed, the client developer who needs a stable code to handle, the test suite that asserts a specific rule, and the moderator who needs evidence.</p>
+
+<div class="callout callout-try">
+  <p class="callout-title">Try it</p>
+  <p>In the <a href="/site/keystone/demo/">live demo</a>, send a movement that is too fast or fire twice in a row and watch the rejection arrive with its rule id. The <a href="/site/keystone/tutorials/follow-a-change-end-to-end/">follow a change end to end</a> tutorial traces a refused request through each layer.</p>
+</div>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>A public rule catalogue tells attackers exactly which checks exist. Keystone accepts that, because the checks are enforced on the server and knowing them does not help bypass them. If your rules include secret heuristics, keep those out of the public catalogue and report them with a generic id.</p>
+</div>
+<p>Using an exception internally means a careless <code>catch (RuntimeException e)</code> can swallow a rejection; keep catch sites few and specific. Detail messages are written for developers and are not localised; clients should key their own text off the rule id. And counting rejections is only one signal. A careful cheater who stays just inside every limit produces no rejections at all, which is why Keystone also scores behaviour from telemetry.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Should validation errors be checked exceptions?</summary><p>Checked exceptions force every caller to declare or handle them, which spreads through lambdas and streams awkwardly. An unchecked exception inside the domain, converted to a sealed result type at decision points, gives you the compiler's help where it matters without the noise.</p></details>
+<details><summary>Why return 422 rather than 400 for a broken rule?</summary><p>400 usually means the request could not be parsed. 422 means it was understood but breaks a rule. Keystone uses its encoding rule for unreadable JSON and 422 for well-formed requests that fail a field or aggregate rule, so clients can tell the two apart.</p></details>
+<details><summary>Do I need an event bus to record rejections?</summary><p>No. The essential step is to turn each rejection into a record with actor, resource, rule and time, and to send it somewhere durable. An event topic keeps the anti-cheat code decoupled from every governor, but a simple append to a table works too.</p></details>
+<details><summary>How many rule ids is too many?</summary><p>Aim for one per rule a client or moderator would want to distinguish. Keystone has 68 across four levels. If two failures always get the same handling and the same explanation, they can share an id.</p></details>

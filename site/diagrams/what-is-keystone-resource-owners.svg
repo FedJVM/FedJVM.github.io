@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="what-is-keystone-resource-owners-title what-is-keystone-resource-owners-desc">
+  <title id="what-is-keystone-resource-owners-title">Resources and their single owners</title>
+  <desc id="what-is-keystone-resource-owners-desc">Six governors in Keystone each own one family of resources: asset and bundle, arena, anti-cheat, federation, economy ledger, and social graph with matchmaking. Only the owner writes; everyone else asks it.</desc>
+  <defs>
+    <linearGradient id="what-is-keystone-resource-owners-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="what-is-keystone-resource-owners-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="what-is-keystone-resource-owners-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="20" fill="url(#what-is-keystone-resource-owners-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONE OWNER PER RESOURCE</text>
+    <rect x="40" y="80" width="330" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="112" fill="#ffffff" font-size="16" font-weight="700">Asset and bundle governor</text>
+    <text x="445" y="100" fill="#9fb6cc" font-size="13" text-anchor="middle">writes</text>
+    <line x1="372" y1="110" x2="516" y2="110" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-resource-owners-arrow)"/>
+    <rect x="520" y="80" width="400" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="544" y="112" fill="#d6e2ee" font-size="15">Games, rulesets, releases</text>
+    <rect x="40" y="144" width="330" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="176" fill="#ffffff" font-size="16" font-weight="700">Arena governor</text>
+    <text x="445" y="164" fill="#9fb6cc" font-size="13" text-anchor="middle">writes</text>
+    <line x1="372" y1="174" x2="516" y2="174" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-resource-owners-arrow)"/>
+    <rect x="520" y="144" width="400" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="544" y="176" fill="#d6e2ee" font-size="15">Live matches: positions, health, ammo</text>
+    <rect x="40" y="208" width="330" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="240" fill="#ffffff" font-size="16" font-weight="700">Anti-cheat governor</text>
+    <text x="445" y="228" fill="#9fb6cc" font-size="13" text-anchor="middle">writes</text>
+    <line x1="372" y1="238" x2="516" y2="238" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-resource-owners-arrow)"/>
+    <rect x="520" y="208" width="400" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="544" y="240" fill="#d6e2ee" font-size="15">Telemetry, trust scores, verdicts</text>
+    <rect x="40" y="272" width="330" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="304" fill="#ffffff" font-size="16" font-weight="700">Federation governor</text>
+    <text x="445" y="292" fill="#9fb6cc" font-size="13" text-anchor="middle">writes</text>
+    <line x1="372" y1="302" x2="516" y2="302" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-resource-owners-arrow)"/>
+    <rect x="520" y="272" width="400" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="544" y="304" fill="#d6e2ee" font-size="15">Partner sites, branding, embed sessions</text>
+    <rect x="40" y="336" width="330" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="368" fill="#ffffff" font-size="16" font-weight="700">Economy ledger governor</text>
+    <text x="445" y="356" fill="#9fb6cc" font-size="13" text-anchor="middle">writes</text>
+    <line x1="372" y1="366" x2="516" y2="366" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-resource-owners-arrow)"/>
+    <rect x="520" y="336" width="400" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="544" y="368" fill="#d6e2ee" font-size="15">Inventories, currency, trades, royalties</text>
+    <rect x="40" y="400" width="330" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="432" fill="#ffffff" font-size="16" font-weight="700">Social graph, matchmaking</text>
+    <text x="445" y="420" fill="#9fb6cc" font-size="13" text-anchor="middle">writes</text>
+    <line x1="372" y1="430" x2="516" y2="430" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-resource-owners-arrow)"/>
+    <rect x="520" y="400" width="400" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="544" y="432" fill="#d6e2ee" font-size="15">Accounts, skill ratings, match tickets</text>
+    <text x="40" y="490" fill="#9fb6cc" font-size="15">Rule R1: anyone else who wants a change sends an intent to the owner.</text>
+  </g>
+</svg>

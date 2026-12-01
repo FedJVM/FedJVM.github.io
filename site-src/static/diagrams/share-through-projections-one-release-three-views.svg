@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="share-through-projections-one-release-three-views-title share-through-projections-one-release-three-views-desc">
+  <title id="share-through-projections-one-release-three-views-title">One Release, three view records</title>
+  <desc id="share-through-projections-one-release-three-views-desc">The Release domain record holds its id, owning studio, version, all files with a lite flag, and its sealed state. StudioReleaseView, PartnerReleaseView and BootManifestView are each projected from it with only the fields that consumer needs; the boot manifest adds computed download URLs and exists only for a live release.</desc>
+  <defs>
+    <linearGradient id="share-through-projections-one-release-three-views-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="share-through-projections-one-release-three-views-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="share-through-projections-one-release-three-views-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="20" fill="url(#share-through-projections-one-release-three-views-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONE RELEASE, THREE VIEWS</text>
+    <rect x="40" y="80" width="320" height="360" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="114" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Release</text>
+    <text x="64" y="138" fill="#9fb6cc" font-size="13">domain record, never on the wire</text>
+    <text x="64" y="178" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">id</text>
+    <text x="64" y="208" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">studioId</text>
+    <text x="64" y="238" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">version</text>
+    <text x="64" y="268" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">files (all, lite flag)</text>
+    <text x="64" y="298" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">state</text>
+    <text x="64" y="328" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">  signature</text>
+    <text x="64" y="358" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">  partners (when live)</text>
+    <text x="440" y="125.0" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">of(...)</text>
+    <line x1="362" y1="139.0" x2="516" y2="139.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#share-through-projections-one-release-three-views-arrow)"/>
+    <rect x="520" y="80" width="400" height="110" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="544" y="114" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">StudioReleaseView</text>
+    <text x="544" y="142" fill="#c8d6e4" font-size="14">releaseId, version, state, fileCount,</text>
+    <text x="544" y="166" fill="#c8d6e4" font-size="14">liteBytes, signature, partnerIds</text>
+    <text x="440" y="245.0" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">of(...)</text>
+    <line x1="362" y1="259.0" x2="516" y2="259.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#share-through-projections-one-release-three-views-arrow)"/>
+    <rect x="520" y="205" width="400" height="100" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="544" y="239" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">PartnerReleaseView</text>
+    <text x="544" y="267" fill="#c8d6e4" font-size="14">version, state,</text>
+    <text x="544" y="291" fill="#c8d6e4" font-size="14">liteFiles: name, integrity</text>
+    <text x="440" y="370.0" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">of(...)</text>
+    <line x1="362" y1="384.0" x2="516" y2="384.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#share-through-projections-one-release-three-views-arrow)"/>
+    <rect x="520" y="320" width="400" height="120" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="544" y="354" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">BootManifestView</text>
+    <text x="544" y="382" fill="#c8d6e4" font-size="14">version, files: name, url, integrity</text>
+    <text x="544" y="406" fill="#c8d6e4" font-size="14">url computed by a link signer; live only</text>
+    <text x="40" y="476" fill="#9fb6cc" font-size="15">studioId never leaves the domain; no view is a field-by-field copy of the record.</text>
+  </g>
+</svg>

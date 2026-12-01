@@ -1,0 +1,29 @@
+<header class="demo-header">
+  <h1>Keystone live demo: watch a Java server referee a game</h1>
+  <p>A short story in six chapters. Press the buttons and the people in the story act through Keystone's real API. Each step is explained in plain English, and you can tick <strong>Show the HTTP requests</strong> to see exactly what was sent and received.</p>
+  <div class="server-status" data-state="checking" role="status" aria-live="polite">
+    <span class="server-status-dot" aria-hidden="true"></span>
+    <p class="server-status-text">Looking for a Keystone server at <code>http://localhost:8080</code>…</p>
+    <button type="button" hidden>Check again</button>
+  </div>
+  <div class="callout callout-try">
+    <p class="callout-title">How this works</p>
+    <p>This page is static and hosted on GitHub Pages. The demo runs in your browser and sends requests to a Keystone server on <strong>your own machine</strong> at <code>http://localhost:8080</code>. Start it with <code>cd keystone &amp;&amp; mvn spring-boot:run</code> (see <a href="/site/keystone/tutorials/run-keystone-locally/">Run Keystone locally</a>). Use Chrome, Edge or Firefox; Chrome may ask whether this site may reach devices on your local network, which you need to allow. Running on another port? Add <code>?server=http://localhost:9090</code> to the address.</p>
+  </div>
+  <ul class="cast demo-cast" aria-label="Who is in the story">
+    <li class="role-developer"><span class="avatar">NS</span><strong>Nebula Studio</strong><p>Makes the game and writes its rules.</p></li>
+    <li class="role-partner"><span class="avatar">AH</span><strong>Arcade Hub</strong><p>A partner website that shows the game to its members.</p></li>
+    <li class="role-portal"><span class="avatar">P</span><strong>Priya</strong><p>Plays on Nebula's own website. You control Priya.</p></li>
+    <li class="role-federated"><span class="avatar">S</span><strong>Sam</strong><p>Plays on Arcade Hub, run by a small autopilot.</p></li>
+    <li class="role-operator"><span class="avatar">M</span><strong>Morgan</strong><p>A Keystone moderator who reviews cheating cases.</p></li>
+  </ul>
+</header>
+<section class="demo-section" aria-label="Interactive demo">
+  <ks-demo><p class="demo-loading">Loading the demo…</p></ks-demo>
+  <noscript><p class="demo-loading">The live demo needs JavaScript. The <a href="/site/keystone/tutorials/follow-a-change-end-to-end/">follow a change end to end</a> lesson walks through the same story in words.</p></noscript>
+</section>
+<section class="demo-after">
+  <h2 id="what-you-are-seeing">What you are seeing</h2>
+  <p>Every chapter is a real conversation between a browser and a Java server that owns the data. The studio cannot make a release live before it is signed, the partner cannot set gravity outside the platform's bounds, a speed hack is refused because an over-limit movement cannot be represented as a Java value, and five refusals in one match void it. Each refusal names the rule it broke.</p>
+  <p>The <a href="/site/keystone/tutorials/follow-a-change-end-to-end/">last lesson of the tutorial</a> maps every chapter to the design ideas behind it, and the <a href="/site/keystone/api/">API overview</a> lists the endpoints the demo calls.</p>
+</section>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="rules-are-data-three-rule-layers-title rules-are-data-three-rule-layers-desc">
+  <title id="rules-are-data-three-rule-layers-title">Three layers of rules, shown with gravity</title>
+  <desc id="rules-are-data-three-rule-layers-desc">A number line for the gravity multiplier from 0 to 4. Platform ceilings allow 0.25 to 4.0, and a partner's saved setting must fall inside them. The game ruleset narrows partner gravity to 0.5 to 2.0. A partner that saves 3.0 is accepted, and when a match is created the value is clamped to 2.0 for that game.</desc>
+  <defs>
+    <linearGradient id="rules-are-data-three-rule-layers-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="rules-are-data-three-rule-layers-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="20" fill="url(#rules-are-data-three-rule-layers-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">EACH LAYER BOUNDS THE NEXT: GRAVITY MULTIPLIER</text>
+    <line x1="300" y1="380" x2="900" y2="380" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <line x1="300" y1="374" x2="300" y2="386" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <text x="300" y="408" fill="#9fb6cc" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">0.0</text>
+    <line x1="450" y1="374" x2="450" y2="386" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <text x="450" y="408" fill="#9fb6cc" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">1.0</text>
+    <line x1="600" y1="374" x2="600" y2="386" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <text x="600" y="408" fill="#9fb6cc" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">2.0</text>
+    <line x1="750" y1="374" x2="750" y2="386" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <text x="750" y="408" fill="#9fb6cc" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">3.0</text>
+    <line x1="900" y1="374" x2="900" y2="386" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5"/>
+    <text x="900" y="408" fill="#9fb6cc" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">4.0</text>
+    <text x="40" y="124" fill="#ffffff" font-size="17" font-weight="700">Platform ceilings</text>
+    <text x="40" y="146" fill="#9fb6cc" font-size="14">set by Keystone</text>
+    <rect x="337.5" y="104" width="562.5" height="44" rx="10" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="618.75" y="132" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">0.25 to 4.0</text>
+    <text x="40" y="194" fill="#ffffff" font-size="17" font-weight="700">Game ruleset</text>
+    <text x="40" y="216" fill="#9fb6cc" font-size="14">set by the developer</text>
+    <rect x="375.0" y="174" width="225.0" height="44" rx="10" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="487.5" y="202" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">0.5 to 2.0</text>
+    <text x="40" y="264" fill="#ffffff" font-size="17" font-weight="700">Partner saves</text>
+    <text x="40" y="286" fill="#9fb6cc" font-size="14">accepted: inside the platform</text>
+    <circle cx="750.0" cy="270" r="11" fill="#f89820"/>
+    <text x="772.0" y="276" fill="#ffffff" font-size="16" font-weight="700">3.0</text>
+    <text x="40" y="334" fill="#ffffff" font-size="17" font-weight="700">Match plays at</text>
+    <text x="40" y="356" fill="#9fb6cc" font-size="14">Math.clamp into the game bounds</text>
+    <circle cx="600.0" cy="340" r="11" fill="#5bd08a"/>
+    <text x="578.0" y="346" fill="#ffffff" font-size="16" font-weight="700" text-anchor="end">2.0</text>
+    <path d="M750.0,284 C750.0,322 660.0,340 616.0,340" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-three-rule-layers-arrow)"/>
+  </g>
+</svg>

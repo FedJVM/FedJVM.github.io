@@ -1,0 +1,181 @@
+<h1>Virtual threads in Java</h1>
+<p class="lead">Virtual threads let a Java server give every request, connection or background job its own thread again, without running out of operating-system threads. This page explains how they work, how to create them, what pinning is and how JDK 24 removed most of it, why you should not pool them, how to limit concurrency, and where they do not help at all.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Virtual threads became a final feature in JDK 21 (<a href="https://openjdk.org/jeps/444">JEP 444</a>). They are ordinary <code>java.lang.Thread</code> objects scheduled by the JDK, not the operating system.</li>
+    <li>When a virtual thread blocks on I/O, a lock or a sleep, it unmounts from its carrier thread, so blocking code becomes cheap again.</li>
+    <li>Since JDK 24 (<a href="https://openjdk.org/jeps/491">JEP 491</a>), <code>synchronized</code> no longer pins a virtual thread to its carrier. A few rare cases still pin.</li>
+    <li>Create one virtual thread per task and never pool them. Limit access to scarce resources with a <code>Semaphore</code>, not a small pool.</li>
+    <li>Virtual threads improve throughput for I/O-bound work. They do nothing for CPU-bound work.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem: threads were too expensive to waste</h2>
+<p>The simplest way to write a server is <strong>thread-per-request</strong>: each request gets a thread, and the code reads top to bottom, calling a database, waiting, calling another service, waiting, then replying. Stack traces make sense, debuggers step through it, and exceptions propagate the normal way.</p>
+<p>The catch is that a classic Java thread is a thin wrapper around an operating-system thread. Each one reserves a large stack (often around a megabyte of address space), and the OS can only juggle a few thousand of them before context switching dominates. A request that spends 95% of its time waiting for I/O still holds a whole OS thread while it waits. So servers cap threads with a pool, and when the pool is full, new requests queue even though the CPU is idle.</p>
+<p>The industry's answer was asynchronous code: callbacks, <code>CompletableFuture</code> chains and reactive streams that release the thread while waiting. That scales, but it splits one logical task across many lambdas, loses useful stack traces and makes debugging harder. Virtual threads take the other route: keep the simple blocking style and make the thread itself cheap.</p>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>Think of a restaurant with ten chefs (carrier threads) and hundreds of orders (virtual threads). When an order is waiting for the oven, the chef puts it down and picks up another one. No chef ever stands still watching an oven, and no order needs its own chef.</p>
+</div>
+
+<h2 id="how-they-work">Platform threads, virtual threads and carriers</h2>
+<p>Since JDK 21 the JDK has two kinds of thread, both represented by <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html"><code>java.lang.Thread</code></a>:</p>
+<ul>
+  <li>A <strong>platform thread</strong> is the classic kind, mapped one to one onto an OS thread for its whole life.</li>
+  <li>A <strong>virtual thread</strong> is a Java object whose stack lives on the heap. The JDK runs it by <strong>mounting</strong> it on a platform thread called its <strong>carrier</strong>. When the virtual thread blocks, the JDK copies the relevant stack frames off the carrier (<strong>unmounting</strong>) and the carrier is free to run another virtual thread. When the blocking operation completes, the virtual thread is scheduled again, possibly on a different carrier.</li>
+</ul>
+<p>The carriers belong to a dedicated <code>ForkJoinPool</code> running in FIFO mode. By default it has as many carriers as there are available processors; the system property <code>jdk.virtualThreadScheduler.parallelism</code> changes that. Most of the JDK's blocking operations, including socket I/O, <code>Thread.sleep</code>, <code>BlockingQueue</code> and <code>java.util.concurrent</code> locks, were reworked so that they unmount instead of blocking the carrier.</p>
+<figure class="figure">
+  <img src="/site/diagrams/virtual-threads-mounting-on-carrier-threads.svg" alt="Parked and runnable virtual threads on the heap above a ForkJoinPool of carrier threads, each carrier backed by one operating-system thread" width="960" height="540" loading="lazy" decoding="async">
+  <figcaption>A virtual thread occupies a carrier only while it runs; once it blocks it unmounts and the carrier picks up the next runnable one.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Aspect</th><th>Platform thread</th><th>Virtual thread</th></tr></thead>
+  <tbody>
+    <tr><td>Backed by</td><td>One OS thread for its whole life</td><td>Any carrier, only while running</td></tr>
+    <tr><td>Stack</td><td>Fixed-size native stack</td><td>Heap objects that grow and shrink</td></tr>
+    <tr><td>Practical count</td><td>Thousands</td><td>Millions</td></tr>
+    <tr><td>Daemon</td><td>Configurable</td><td>Always daemon</td></tr>
+    <tr><td>Priority</td><td>Configurable</td><td>Fixed at <code>NORM_PRIORITY</code></td></tr>
+    <tr><td>Should you pool them?</td><td>Usually</td><td>Never</td></tr>
+  </tbody>
+</table>
+<p>A virtual thread is not faster than a platform thread. Code runs at the same speed on either. The gain is <strong>throughput</strong>: by Little's law, the number of requests in flight equals arrival rate times latency, so if each request waits 200 ms on I/O, handling 10,000 requests a second needs 2,000 concurrent threads. Virtual threads make that number affordable.</p>
+
+<h2 id="creating-virtual-threads">Creating virtual threads</h2>
+<p>There are three common entry points. <code>Thread.ofVirtual()</code> returns a builder, <code>Thread.startVirtualThread</code> is a shortcut, and <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Executors.html"><code>Executors.newVirtualThreadPerTaskExecutor()</code></a> gives existing <code>ExecutorService</code> code a new virtual thread for every submitted task.</p>
+<pre><code class="language-java">Thread worker = Thread.ofVirtual()
+        .name("worker-", 0)
+        .start(() -&gt; System.out.println(Thread.currentThread()));
+worker.join();
+
+Thread quick = Thread.startVirtualThread(() -&gt; sendHeartbeat());
+
+ThreadFactory factory = Thread.ofVirtual().name("fetch-", 0).factory();</code></pre>
+<p>The first line prints something like <code>VirtualThread[#35,worker-0]/runnable@ForkJoinPool-1-worker-1</code>: the virtual thread and the carrier it happens to be mounted on. <code>thread.isVirtual()</code> tells you which kind you have. The public <code>Thread</code> constructors still create platform threads only.</p>
+<p>The executor form is the easiest way to migrate. Since JDK 19, <code>ExecutorService</code> is <code>AutoCloseable</code>, and <code>close()</code> waits for submitted tasks to finish, so a try-with-resources block acts as a simple join:</p>
+<pre><code class="language-java">try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    IntStream.range(0, 10_000).forEach(i -&gt; executor.submit(() -&gt; {
+        Thread.sleep(Duration.ofSeconds(1));
+        return i;
+    }));
+}</code></pre>
+<p>Ten thousand tasks that each block for one second finish in a little over one second on an ordinary laptop. With a fixed pool of 200 platform threads the same loop would take about 50 seconds. That is the whole point: blocking is cheap again, so you can write the plain sequential code you would have written anyway.</p>
+
+<h2 id="pinning">Pinning, and how JDK 24 fixed most of it</h2>
+<p>A virtual thread is <strong>pinned</strong> when it blocks but cannot unmount, so it holds its carrier hostage. If every carrier is pinned, no other virtual thread can run, which can look like a deadlock.</p>
+<p>In JDK 21 to 23, the main cause was <code>synchronized</code>: blocking inside a synchronized method or block, or in <code>Object.wait()</code>, pinned the carrier because the JVM tracked monitor ownership by OS thread. The standard advice was to replace long-held <code>synchronized</code> sections with <code>ReentrantLock</code>.</p>
+<p><a href="https://openjdk.org/jeps/491">JEP 491</a>, delivered in JDK 24, changed the JVM so that virtual threads can acquire, hold and release monitors independently of their carriers. Blocking inside <code>synchronized</code>, and in <code>Object.wait()</code>, now unmounts normally. The JEP says there is no need to migrate <code>synchronized</code> code to <code>ReentrantLock</code> any more, and no need to revert code that was already migrated.</p>
+<p>Pinning still happens in a few situations, all rare in application code:</p>
+<ul>
+  <li>When native code (a <code>native</code> method or the Foreign Function &amp; Memory API) calls back into Java code that blocks.</li>
+  <li>When a virtual thread blocks while loading a class or inside a class initializer (a <code>static</code> block).</li>
+  <li>When it waits for another thread to finish initializing a class.</li>
+</ul>
+<figure class="figure">
+  <img src="/site/diagrams/virtual-threads-pinning-timeline.svg" alt="Two carrier timelines: one where a blocked virtual thread unmounts so another runs, and one where a pinned thread holds the carrier idle" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>Pinning wastes a carrier for the whole wait; since JDK 24 only native frames and class initialization still cause it.</figcaption>
+</figure>
+<p>If you run JDK 21 in production, the old advice still applies. If you run JDK 24 or later, write <code>synchronized</code> where it reads best.</p>
+
+<h2 id="pooling-and-thread-locals">Do not pool them; limit with semaphores</h2>
+<p>A pool exists to share something expensive. Virtual threads are cheap, so pooling them adds a queue and a limit with no benefit. <a href="https://openjdk.org/jeps/444">JEP 444</a> is explicit: create a new virtual thread for every task, and let it die when the task ends.</p>
+<p>Pools were often also used to cap concurrency, for example "at most 20 requests to the payments service at once". With virtual threads, express that limit directly with a <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/Semaphore.html"><code>Semaphore</code></a>. Threads waiting for a permit are parked virtual threads, which cost almost nothing.</p>
+<pre><code class="language-java">private static final Semaphore PAYMENT_PERMITS = new Semaphore(20);
+
+PaymentResult charge(Charge charge) throws InterruptedException {
+    PAYMENT_PERMITS.acquire();
+    try {
+        return paymentClient.charge(charge);
+    } finally {
+        PAYMENT_PERMITS.release();
+    }
+}</code></pre>
+<p>Remember that the limits of downstream resources do not move. If your database connection pool has 30 connections, a million virtual threads still share 30 connections; the rest wait. That is fine, but size pools, timeouts and semaphores for the resource, not the thread count.</p>
+
+<h3>ThreadLocal and scoped values</h3>
+<p>Virtual threads support <code>ThreadLocal</code>, but two habits become expensive. Caching a costly object per thread, such as a formatter, no longer works because every task has a new thread, so every task builds a new object. And a million threads each holding a few thread-local values is a lot of heap. Prefer immutable shared objects (<code>DateTimeFormatter</code> is thread-safe) and pass context explicitly.</p>
+<p>For request context that must flow implicitly, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html"><code>ScopedValue</code></a> was finalized in JDK 25 by <a href="https://openjdk.org/jeps/506">JEP 506</a>. A scoped value is bound for the duration of a call, is immutable while bound and is unbound automatically when the call returns:</p>
+<pre><code class="language-java">static final ScopedValue&lt;String&gt; REQUEST_ID = ScopedValue.newInstance();
+
+void handle(Request request) {
+    ScopedValue.where(REQUEST_ID, request.id()).run(() -&gt; process(request));
+}
+
+void audit(String event) {
+    System.out.println(REQUEST_ID.get() + " " + event);
+}</code></pre>
+
+<h2 id="structured-concurrency">Structured concurrency: still a preview</h2>
+<p>Once threads are cheap, it is natural to fan out: fetch the user and the order in parallel, then combine them. With a plain executor, if one subtask fails the other keeps running, and an interrupt of the parent does not reach the children. <strong>Structured concurrency</strong> ties subtasks to a lexical scope: when the scope closes, every subtask has finished, and a failure in one cancels the others.</p>
+<p>The API, <code>StructuredTaskScope</code>, is <strong>not final</strong>. It was a preview in JDK 21 (<a href="https://openjdk.org/jeps/453">JEP 453</a>) and has been re-previewed in every release since, with API changes along the way. JDK 25 replaced the constructors with static <code>open</code> factory methods, and JDK 27 is the seventh preview (<a href="https://openjdk.org/jeps/533">JEP 533</a>), which changed how <code>join()</code> reports failure. On JDK 27, compiled with <code>--enable-preview --release 27</code>, this works:</p>
+<pre><code class="language-java">Response handle() throws InterruptedException {
+    try (var scope = StructuredTaskScope.open()) {
+        var user = scope.fork(() -&gt; findUser());
+        var order = scope.fork(() -&gt; fetchOrder());
+        scope.join();
+        return new Response(user.get(), order.get());
+    } catch (ExecutionException failed) {
+        throw new IllegalStateException("lookup failed", failed.getCause());
+    }
+}</code></pre>
+<p>Treat code like this as tied to one JDK version. Each preview may change signatures, and preview code must be compiled and run with the flag on the exact release it targets. If you cannot accept that, use the executor pattern above and handle cancellation yourself.</p>
+
+<h2 id="observing">Observing virtual threads</h2>
+<p>Traditional thread dumps from <code>jstack</code> or <code>jcmd &lt;pid&gt; Thread.print</code> list platform threads only; a flat list of a million threads would be useless. Instead, use the newer dump format, which groups threads by the executor or scope that owns them:</p>
+<pre><code class="language-bash">jcmd &lt;pid&gt; Thread.dump_to_file -format=json threads.json
+jcmd &lt;pid&gt; Thread.vthread_scheduler</code></pre>
+<p>The second command, available in recent JDKs, prints the scheduler's state: parallelism, active carriers and queued tasks.</p>
+<p>JDK Flight Recorder has four virtual-thread events. <code>jdk.VirtualThreadPinned</code> is enabled by default with a 20 ms threshold and, since JDK 24, also reports why the thread was pinned. <code>jdk.VirtualThreadStart</code> and <code>jdk.VirtualThreadEnd</code> are off by default because they are high volume. <code>jdk.VirtualThreadSubmitFailed</code> records a failure to start or unpark a thread. Start a recording with <code>java -XX:StartFlightRecording=filename=app.jfr</code> and inspect it with <code>jfr print --events jdk.VirtualThreadPinned app.jfr</code>.</p>
+
+<h2 id="when-not-to-use">When virtual threads do not help</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Good fit</h3><ul>
+    <li>Servers handling many concurrent requests that mostly wait on databases, HTTP calls or files.</li>
+    <li>Background jobs that sleep or poll.</li>
+    <li>Fan-out to several remote services per request.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Poor fit</h3><ul>
+    <li>CPU-bound work such as image processing, compression or number crunching.</li>
+    <li>A handful of long-lived threads, where the cost of platform threads never mattered.</li>
+    <li>Code that blocks inside native calls for long periods.</li>
+  </ul></div>
+</div>
+<p>CPU-bound work is limited by cores, not threads. A thousand virtual threads computing hashes still share the same number of carriers as there are processors, and they add scheduling overhead. Use a fixed pool sized to the core count, parallel streams or the Vector API for that.</p>
+
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>Cheap threads move the bottleneck rather than remove it. A service that used to queue requests in a 200-thread pool may now send ten times as many concurrent queries to its database. Put explicit limits (semaphores, connection pool sizes, timeouts) on every shared downstream resource before switching.</p>
+</div>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the FedJVM case study, runs each live match on its own virtual thread: a plain loop that computes the next tick deadline, sleeps until then and advances the simulation. A thousand matches are a thousand mostly parked virtual threads, and stopping a match is an interrupt. Webhook deliveries to partner sites use a virtual-thread-per-task executor. The article <a href="/site/articles/the-server-is-the-referee/">The server is the referee</a> explains why the server clock is built that way.</p>
+<p>A simplified version of that clock loop:</p>
+<pre><code class="language-java">static Thread startClock(String matchId, Duration tickInterval, Runnable advanceOneTick) {
+    return Thread.ofVirtual().name("arena-clock-" + matchId).start(() -&gt; {
+        long nextDeadline = System.nanoTime();
+        try {
+            while (!Thread.currentThread().isInterrupted()) {
+                nextDeadline += tickInterval.toNanos();
+                advanceOneTick.run();
+                long remainingNanos = nextDeadline - System.nanoTime();
+                if (remainingNanos &gt; 0) {
+                    Thread.sleep(Duration.ofNanos(remainingNanos));
+                }
+            }
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+        }
+    });
+}</code></pre>
+<p>Each <code>Thread.sleep</code> parks the virtual thread, so its carrier serves other matches between ticks, and stopping a match is a single <code>interrupt()</code>.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Which Java version do I need for virtual threads?</summary><p>JDK 21 or later, with no flags, since JEP 444 made them final in JDK 21. JDK 24 or later is better for production code that uses <code>synchronized</code>, because JEP 491 removed pinning in synchronized blocks and in <code>Object.wait()</code>.</p></details>
+<details><summary>Should I replace my thread pools with virtual threads?</summary><p>Replace pools whose job was to run blocking tasks, using <code>Executors.newVirtualThreadPerTaskExecutor()</code>. Keep fixed pools for CPU-bound work. If a pool was also limiting load on a downstream service, add a <code>Semaphore</code> with the same limit when you remove it.</p></details>
+<details><summary>Do virtual threads make reactive programming obsolete?</summary><p>For the goal of handling many concurrent blocking requests with few OS threads, mostly yes: you get similar throughput with sequential code. Reactive libraries still offer things virtual threads do not, such as backpressure-aware streaming operators, so they remain useful where you genuinely process streams.</p></details>
+<details><summary>Are scoped values and structured concurrency ready to use?</summary><p>Scoped values are final since JDK 25 (JEP 506) and safe to use. Structured concurrency is still a preview API in JDK 27 (JEP 533, the seventh preview), so it needs <code>--enable-preview</code> and may change in the next release.</p></details>

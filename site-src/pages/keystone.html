@@ -1,0 +1,76 @@
+<h1>Keystone: a fair referee for multiplayer games shared across websites</h1>
+<p class="lead">Keystone is a Java 27 server that lets a studio publish one multiplayer game and share it with partner websites, while every match stays fair, every file stays genuine, and every change is written down. It is FedJVM's first project and the running case study for the articles and tutorial on this site.</p>
+
+<div class="button-row">
+  <a class="button" href="/site/keystone/demo/">Open the live demo</a>
+  <a class="button button-secondary" href="/site/keystone/tutorials/">Start the tutorial</a>
+  <a class="button button-secondary" href="https://github.com/FedJVM/FedJVM.github.io/tree/main/keystone" rel="noopener">Source on GitHub</a>
+</div>
+
+<h2 id="the-problem">The problem it solves</h2>
+<p>Imagine a small studio has built an online arena game. Players can play on the studio's own website. Other websites, such as a gaming community or an arcade portal, would like to offer the game to their visitors too, in their own colours, without making those visitors sign up somewhere else.</p>
+<p>That raises hard questions. How does a partner website receive updates? How do its players end up in the same matches as everyone else? How do you stop someone on any of those websites from cheating? Who gets paid when a partner brings players?</p>
+<p>Keystone answers all of them with one rule: <strong>the server owns the data and decides every change</strong>. Websites, game clients and even moderators can only ask.</p>
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>Keystone is the referee, the scorekeeper and the post office for an online game played on many websites at once. As the <strong>referee</strong> it runs every match itself and ignores moves that break the rules. As the <strong>scorekeeper</strong> it pays out rewards and royalties exactly once per match. As the <strong>post office</strong> it delivers new versions of the game to partner sites, fingerprinted so a tampered copy is caught before it runs.</p>
+</div>
+
+<figure class="figure">
+  <img src="/site/media/demo/demo-match.jpg" alt="The Keystone live demo mid-match: Priya and Sam in the arena at tick 133, with the activity feed listing each real request" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>The live demo running against a local Keystone: the server ticks the match 64 times a second while the feed lists every real request.</figcaption>
+</figure>
+
+<h2 id="who-uses-it">Who uses it</h2>
+<p>Keystone is designed around five kinds of people. Each one has a credential, an API surface and a view of the data shaped for them.</p>
+<ul class="cast">
+  <li class="role-developer"><span class="avatar">GD</span><strong>Game developer</strong><p>Uploads releases, writes the rulebook the server enforces, and retires old versions.</p></li>
+  <li class="role-partner"><span class="avatar">PS</span><strong>Partner website</strong><p>Shows the game to its own visitors in its own colours, receives updates and earns royalties.</p></li>
+  <li class="role-portal"><span class="avatar">PP</span><strong>Portal player</strong><p>Plays on the studio's own website with a Keystone account and the full game client.</p></li>
+  <li class="role-federated"><span class="avatar">FP</span><strong>Federated player</strong><p>Plays on a partner website with a light client and no second account, in the same matches.</p></li>
+  <li class="role-operator"><span class="avatar">OP</span><strong>Platform operator</strong><p>Reviews cheating evidence, approves partners and keeps an eye on every change.</p></li>
+</ul>
+
+<h2 id="what-it-guards">What it guards</h2>
+<p>Each kind of data is a <strong>resource</strong> with exactly one owner inside the server, called a <em>governor</em>. Only that governor may change it, and each resource moves through a lifecycle modelled as a sealed Java type.</p>
+<table>
+  <thead><tr><th>Resource</th><th>What it is</th><th>Owner</th><th>Lifecycle</th></tr></thead>
+  <tbody>
+    <tr><td>Game ruleset</td><td>The rulebook: speed limit, damage, cooldowns, match length</td><td>Asset governor</td><td>Draft → Approved → Bound</td></tr>
+    <tr><td>Game release</td><td>A version of the game's files, fingerprinted and signed</td><td>Asset governor</td><td>Staged → Published → FederatedLive → Retired</td></tr>
+    <tr><td>Match</td><td>A live game: positions, health, ammunition, the clock</td><td>Arena governor</td><td>LobbyForming → ActiveSimulation → Settled or QuarantinedVoid</td></tr>
+    <tr><td>Verdict</td><td>A cheating case and its evidence</td><td>Anti-cheat governor</td><td>Watch → Quarantined → Upheld or Overturned</td></tr>
+    <tr><td>Partner site</td><td>A website allowed to host the game, with its branding</td><td>Federation governor</td><td>Pending → Active ⇄ Suspended → Offboarded</td></tr>
+    <tr><td>Inventory and trades</td><td>Coins and items a player owns, and swaps between players</td><td>Economy governor</td><td>Unlocked ⇄ InEscrow; trades Open → Settled or Cancelled</td></tr>
+    <tr><td>Player and ticket</td><td>Accounts, standing, skill rating and the matchmaking queue</td><td>Social and matchmaking governors</td><td>Active → Restricted → Banned; Queued → Matched or Cancelled</td></tr>
+  </tbody>
+</table>
+<p>The <a href="/site/keystone/tutorials/think-in-resources/">think in resources</a> lesson shows how to draw up a catalogue like this for your own service.</p>
+
+<h2 id="how-a-change-happens">How a change happens</h2>
+<ol class="flow">
+  <li><strong>Ask</strong><p>A player, studio, partner site or moderator sends an intent with a credential.</p></li>
+  <li><strong>Lift</strong><p>The intent is turned into typed values and checked at field, aggregate, lifecycle and permission level.</p></li>
+  <li><strong>Change or refuse</strong><p>A valid intent moves the resource to its next state through one gateway. An invalid one becomes a typed rejection with a rule ID such as <code>MOVEMENT_SPEED_LIMIT</code>.</p></li>
+  <li><strong>Record and share</strong><p>The change is written to a transition log, and each consumer receives only its own projection of the result.</p></li>
+</ol>
+<p>Each step has its own article: <a href="/site/articles/make-illegal-states-unrepresentable/">constraints</a>, <a href="/site/articles/rejections-are-data/">rejections as data</a>, <a href="/site/articles/capabilities-and-the-audit-log/">capabilities and the audit log</a>, and <a href="/site/articles/sharing-by-projection/">sharing by projection</a>.</p>
+
+<h2 id="built-with">Built with</h2>
+<div class="feature-grid">
+  <div class="feature"><h3>Java 27 with preview features</h3><p>Records, sealed interfaces, pattern matching, virtual threads, the incubating Vector API and compact object headers.</p></div>
+  <div class="feature"><h3>Spring Boot 4</h3><p>REST endpoints, a WebSocket arena stream, server-sent events for partners, and typed configuration validated at startup.</p></div>
+  <div class="feature"><h3>Ports and in-memory adapters</h3><p>Every store sits behind an interface with a correct in-memory implementation, checked by shared contract tests.</p></div>
+  <div class="feature"><h3>RFC 9457 problem details</h3><p>Every refusal comes back as <code>application/problem+json</code> with a rule ID and a constraint level.</p></div>
+</div>
+<p>The <a href="/site/articles/modern-java-feature-map/">modern Java feature map</a> explains why each JDK feature was chosen and what it buys.</p>
+
+<h2 id="try-it">Try it</h2>
+<p>The site you are reading is static. Keystone itself runs on your machine: start it once, and the live demo in your browser drives it through the real API.</p>
+<pre><code class="language-bash">git clone https://github.com/FedJVM/FedJVM.github.io.git
+cd FedJVM.github.io/keystone
+mvn spring-boot:run</code></pre>
+<p>Then open the <a href="/site/keystone/demo/">live demo</a>, or browse the endpoints in the <a href="/site/keystone/api/">API overview</a>. The <a href="/site/keystone/tutorials/run-keystone-locally/">run Keystone locally</a> lesson covers installing JDK 27 and fixing common problems.</p>
+
+<h2 id="honest-limits">Honest limits</h2>
+<p>Keystone is a teaching system first. Storage is in memory, so a restart forgets everything. Matches, anti-cheat and the economy run in one process. The design document that drives the project lists the remaining gaps openly, and the articles point them out where they matter.</p>

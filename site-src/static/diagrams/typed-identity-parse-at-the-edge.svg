@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="typed-identity-parse-at-the-edge-title typed-identity-parse-at-the-edge-desc">
+  <title id="typed-identity-parse-at-the-edge-title">Parse identifiers at the edge</title>
+  <desc id="typed-identity-parse-at-the-edge-desc">Identifiers arrive as text in URL paths, JSON fields and socket frames and are lifted into typed records such as MatchId at the edge. Inside the domain every identifier stays typed. View records flatten them back to plain strings for JSON. The caller's own player id never comes from the payload: it comes from a verified session token as part of a capability.</desc>
+  <defs>
+    <linearGradient id="typed-identity-parse-at-the-edge-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="typed-identity-parse-at-the-edge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="20" fill="url(#typed-identity-parse-at-the-edge-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">TEXT OUTSIDE, TYPES INSIDE</text>
+    <rect x="40" y="96" width="200" height="150" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="122" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">WIRE</text>
+    <text x="64" y="148" fill="#ffffff" font-size="18" font-weight="700">Text</text>
+    <text x="64" y="172" fill="#c8d6e4" font-size="15">URL path</text>
+    <text x="64" y="196" fill="#c8d6e4" font-size="15">JSON field</text>
+    <text x="64" y="220" fill="#c8d6e4" font-size="15">socket frame</text>
+    <rect x="290" y="96" width="380" height="150" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="314" y="122" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">DOMAIN</text>
+    <text x="314" y="148" fill="#ffffff" font-size="18" font-weight="700">Typed everywhere</text>
+    <rect x="314" y="190" width="104" height="30" rx="15.0" fill="#f89820"/>
+    <text x="366.0" y="209.68" fill="#1d0e00" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">MatchId</text>
+    <rect x="426" y="190" width="104" height="30" rx="15.0" fill="#f89820"/>
+    <text x="478.0" y="209.68" fill="#1d0e00" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">PlayerId</text>
+    <rect x="538" y="190" width="104" height="30" rx="15.0" fill="#f89820"/>
+    <text x="590.0" y="209.68" fill="#1d0e00" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">TenantId</text>
+    <rect x="720" y="96" width="200" height="150" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="744" y="122" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">VIEW RECORD</text>
+    <text x="744" y="148" fill="#ffffff" font-size="18" font-weight="700">Text again</text>
+    <text x="744" y="172" fill="#c8d6e4" font-size="15">String playerId</text>
+    <text x="744" y="196" fill="#c8d6e4" font-size="15">plain JSON</text>
+    <line x1="242" y1="171" x2="286" y2="171" stroke="#9fb6cc" stroke-width="2" marker-end="url(#typed-identity-parse-at-the-edge-arrow)"/>
+    <text x="264" y="280" fill="#ffd9b3" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">MatchId.of(raw)</text>
+    <line x1="264" y1="262" x2="264" y2="176" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <line x1="672" y1="171" x2="716" y2="171" stroke="#9fb6cc" stroke-width="2" marker-end="url(#typed-identity-parse-at-the-edge-arrow)"/>
+    <text x="694" y="280" fill="#ffd9b3" font-size="14" text-anchor="middle">flatten</text>
+    <line x1="694" y1="262" x2="694" y2="176" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="40" y="316" width="400" height="120" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="342" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">NEVER FROM THE PAYLOAD</text>
+    <text x="64" y="368" fill="#ffffff" font-size="18" font-weight="700">Your own player id</text>
+    <text x="64" y="392" fill="#c8d6e4" font-size="15">comes from a verified session token</text>
+    <rect x="520" y="316" width="400" height="120" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="544" y="342" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">CAPABILITY</text>
+    <text x="544" y="368" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">PlayerCapability</text>
+    <text x="544" y="392" fill="#c8d6e4" font-size="15">proves who is asking</text>
+    <line x1="442" y1="376" x2="516" y2="376" stroke="#9fb6cc" stroke-width="2" marker-end="url(#typed-identity-parse-at-the-edge-arrow)"/>
+    <line x1="600" y1="314" x2="600" y2="250" stroke="#9fb6cc" stroke-width="2" marker-end="url(#typed-identity-parse-at-the-edge-arrow)"/>
+  </g>
+</svg>

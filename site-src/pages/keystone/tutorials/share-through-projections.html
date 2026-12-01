@@ -1,0 +1,117 @@
+<h1>Share through projections: view records per consumer</h1>
+<p class="lead">Processing data is half of a service's job; sharing it is the other half. The easy way to share is to serialise your domain records straight to JSON, and it quietly leaks internal fields, couples clients to your internals and, in a game, can hand out a wallhack. In this lesson you design one small view record per consumer of a Release Desk release and keep domain records off the wire.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>List who consumes a resource and what each consumer is entitled to see.</li>
+    <li>Write a view record per consumer with a static factory that projects from the domain record.</li>
+    <li>Choose wire-friendly field types without weakening the domain types.</li>
+    <li>Return only views from your HTTP layer, so a domain record can never be serialised by accident.</li>
+    <li>See how Keystone projects matches, releases, partners and verdicts for different readers.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem-with-raw-records">The problem with returning domain records</h2>
+<p>Your <code>Release</code> record now holds a typed ID, a version, all files with their hashes and sizes, the owning studio and a sealed state with a signature. If an endpoint returns it directly, every consumer receives all of that. A partner learns the full file list it has no use for. A player sees the studio's internal ID. And every client now depends on the exact shape of your domain, so renaming a field breaks people you have never met.</p>
+<div class="callout callout-design"><p class="callout-title">Design rule R8</p><p>Sharing is by projection only. Each consumer type gets its own view record. A view contains only what that consumer is entitled to see. Domain records are never serialized directly to the outside.</p></div>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>A hospital keeps one patient file, but the pharmacy sees the prescription, the billing office sees the invoice, and the visitor desk sees only the ward number. Nobody photocopies the whole file for everyone who asks.</p></div>
+
+<h2 id="step-list-consumers">Step 1: list the consumers and their entitlements</h2>
+<p>Go back to the projections line in your <a href="/site/keystone/tutorials/think-in-resources/">lesson 3 catalog</a> and make it precise. For each consumer, write the questions they need answered, not the fields you happen to have.</p>
+<table>
+  <thead><tr><th>Consumer</th><th>Questions they ask</th><th>Fields they need</th></tr></thead>
+  <tbody>
+    <tr><td>Studio</td><td>What state is my release in? How big is the lite client? Who has it?</td><td>ID, version, state, file counts, lite bytes, signature, partner list</td></tr>
+    <tr><td>Partner</td><td>Which version should my site load, and is it still live?</td><td>version, state, lite file names and hashes</td></tr>
+    <tr><td>Player's browser</td><td>Which files do I download, and how do I check them?</td><td>version, one entry per file for its tier: name, download URL, integrity hash</td></tr>
+  </tbody>
+</table>
+<p>Notice that the player's view contains something the domain record does not: a download URL. Projections are not just subsets; they can compute what a consumer needs.</p>
+
+<h2 id="step-view-records">Step 2: one view record per consumer</h2>
+<p>Write each view as a record with a static <code>of</code> factory that takes the domain record. The factory is the single place where the mapping lives.</p>
+<figure class="figure">
+  <img src="/site/diagrams/share-through-projections-one-release-three-views.svg" alt="One Release domain record projected into StudioReleaseView, PartnerReleaseView and BootManifestView, each holding only the fields its consumer needs" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>Three consumers, three shapes; the owning studio's ID appears in none of them.</figcaption>
+</figure>
+<pre><code class="language-java">public record StudioReleaseView(String releaseId, String version, String state, int fileCount,
+                                long liteBytes, String signature, List&lt;String&gt; partnerIds) {
+    public static StudioReleaseView of(Release release) {
+        return new StudioReleaseView(release.id().value(), release.version().toString(), release.stateName(),
+            release.files().all().size(), release.files().liteBytes(),
+            signatureOf(release.state()).orElse(null), partnersOf(release.state()));
+    }
+}
+
+public record PartnerReleaseView(String version, String state, List&lt;LiteFileView&gt; liteFiles) {
+    public record LiteFileView(String name, String integrity) {}
+
+    public static PartnerReleaseView of(Release release) {
+        var files = release.files().lite().stream().map(file -&gt; new LiteFileView(file.name(), file.hash().value())).toList();
+        return new PartnerReleaseView(release.version().toString(), release.stateName(), files);
+    }
+}</code></pre>
+<p>Add a <code>liteBytes()</code> method to <code>ReleaseFiles</code>, and two small helpers that pattern-match the sealed state from lesson 5: <code>signatureOf</code> returns the signature for any state past Staged, and <code>partnersOf</code> returns the partner list only for <code>FederatedLive</code>. The exhaustive <code>switch</code> keeps working for you here: add a new state and the helpers stop compiling until you decide what each consumer should see.</p>
+<p>The two helpers might look like this, assuming <code>Signature</code> is a single-field record with a <code>value()</code> accessor:</p>
+<pre><code class="language-java">static Optional&lt;String&gt; signatureOf(ReleaseState state) {
+    return switch (state) {
+        case ReleaseState.Staged staged -&gt; Optional.empty();
+        case ReleaseState.Published published -&gt; Optional.of(published.signature().value());
+        case ReleaseState.FederatedLive live -&gt; Optional.of(live.signature().value());
+        case ReleaseState.Retired retired -&gt; Optional.of(retired.signature().value());
+    };
+}
+
+static List&lt;String&gt; partnersOf(ReleaseState state) {
+    return state instanceof ReleaseState.FederatedLive live
+        ? live.partners().stream().map(PartnerId::value).toList()
+        : List.of();
+}</code></pre>
+
+<h2 id="step-wire-types">Step 3: choose wire-friendly field types</h2>
+<p>Inside the domain you worked hard for types like <code>Version</code> and <code>ReleaseId</code>. On the wire, plain strings and numbers are better: every client language understands them and your JSON stays stable when a domain type changes internally. The projection is where you convert, once.</p>
+<ul class="checklist">
+  <li>Typed IDs become their string value.</li>
+  <li>Value types such as <code>Version</code> become their canonical text, <code>"1.4.0"</code>.</li>
+  <li>Sealed states become a state name, plus only the state-specific fields that consumer needs.</li>
+  <li><code>Optional</code> becomes a nullable field or is left out; do not serialise <code>Optional</code> itself.</li>
+  <li>Secrets, internal IDs and anything used only for checks are never copied at all.</li>
+</ul>
+<p>The conversion only goes one way. Incoming data uses request records and the lift step from lesson 4; you never deserialise a view back into a domain record.</p>
+<figure class="figure">
+  <img src="/site/diagrams/share-through-projections-one-way-flow.svg" alt="JSON in is lifted into typed domain records, projected into view records of strings and numbers, then serialised; views never flow back into the domain" width="960" height="360" loading="lazy" decoding="async">
+  <figcaption>Conversion happens twice, at each edge, and always in the same direction.</figcaption>
+</figure>
+
+<h2 id="step-a-computed-view">Step 4: a computed view for players</h2>
+<p>The player's browser needs a list of files to fetch for its tier, each with a URL and an integrity hash it can verify. That is a projection that combines the release with a link signer.</p>
+<pre><code class="language-java">public enum Tier { FULL, LITE }
+
+public record BootManifestView(String version, List&lt;Download&gt; files) {
+    public record Download(String name, String url, String integrity) {}
+
+    public static BootManifestView of(ReleaseState.FederatedLive live, Release release, Tier tier, LinkSigner links) {
+        var chosen = tier == Tier.LITE ? release.files().lite() : release.files().all();
+        var downloads = chosen.stream()
+            .map(file -&gt; new Download(file.name(), links.signedUrl(release.id(), file.name()), file.hash().value()))
+            .toList();
+        return new BootManifestView(release.version().toString(), downloads);
+    }
+}</code></pre>
+<p>The first parameter is the state type from lesson 5, so a boot manifest can only be built for a live release. The browser can put the hash in a <code>&lt;script integrity="…"&gt;</code> attribute and will refuse to run a file whose bytes do not match.</p>
+
+<h2 id="step-keep-domain-off-the-wire">Step 5: keep domain records off the wire</h2>
+<p>Make it structurally hard to make the mistake. Have every governor method that answers a request return a view, never a domain record, as the <code>sign</code> method in lesson 6 already does with <code>ReleaseView.of</code>. Keep views in their own package next to the governor, and keep domain records free of JSON annotations, so serialising one by accident produces an obviously wrong result in review rather than a quiet leak. A simple test that reflects over your controllers and fails if any return type lives in the domain package is a cheap guard.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Projections mean more records and mapping code, and a new field has to be added in two places. That duplication is deliberate: adding a field to the domain should be a decision about who may see it, not an accident of serialisation. Keep views small and close to their consumers so the cost stays low.</p></div>
+
+<h2 id="how-keystone-does-it">How Keystone does it at scale</h2>
+<p>Keystone applies projections everywhere, and the most striking case is the live match. The arena governor builds a <code>PlayerMatchView</code> for each player: their own full state, but opponents only within the ruleset's perception range, 80 units by default. An opponent outside that range is simply not in the data the browser receives, so a wallhack has nothing to reveal. Spectators get a <code>SpectatorMatchView</code> and operators an <code>OperatorMatchView</code> with everything.</p>
+<p>The same idea runs through every resource. A developer sees a <code>ReleaseView</code> with file counts, lite bytes, the signature and the rollout, never the file bytes. A player's browser gets a <code>BootManifestView</code> per tier and per partner, with signed download links and <code>sha384-</code> integrity hashes. A partner reads its own <code>PartnerSettingsView</code> and a royalty statement. For anti-cheat, an operator sees a <code>VerdictCaseView</code> with the full evidence trail, while the player concerned sees only a <code>PlayerVerdictView</code>: the stage, whether an appeal was requested and the review note.</p>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>In chapter 4 of the <a href="/site/keystone/demo/">live demo</a>, walk Priya away from Sam and watch Sam disappear from her view. The article <a href="/site/articles/sharing-by-projection/">Sharing by projection</a> covers the design in depth.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is a projection the same as a DTO?</summary><p>It is a kind of DTO with a stricter rule: one per consumer, built only from domain data, and shaped by what that consumer is entitled to see. A generic DTO that mirrors the domain record field by field gives you none of the protection.</p></details>
+<details><summary>Can I use Jackson views or annotations instead of separate records?</summary><p>They can hide fields, but the decision then lives in annotations on the domain record, and a missing annotation leaks by default. Separate records leak nothing by default, and the compiler shows you every place a projection is built.</p></details>
+<details><summary>Where should projection code live?</summary><p>Next to the governor that owns the resource, because it knows the rules about who may see what. The HTTP layer should only choose which projection to return based on the caller's capability.</p></details>
+<details><summary>Do projections hurt performance?</summary><p>Building a small record per response is cheap compared with serialising it to JSON, and records with only the needed fields often make responses smaller. For very hot paths, such as match updates many times a second, a lean view is a performance win.</p></details>

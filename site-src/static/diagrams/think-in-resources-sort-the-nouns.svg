@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="think-in-resources-sort-the-nouns-title think-in-resources-sort-the-nouns-desc">
+  <title id="think-in-resources-sort-the-nouns-title">Sorting the Release Desk nouns</title>
+  <desc id="think-in-resources-sort-the-nouns-desc">The nouns of the Release Desk story are sorted into two resources, Release and PartnerSite, four values that never change on their own, and one message, the went-live notice, which is produced from a resource rather than stored.</desc>
+  <defs>
+    <linearGradient id="think-in-resources-sort-the-nouns-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="think-in-resources-sort-the-nouns-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="think-in-resources-sort-the-nouns-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="20" fill="url(#think-in-resources-sort-the-nouns-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">STEP 1: SORT THE NOUNS</text>
+    <rect x="40" y="76" width="880" height="60" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="112" fill="#d6e2ee" font-size="15">studio · release · version · file · lite client · partner site · web address · colour · notice</text>
+    <line x1="170" y1="138" x2="170" y2="178" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-sort-the-nouns-arrow)"/>
+    <rect x="40" y="182" width="260" height="186" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="64" y="214" fill="#ffffff" font-size="17" font-weight="700">Resources</text>
+    <text x="64" y="238" fill="#9fb6cc" font-size="14">identity, change, one owner</text>
+    <text x="64" y="270" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">Release</text>
+    <text x="64" y="294" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">PartnerSite</text>
+    <line x1="480" y1="138" x2="480" y2="178" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-sort-the-nouns-arrow)"/>
+    <rect x="350" y="182" width="260" height="186" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="374" y="214" fill="#ffffff" font-size="17" font-weight="700">Values</text>
+    <text x="374" y="238" fill="#9fb6cc" font-size="14">never change on their own</text>
+    <text x="374" y="270" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">version</text>
+    <text x="374" y="294" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">web address</text>
+    <text x="374" y="318" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">colour</text>
+    <text x="374" y="342" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">file hash</text>
+    <line x1="790" y1="138" x2="790" y2="178" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-sort-the-nouns-arrow)"/>
+    <rect x="660" y="182" width="260" height="186" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="684" y="214" fill="#ffffff" font-size="17" font-weight="700">Messages</text>
+    <text x="684" y="238" fill="#9fb6cc" font-size="14">produced, not stored</text>
+    <text x="684" y="270" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">went-live notice</text>
+    <text x="40" y="402" fill="#9fb6cc" font-size="15">studio, file and lite client are actors outside the service or parts of a release</text>
+  </g>
+</svg>

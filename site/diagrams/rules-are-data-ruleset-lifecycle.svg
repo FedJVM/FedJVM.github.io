@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="rules-are-data-ruleset-lifecycle-title rules-are-data-ruleset-lifecycle-desc">
+  <title id="rules-are-data-ruleset-lifecycle-title">The ruleset lifecycle</title>
+  <desc id="rules-are-data-ruleset-lifecycle-desc">A ruleset moves from Draft to Approved to Bound. A bound ruleset can be bound to further releases but its limits never change. Binding a draft fails with the lifecycle rule RULESET_STATE. Changing a limit means drafting a new ruleset version, such as my-game-rules-v2, which starts again as a draft.</desc>
+  <defs>
+    <linearGradient id="rules-are-data-ruleset-lifecycle-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="rules-are-data-ruleset-lifecycle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="20" fill="url(#rules-are-data-ruleset-lifecycle-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">DRAFT, APPROVE, BIND, NEVER EDIT</text>
+    <rect x="40" y="110" width="240" height="96" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="140" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Draft</text>
+    <text x="64" y="164" fill="#c8d6e4" font-size="15">partial document,</text>
+    <text x="64" y="188" fill="#c8d6e4" font-size="15">defaults fill the rest</text>
+    <rect x="360" y="110" width="240" height="96" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="384" y="140" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Approved</text>
+    <text x="384" y="164" fill="#c8d6e4" font-size="15">checked as a whole</text>
+    <text x="384" y="188" fill="#c8d6e4" font-size="15">ready to bind</text>
+    <rect x="680" y="110" width="240" height="96" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="704" y="140" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Bound</text>
+    <text x="704" y="164" fill="#c8d6e4" font-size="15">tied to a release</text>
+    <text x="704" y="188" fill="#c8d6e4" font-size="15">limits are frozen</text>
+    <line x1="282" y1="158" x2="356" y2="158" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-ruleset-lifecycle-arrow)"/>
+    <text x="319" y="146" fill="#9fb6cc" font-size="13" text-anchor="middle">approve</text>
+    <line x1="602" y1="158" x2="676" y2="158" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-ruleset-lifecycle-arrow)"/>
+    <text x="639" y="146" fill="#9fb6cc" font-size="13" text-anchor="middle">bind</text>
+    <path d="M760,108 C760,70 840,70 840,104" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-ruleset-lifecycle-arrow)"/>
+    <text x="800" y="76" fill="#9fb6cc" font-size="13" text-anchor="middle">bind to more releases</text>
+    <line x1="160" y1="208" x2="160" y2="262" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-ruleset-lifecycle-arrow)"/>
+    <rect x="40" y="266" width="400" height="88" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="296" fill="#ffffff" font-size="18" font-weight="700">Bind a draft?</text>
+    <text x="64" y="320" fill="#c8d6e4" font-size="15">refused with RULESET_STATE, a 409</text>
+    <line x1="800" y1="208" x2="800" y2="262" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-ruleset-lifecycle-arrow)"/>
+    <rect x="520" y="266" width="400" height="88" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <text x="544" y="296" fill="#ffffff" font-size="18" font-weight="700">Change a cooldown?</text>
+    <text x="544" y="320" fill="#c8d6e4" font-size="15">draft my-game-rules-v2 instead</text>
+    <text x="480" y="392" fill="#d6e2ee" font-size="15" text-anchor="middle">A match records its ruleset, so "which rules applied?" always has one answer.</text>
+  </g>
+</svg>

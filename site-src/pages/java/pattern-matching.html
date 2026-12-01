@@ -1,0 +1,158 @@
+<h1>Pattern matching in Java: instanceof, switch and record patterns</h1>
+<p class="lead">Pattern matching lets Java test the shape of a value and pull data out of it in one step. Since JDK 21 it covers <code>instanceof</code>, <code>switch</code> and nested record deconstruction, with the compiler checking that a switch handles every case. This guide explains each form, the rules for guards, dominance, exhaustiveness and <code>null</code>, the unnamed pattern <code>_</code>, and the status of primitive type patterns.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>A pattern combines a type test with a binding: <code>obj instanceof String s</code> tests and casts in one step.</li>
+    <li>Switches can match on types, deconstruct records and add conditions with <code>when</code>; all of this is final since JDK 21.</li>
+    <li>A switch over a sealed type that covers every case needs no <code>default</code>, and the compiler re-checks it whenever the hierarchy changes.</li>
+    <li>A pattern switch throws <code>NullPointerException</code> on <code>null</code> unless it has an explicit <code>case null</code>.</li>
+    <li>The unnamed pattern <code>_</code> is final since JDK 22. Primitive type patterns are still a preview feature in JDK 27.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem: test, cast, extract</h2>
+<p>Older Java code that handled several kinds of value followed the same three-step ritual every time: test the type with <code>instanceof</code>, cast to that type, then call accessors to get at the data. Each step repeats the type name, and nothing stops you testing for one type and casting to another. Chains of <code>if (x instanceof A) ... else if (x instanceof B)</code> also give the compiler no way to tell you that a case is missing.</p>
+<p>Pattern matching folds the three steps into one construct and lets the compiler reason about the whole set of cases. It arrived in stages, each one a separate JEP:</p>
+<table>
+  <thead>
+    <tr><th>Feature</th><th>JEP</th><th>Standard since</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Switch expressions (<code>-&gt;</code> and <code>yield</code>)</td><td><a href="https://openjdk.org/jeps/361">361</a></td><td>JDK 14</td></tr>
+    <tr><td>Pattern matching for <code>instanceof</code></td><td><a href="https://openjdk.org/jeps/394">394</a></td><td>JDK 16</td></tr>
+    <tr><td>Pattern matching for <code>switch</code></td><td><a href="https://openjdk.org/jeps/441">441</a></td><td>JDK 21</td></tr>
+    <tr><td>Record patterns</td><td><a href="https://openjdk.org/jeps/440">440</a></td><td>JDK 21</td></tr>
+    <tr><td>Unnamed variables and patterns (<code>_</code>)</td><td><a href="https://openjdk.org/jeps/456">456</a></td><td>JDK 22</td></tr>
+    <tr><td>Primitive types in patterns</td><td><a href="https://openjdk.org/jeps/532">532</a></td><td>Preview (fifth preview in JDK 27)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="instanceof-patterns">Pattern matching for instanceof</h2>
+<p>A type pattern is a type followed by a variable name. When the test succeeds, the variable is bound to the value, already cast:</p>
+<pre><code class="language-java">if (shape instanceof Circle circle &amp;&amp; circle.radius() &gt; 10) {
+    return "large circle";
+}
+
+if (!(input instanceof String text)) {
+    throw new IllegalArgumentException("expected text");
+}
+return text.strip();</code></pre>
+<p>The binding is in scope wherever the compiler can prove the match succeeded. This is called <em>flow scoping</em>. In the first example <code>circle</code> can be used on the right of <code>&amp;&amp;</code>, because that side only runs if the test passed; it could not be used after <code>||</code>. In the second, the negated test returns early, so <code>text</code> is in scope for the rest of the method. The rules are in the <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2">JLS, section 15.20.2</a>.</p>
+<p>Pattern variables are ordinary local variables. They are not implicitly final, although reassigning one is almost always a sign of confusing code.</p>
+
+<h2 id="switch-expressions">Switch expressions</h2>
+<p>Pattern switches build on switch expressions, which made <code>switch</code> something that produces a value. The arrow form <code>case X -&gt; ...</code> never falls through to the next case, and a block that needs several statements returns its value with <code>yield</code>:</p>
+<pre><code class="language-java">int workingHours = switch (day) {
+    case SATURDAY, SUNDAY -&gt; 0;
+    case FRIDAY -&gt; 6;
+    default -&gt; {
+        int base = 8;
+        yield holidays.contains(day) ? 0 : base;
+    }
+};</code></pre>
+<p>A switch <em>expression</em> must always be exhaustive: every possible input needs a case, or the code does not compile. That rule is what makes the pattern switches below safe.</p>
+
+<h2 id="switch-patterns">Switch patterns, guards and dominance</h2>
+<p>Since JDK 21 a <code>case</code> label can hold a pattern, so a switch can branch on the type of any reference, not only on constants. A <code>when</code> clause after a pattern adds a condition, called a <em>guard</em>:</p>
+<pre><code class="language-java">static String classify(Object value) {
+    return switch (value) {
+        case null -&gt; "nothing";
+        case Integer number when number &gt; 100 -&gt; "large number";
+        case Integer number -&gt; "number " + number;
+        case String text when text.isBlank() -&gt; "blank text";
+        case String text -&gt; "text of length " + text.length();
+        default -&gt; "something else";
+    };
+}</code></pre>
+<p>Cases are tried from top to bottom, and the first that matches wins. That makes order significant, and the compiler enforces a sensible order through <strong>dominance</strong> rules (<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1">JLS 14.11.1</a>). A case is dominated if an earlier case would always match first, which would make it dead code. Put <code>case CharSequence cs</code> before <code>case String s</code>, or <code>case Integer i</code> before <code>case 1</code>, and the compiler reports:</p>
+<pre><code class="language-text">error: this case label is dominated by a preceding case label</code></pre>
+<p>A guarded case does not dominate later ones, because its guard might be false. That is why <code>case Integer number when number &gt; 100</code> can come before the unguarded <code>case Integer number</code>, but not after it. The rule of thumb: specific before general, guarded before unguarded, <code>default</code> last.</p>
+<figure class="figure">
+  <img src="/site/diagrams/pattern-matching-how-a-switch-picks-a-case.svg" alt="Five steps a pattern switch follows to pick a case, beside the label order the compiler accepts and a dominated label it rejects" width="960" height="560" loading="lazy" decoding="async">
+  <figcaption>Labels are tried in source order and the first full match wins, which is why the compiler insists on specific labels first.</figcaption>
+</figure>
+
+<h2 id="record-patterns">Record patterns, nesting and the unnamed pattern</h2>
+<p>A record pattern matches a record and deconstructs it into its components in one step. Because each component is itself matched against a pattern, record patterns nest:</p>
+<pre><code class="language-java">record Point(int x, int y) {}
+sealed interface Shape permits Circle, Rectangle {}
+record Circle(Point centre, int radius) implements Shape {}
+record Rectangle(Point topLeft, Point bottomRight) implements Shape {}
+
+static String describe(Shape shape) {
+    return switch (shape) {
+        case Circle(Point(var x, var y), int radius) when radius == 0 -&gt; "a dot at " + x + "," + y;
+        case Circle(Point _, int radius) -&gt; "a circle of radius " + radius;
+        case Rectangle(_, Point(int x, int y)) -&gt; "a rectangle ending at " + x + "," + y;
+    };
+}</code></pre>
+<figure class="figure">
+  <img src="/site/diagrams/pattern-matching-record-pattern-deconstruction.svg" alt="A nested record pattern taking apart a Circle: test the type, call accessors, match the inner Point, bind x, y and radius, then check the guard" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>Each level of a nested pattern is a type test plus accessor calls; a failure at any depth moves on to the next case.</figcaption>
+</figure>
+<p>Several details are worth noticing. <code>var</code> inside a record pattern infers the component type. The pattern lists components in the order of the record header, so renaming a component does not break it but reordering does. Record patterns also infer generic type arguments: given a <code>Box&lt;String&gt; box</code>, the test <code>box instanceof Box(var content)</code> binds <code>content</code> as a <code>String</code>.</p>
+<p>Record patterns are not limited to <code>switch</code>. In an <code>instanceof</code> test they deconstruct in the same way, and the bindings follow the flow-scoping rules described earlier:</p>
+<pre><code class="language-java">if (shape instanceof Circle(Point(var x, var y), var radius) &amp;&amp; radius &gt; 0) {
+    return "circle at " + x + "," + y;
+}</code></pre>
+<p>The underscore is the <strong>unnamed pattern</strong> and unnamed variable, final since JDK 22 through JEP 456. <code>_</code> on its own matches any component without binding it, and <code>Point _</code> matches a <code>Point</code> without naming it. Use it whenever a binding would be unused; it tells the reader the value is deliberately ignored. The same <code>_</code> works for unused lambda parameters and <code>catch</code> variables. Multiple patterns in one case, such as <code>case Circle _, Square _ -&gt;</code>, are allowed only when they bind no names.</p>
+
+<div class="callout callout-java">
+  <p class="callout-title">The Java idea</p>
+  <p>Records are transparent: their components are their API. That is what lets the language deconstruct them safely. An ordinary class can be matched with a type pattern, but only a record can be taken apart with a record pattern, which is one reason records and pattern matching are usually used together.</p>
+</div>
+
+<h2 id="exhaustiveness-and-null">Exhaustiveness, MatchException and null</h2>
+<p>A switch expression, and any switch statement that uses patterns or <code>case null</code>, must be <strong>exhaustive</strong>. The compiler accepts a switch without <code>default</code> when its cases cover every permitted subtype of a sealed type, every constant of an enum, or the type of the selector itself. Remove the <code>Rectangle</code> case above and the error is <code>the switch expression does not cover all possible input values</code>. The <a href="/site/java/sealed-classes/">sealed classes guide</a> explains why this is the main reason to seal a hierarchy.</p>
+<p>Exhaustiveness is checked at compile time, but classes can change after compilation. If a library adds a third <code>Shape</code> and your code is not recompiled, the switch meets a value it has no case for. Rather than silently doing nothing, it throws <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/MatchException.html"><code>MatchException</code></a>. The same exception wraps any exception thrown by a record accessor while a record pattern is being matched. In practice, recompiling against the new library turns the run-time failure into a compile error that points at the switch.</p>
+<p>Then there is <code>null</code>. For compatibility with older code, a <code>switch</code> still throws <code>NullPointerException</code> when the selector is <code>null</code>, unless one of its labels is <code>case null</code>. You can combine it with <code>default</code>:</p>
+<pre><code class="language-java">String label = switch (status) {
+    case Active active -&gt; "active since " + active.since();
+    case Suspended suspended -&gt; "suspended: " + suspended.reason();
+    case null, default -&gt; "unknown";
+};</code></pre>
+<p>A <code>default</code> label on its own never matches <code>null</code>. Type patterns in <code>instanceof</code> never match <code>null</code> either, which is why <code>instanceof</code> remains a safe null check. Nested patterns are slightly different: a <code>var</code> or total type pattern inside a record pattern does match a <code>null</code> component, so <code>Circle(Point p, int r)</code> matches a circle whose centre is <code>null</code>. If that matters, validate in the record's constructor so the <code>null</code> can never exist.</p>
+
+<h2 id="primitive-patterns">Primitive type patterns (preview)</h2>
+<p>Until now, patterns have worked only on reference types. <a href="https://openjdk.org/jeps/532">JEP 532</a>, in its fifth preview in JDK 27, extends them to primitives, so <code>switch</code> works on <code>long</code>, <code>float</code>, <code>double</code> and <code>boolean</code>, and <code>instanceof</code> can test whether a value fits in a narrower type without loss:</p>
+<pre><code class="language-java">int statusCode = 300;
+
+String range = switch (statusCode) {
+    case 0 -&gt; "none";
+    case int code when code &gt;= 500 -&gt; "server error";
+    case int code when code &gt;= 300 -&gt; "redirect or client error";
+    case int code -&gt; "success " + code;
+};
+
+if (statusCode instanceof byte small) {
+    System.out.println("fits in a byte: " + small);
+}</code></pre>
+<p>On JDK 27 this fails without flags (<code>primitive patterns are a preview feature and are disabled by default</code>). Running it requires <code>--enable-preview --source 27</code>, and the class files only run on that exact JDK with preview enabled; see <a href="https://openjdk.org/jeps/12">JEP 12</a> for what preview means. The syntax may still change, so keep it out of production code until it is final.</p>
+
+<h2 id="pitfalls">Pitfalls and when not to use patterns</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Do</h3><ul>
+    <li>Switch over sealed types without <code>default</code>, so new cases become compile errors.</li>
+    <li>Use <code>_</code> for components you do not need.</li>
+    <li>Keep guards short and free of side effects.</li>
+    <li>Add <code>case null</code> when <code>null</code> is a real possibility, instead of a separate check.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid</h3><ul>
+    <li>Switching on the type of an open hierarchy you do not own; a virtual method is usually better there.</li>
+    <li>Deep nested patterns across many records; they couple the caller to every record's layout.</li>
+    <li>Using <code>default</code> just to make the compiler quiet over a sealed type.</li>
+    <li>Preview features in libraries others must compile against.</li>
+  </ul></div>
+</div>
+<p>Pattern matching does not replace polymorphism. When the same operation applies to every case and belongs with the data, an interface method is simpler. Patterns win when many separate operations, often in other layers, must each handle every case.</p>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the game server used as a case study on this site, returns the result of each player intent (a requested move or action) as a sealed outcome: either accepted, or rejected with a named rule. The HTTP controller and the WebSocket handler each turn that outcome into a reply with an exhaustive switch, and its match projections switch over the sealed match states in the same way. If a new outcome were added, every place that handles outcomes would stop compiling until it was dealt with. The article <a href="/site/articles/rejections-are-data/">Rejections are data</a> explains the design.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Which Java version supports pattern matching for switch?</summary><p>Pattern matching for <code>switch</code> and record patterns became standard in JDK 21 through JEPs 441 and 440. Pattern matching for <code>instanceof</code> has been standard since JDK 16, and the unnamed pattern <code>_</code> since JDK 22.</p></details>
+<details><summary>Why does my switch throw NullPointerException?</summary><p>A switch throws <code>NullPointerException</code> when its selector is <code>null</code> and no label is <code>case null</code>. A plain <code>default</code> does not match <code>null</code>. Add <code>case null</code> on its own or combine it as <code>case null, default</code>.</p></details>
+<details><summary>When is MatchException thrown?</summary><p>When an exhaustive switch meets a value none of its cases match, which happens if a sealed hierarchy gained a subtype after the switch was compiled. It is also thrown when a record accessor throws during record pattern matching, with the original exception as its cause.</p></details>
+<details><summary>Can I use pattern matching with primitive types?</summary><p>Not in standard Java yet. Primitive type patterns are a preview feature, in their fifth preview in JDK 27 under JEP 532, and need <code>--enable-preview</code>. Constant labels on <code>int</code>, <code>char</code>, <code>short</code>, <code>byte</code> and their wrappers have always worked in <code>switch</code>.</p></details>

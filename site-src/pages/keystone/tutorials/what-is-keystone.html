@@ -1,0 +1,98 @@
+<h1>What Keystone is, in plain English</h1>
+<p class="lead">Keystone is a Java 27 and Spring Boot server that lets a studio publish one multiplayer game and share it with many partner websites, while every match stays fair. This first lesson explains the problem it solves, the five kinds of people it serves, and the data it looks after. There is no code to run yet; the words you learn here are used in every later lesson.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Understand the problem Keystone solves: one game, many websites, fair matches.</li>
+    <li>Meet the five users, U1 to U5, and what each one needs.</li>
+    <li>Learn what a resource is and why each resource has exactly one owner.</li>
+    <li>See the path every change takes, from raw request to recorded transition.</li>
+    <li>Know what Keystone deliberately does not do yet.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem: one game, many websites</h2>
+<p>Imagine a small studio that has built an online arena game. Players can play it on the studio's own website, but the studio would also like other websites, such as a gaming community or a news portal, to offer the same game to their visitors. Those websites want the game in their own colours and want credit for the players they bring. Players want to keep one inventory, play against the same pool of opponents and never meet a cheater.</p>
+<p>That is three hard problems at once. The game files have to reach many websites without being tampered with on the way. Each website needs some freedom to restyle the game, but not enough to change who wins. And every match needs a referee that nobody can bribe, because a player controls their own browser and can make it send anything.</p>
+<figure class="figure">
+  <img src="/site/diagrams/what-is-keystone-one-game-many-websites.svg" alt="Keystone between a game developer, the studio's own site, two partner websites and the platform operator, serving releases and refereeing matches" width="960" height="440" loading="lazy" decoding="async">
+  <figcaption>One server in the middle: developers publish into it, websites and players read from it, and the operator reviews what it flags.</figcaption>
+</figure>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>Think of a stadium that hosts a tournament shown on many TV channels. The teams bring their kit. Fans either sit in the stadium or watch through a channel. Each channel adds its own logo but cannot change the score. A referee decides every play, and a league office reviews disputes afterwards. Keystone is the stadium, the referee and the league office's filing cabinet.</p></div>
+
+<h2 id="five-users">The five people Keystone serves</h2>
+<p>Keystone's design document names five kinds of user, U1 to U5. Every endpoint in the server exists because one of them needs it, and a feature that serves none of them does not belong in the project.</p>
+<table>
+  <thead><tr><th>User</th><th>What they want</th><th>What they need from Keystone</th></tr></thead>
+  <tbody>
+    <tr><td>U1 Game developer</td><td>Upload a release, say which files make the full and the lightweight client, declare the game's rules, retire old versions.</td><td>Integrity hashes, a release lifecycle, rules the server can enforce, a staged rollout.</td></tr>
+    <tr><td>U2 Direct player</td><td>Download the game safely from the studio's own site, play fair matches, keep inventory and currency.</td><td>Verified downloads, an authoritative simulation, a persistent account.</td></tr>
+    <tr><td>U3 Federated player</td><td>Play the same game on a partner website, with the partner's look, without a second account.</td><td>A lightweight client and a session bound to the partner's web address.</td></tr>
+    <tr><td>U4 Partner site operator</td><td>Register a website, brand the game within limits, hear about updates, earn royalties.</td><td>Credentials, a customisation API with clear limits, signed webhooks and a live update stream, a royalty statement.</td></tr>
+    <tr><td>U5 Platform operator</td><td>Review quarantined matches and evidence, uphold or overturn verdicts, ban players, suspend partners.</td><td>Evidence trails, an operator API, an audit log.</td></tr>
+  </tbody>
+</table>
+<p>Each user proves who they are in a different way: a developer key, a partner key, a player session token or an operator key. Inside the server, each credential becomes a typed <em>capability</em>, a value that says "this caller may do this kind of thing". Lesson 6 shows why that matters.</p>
+
+<h2 id="resources-and-owners">Resources and their single owners</h2>
+<p>Keystone's philosophy starts from one sentence: a Java project exists to process and share data that lives on the machine where it runs. Data is the subject; code is the guardian. Keystone calls each kind of data a <strong>resource</strong> and the code allowed to change it a <strong>governor</strong>. Rule R1 says every resource has exactly one owning governor. Anyone else who wants a change must ask that owner.</p>
+<figure class="figure">
+  <img src="/site/diagrams/what-is-keystone-resource-owners.svg" alt="Six Keystone governors, from asset and bundle to matchmaking, each with an arrow to the one family of resources it alone writes" width="960" height="520" loading="lazy" decoding="async">
+  <figcaption>Each row is one owner and the only data it may write; there are no shared drawers.</figcaption>
+</figure>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>A governor works like a records office. If you want your address changed, you do not open the filing cabinet yourself; you ask the clerk who owns that drawer, and the clerk checks the form before writing anything.</p></div>
+<table>
+  <thead><tr><th>Resource</th><th>Owner</th><th>Typical changes</th></tr></thead>
+  <tbody>
+    <tr><td>Games, rulesets and releases with their files</td><td>Asset and bundle governor</td><td>draft and approve a ruleset; stage, sign, go live, retire a release</td></tr>
+    <tr><td>Live matches: positions, health, ammo</td><td>Authoritative arena governor</td><td>create a lobby, join, start, apply each tick, conclude</td></tr>
+    <tr><td>Behaviour telemetry, trust scores, verdicts</td><td>Anti-cheat governor</td><td>record a rejection, score a window, uphold or overturn</td></tr>
+    <tr><td>Partner sites, branding, embed sessions</td><td>Federation governor</td><td>register, activate, customise, suspend, offboard</td></tr>
+    <tr><td>Inventories, currency, trades, royalties</td><td>Economy ledger governor</td><td>settle match rewards, open or complete a trade</td></tr>
+    <tr><td>Player accounts, skill ratings, matchmaking tickets</td><td>Social graph and matchmaking governors</td><td>register, restrict, ban, queue for a match</td></tr>
+  </tbody>
+</table>
+<p>Governors never know how their data is stored. They read and write through small interfaces called ports, and today every port has an in-memory implementation. That keeps the code simple and testable, and it also means a restart wipes everything.</p>
+
+<h2 id="life-of-a-change">The life of a change</h2>
+<p>Every write in Keystone follows the same short path. Learn it once and the whole server becomes readable.</p>
+<ul class="state-chain"><li>Raw request</li><li>Intent</li><li>Checks</li><li>Transition</li><li>Projection</li></ul>
+<ol class="steps">
+  <li><strong>Lift.</strong> The edge of the server turns raw JSON into validated domain values. A version string becomes a version type, a name becomes a display-name type. If lifting fails, the request never reaches a governor (rule R3). The credential becomes a capability at the same moment.</li>
+  <li><strong>Check.</strong> The owning governor loads the resource and asks whether the change is allowed now: is the new version higher than the last, is the ruleset approved, is the weapon off cooldown?</li>
+  <li><strong>Record.</strong> If every check passes, the new state is saved and a transition is appended to the log: who, which intent, the state before, the state after, a version and a time (rule R7).</li>
+  <li><strong>Project.</strong> The caller gets a view record shaped for them, never the internal record (rule R8).</li>
+</ol>
+<p>When a check fails, nothing changes and the caller receives a refusal that names its rule. Keystone keeps a catalogue of 68 named rules, each at one of four levels: FIELD (one value), AGGREGATE (several values that must agree), LIFECYCLE (which state may come next) and AUTHORIZATION (who is asking). The level decides the HTTP status, and refusals use the standard problem-details JSON format.</p>
+<figure class="figure">
+  <img src="/site/diagrams/what-is-keystone-life-of-a-change.svg" alt="Four steps of every Keystone write, lift, check, record and project, with a refused branch from the check step that changes nothing" width="960" height="400" loading="lazy" decoding="async">
+  <figcaption>A change either completes all four steps or stops at the check with a named rule, never halfway.</figcaption>
+</figure>
+<div class="callout callout-design"><p class="callout-title">Design rule R4</p><p>Constraint failures are data, not crashes. A rejected intent is itself a typed fact (which rule, which level, by whom, when). It is returned to the caller as a precise error and recorded as evidence.</p></div>
+
+<h2 id="the-server-is-the-referee">Why the server is the referee</h2>
+<p>A player's browser is in the player's hands. They can change its code, speed up its clock or invent hits that never happened. So Keystone treats everything a game client sends as a wish, never as a fact. The server keeps its own clock, ticking 64 times a second by default, and applies queued intents once per tick, so sending messages faster does not make a weapon cool down faster. It checks each claimed hit by rewinding the target's position to the moment the shooter saw it. It computes rewards from the rules when a match ends, so no caller chooses an amount. And each refusal is filed as evidence: by default, five rejections by one player in one match quarantine that match for a human to review.</p>
+
+<h2 id="what-keystone-does-not-do">What Keystone does not do</h2>
+<ul class="checklist">
+  <li>It does not store anything durably yet. All data lives in memory and disappears when the process stops.</li>
+  <li>It does not run arbitrary game logic. The simulation understands one family of games, arena shooters with movement, hitscan weapons, ammo, health and walls. Developers tune numbers within platform ceilings.</li>
+  <li>It does not render the game. It serves the client's files with integrity hashes; drawing frames is the browser's job.</li>
+  <li>It does not replace a human moderator. Automatic scoring can quarantine a match, but upholding a verdict or banning a player is an operator decision.</li>
+</ul>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Keeping everything in memory makes Keystone easy to run and reason about, but it means you cannot run two instances behind a load balancer and share state. The design keeps storage behind ports (rule R10) precisely so that durable adapters can be added later without touching the domain.</p></div>
+
+<h2 id="how-this-series-works">How the rest of this series works</h2>
+<p>Lesson 2 gets the server running on your machine. Lessons 3 to 7 are design exercises: you model a small slice of a similar problem, a game release shared with partner websites, in your own scratch Java project, and each lesson ends by showing how Keystone does the same thing at scale. Lesson 8 brings it all together by following one story through the live demo.</p>
+<figure class="figure">
+  <img src="/site/media/demo/demo-studio.jpg" alt="The Keystone live demo in chapter 1, showing the studio's approved rulebook: top speed, health, shot pause, magazine, sight range and rewards" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>Chapter 1 of the live demo: the studio approves its rulebook and ships a release, every step a real request to Keystone.</figcaption>
+</figure>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Read the <a href="/site/keystone/">Keystone project overview</a> for the bigger picture, or go straight to <a href="/site/keystone/tutorials/run-keystone-locally/">lesson 2</a> and start the server. The background article <a href="/site/articles/data-is-the-subject/">Data is the subject</a> explains the philosophy in more depth.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is Keystone a game engine?</summary><p>No. Keystone does not draw anything. It hosts game releases, verifies their files, runs an authoritative simulation of each match to decide what really happened, keeps inventories and audits every change. The game's look and feel live in the client files that Keystone serves.</p></details>
+<details><summary>What does "federated" mean here?</summary><p>It means one game is offered through many independent websites at once. Partner sites embed the game and restyle it, but they all share the same rules, the same pool of players and the same server-side referee. Keystone calls each partner website a tenant.</p></details>
+<details><summary>Do I need to know Spring Boot to follow the series?</summary><p>Not really. Spring Boot is only the web layer that receives requests and hands them to the governors. The design ideas in this series, such as typed constraints, sealed lifecycles and projections, are plain Java and work in any framework or none.</p></details>
+<details><summary>Why Java 27 rather than a long-term-support release?</summary><p>Keystone is also a showcase for current Java. It uses preview and incubator features such as structured concurrency and the Vector API, which need the newest JDK. The design ideas taught here need only records, sealed interfaces and pattern matching, which have been final since Java 21.</p></details>

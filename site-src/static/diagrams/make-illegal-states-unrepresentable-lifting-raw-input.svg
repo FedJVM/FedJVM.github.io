@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="make-illegal-states-unrepresentable-lifting-raw-input-title make-illegal-states-unrepresentable-lifting-raw-input-desc">
+  <title id="make-illegal-states-unrepresentable-lifting-raw-input-title">Lifting raw input at the boundary</title>
+  <desc id="make-illegal-states-unrepresentable-lifting-raw-input-desc">A raw request record of plain strings is lifted field by field into validated domain types at the boundary. The lifted parts build an intent whose own constructor checks cross-field rules, and only that intent reaches the governor. If any lift fails, a named rule is returned as a 422 and the payload never reaches the core.</desc>
+  <defs>
+    <linearGradient id="make-illegal-states-unrepresentable-lifting-raw-input-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="make-illegal-states-unrepresentable-lifting-raw-input-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="20" fill="url(#make-illegal-states-unrepresentable-lifting-raw-input-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">RAW AT THE EDGE, TYPED INSIDE</text>
+    <rect x="40" y="100" width="190" height="120" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="130" fill="#ffffff" font-size="18" font-weight="700">Raw request</text>
+    <text x="64" y="154" fill="#c8d6e4" font-size="15">plain strings</text>
+    <text x="64" y="178" fill="#c8d6e4" font-size="15">nullable numbers</text>
+    <rect x="270" y="100" width="190" height="120" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="294" y="130" fill="#ffffff" font-size="18" font-weight="700">Lift each field</text>
+    <text x="294" y="154" fill="#c8d6e4" font-size="15">constructor or</text>
+    <text x="294" y="178" fill="#c8d6e4" font-size="15">factory per value</text>
+    <rect x="500" y="100" width="190" height="120" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="524" y="130" fill="#ffffff" font-size="18" font-weight="700">Build intent</text>
+    <text x="524" y="154" fill="#c8d6e4" font-size="15">cross-field rules</text>
+    <text x="524" y="178" fill="#c8d6e4" font-size="15">in its constructor</text>
+    <rect x="730" y="100" width="190" height="120" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="754" y="130" fill="#ffffff" font-size="18" font-weight="700">Governor</text>
+    <text x="754" y="154" fill="#c8d6e4" font-size="15">receives only</text>
+    <text x="754" y="178" fill="#c8d6e4" font-size="15">domain types</text>
+    <line x1="232" y1="160" x2="266" y2="160" stroke="#9fb6cc" stroke-width="2" marker-end="url(#make-illegal-states-unrepresentable-lifting-raw-input-arrow)"/>
+    <line x1="462" y1="160" x2="496" y2="160" stroke="#9fb6cc" stroke-width="2" marker-end="url(#make-illegal-states-unrepresentable-lifting-raw-input-arrow)"/>
+    <line x1="692" y1="160" x2="726" y2="160" stroke="#9fb6cc" stroke-width="2" marker-end="url(#make-illegal-states-unrepresentable-lifting-raw-input-arrow)"/>
+    <line x1="365" y1="222" x2="365" y2="266" stroke="#9fb6cc" stroke-width="2" marker-end="url(#make-illegal-states-unrepresentable-lifting-raw-input-arrow)"/>
+    <line x1="595" y1="222" x2="595" y2="266" stroke="#9fb6cc" stroke-width="2" marker-end="url(#make-illegal-states-unrepresentable-lifting-raw-input-arrow)"/>
+    <rect x="270" y="270" width="420" height="92" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="294" y="300" fill="#ffffff" font-size="18" font-weight="700">Named rule, HTTP 422</text>
+    <text x="294" y="324" fill="#c8d6e4" font-size="15">the payload never existed for the core</text>
+    <text x="40" y="394" fill="#9fb6cc" font-size="15">liftOrigin(), liftPartnerName(): small methods on the request record do the lifting.</text>
+  </g>
+</svg>

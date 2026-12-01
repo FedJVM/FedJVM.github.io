@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="the-server-is-the-referee-intent-queues-and-tick-title the-server-is-the-referee-intent-queues-and-tick-desc">
+  <title id="the-server-is-the-referee-intent-queues-and-tick-title">Bounded queues and a server-clocked tick</title>
+  <desc id="the-server-is-the-referee-intent-queues-and-tick-desc">Intents from two players arrive at any time and wait in bounded per-player queues of eight slots. The server clock fires every 15.625 milliseconds, takes at most one intent from each queue, sorts them by player identifier and applies them in one tick, producing the next match state. A ninth waiting intent is refused with the rule INPUT_BUFFER_OVERFLOW and recorded as anti-cheat evidence.</desc>
+  <defs>
+    <linearGradient id="the-server-is-the-referee-intent-queues-and-tick-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="the-server-is-the-referee-intent-queues-and-tick-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="20" fill="url(#the-server-is-the-referee-intent-queues-and-tick-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">INTENTS WAIT; THE CLOCK DECIDES</text>
+    <rect x="40" y="106" width="170" height="72" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="136" fill="#ffffff" font-size="18" font-weight="700">Player A</text>
+    <text x="64" y="160" fill="#c8d6e4" font-size="15">sends intents</text>
+    <rect x="40" y="266" width="170" height="72" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="296" fill="#ffffff" font-size="18" font-weight="700">Player B</text>
+    <text x="64" y="320" fill="#c8d6e4" font-size="15">sends intents</text>
+    <rect x="260" y="100" width="220" height="84" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="284" y="130" fill="#ffffff" font-size="18" font-weight="700">Queue A · max 8</text>
+    <rect x="284" y="146" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="306" y="146" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="328" y="146" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="350" y="146" width="16" height="20" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="372" y="146" width="16" height="20" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="394" y="146" width="16" height="20" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="416" y="146" width="16" height="20" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="438" y="146" width="16" height="20" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="260" y="260" width="220" height="84" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="284" y="290" fill="#ffffff" font-size="18" font-weight="700">Queue B · max 8</text>
+    <rect x="284" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="306" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="328" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="350" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="372" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="394" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="416" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <rect x="438" y="306" width="16" height="20" rx="3" fill="#f89820" stroke="#ffffff" stroke-opacity="0.25"/>
+    <line x1="212" y1="142" x2="256" y2="142" stroke="#9fb6cc" stroke-width="2" marker-end="url(#the-server-is-the-referee-intent-queues-and-tick-arrow)"/>
+    <line x1="212" y1="302" x2="256" y2="302" stroke="#9fb6cc" stroke-width="2" marker-end="url(#the-server-is-the-referee-intent-queues-and-tick-arrow)"/>
+    <rect x="540" y="78" width="210" height="72" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="564" y="108" fill="#ffffff" font-size="18" font-weight="700">Server clock</text>
+    <text x="564" y="132" fill="#c8d6e4" font-size="15">every 15.625 ms</text>
+    <line x1="645" y1="150" x2="645" y2="180" stroke="#9fb6cc" stroke-width="2" marker-end="url(#the-server-is-the-referee-intent-queues-and-tick-arrow)"/>
+    <rect x="540" y="184" width="210" height="110" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="564" y="214" fill="#ffffff" font-size="18" font-weight="700">One tick</text>
+    <text x="564" y="238" fill="#c8d6e4" font-size="15">one intent per player</text>
+    <text x="564" y="262" fill="#c8d6e4" font-size="15">sorted by player id</text>
+    <line x1="482" y1="142" x2="536" y2="214" stroke="#9fb6cc" stroke-width="2" marker-end="url(#the-server-is-the-referee-intent-queues-and-tick-arrow)"/>
+    <line x1="482" y1="302" x2="536" y2="266" stroke="#9fb6cc" stroke-width="2" marker-end="url(#the-server-is-the-referee-intent-queues-and-tick-arrow)"/>
+    <rect x="790" y="204" width="130" height="70" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="855.0" y="255.0" fill="#ffffff" font-size="18" font-weight="700" text-anchor="middle">Next state</text>
+    <line x1="752" y1="239" x2="786" y2="239" stroke="#9fb6cc" stroke-width="2" marker-end="url(#the-server-is-the-referee-intent-queues-and-tick-arrow)"/>
+    <line x1="370" y1="346" x2="370" y2="380" stroke="#9fb6cc" stroke-width="2" marker-end="url(#the-server-is-the-referee-intent-queues-and-tick-arrow)"/>
+    <rect x="220" y="384" width="340" height="76" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="244" y="412" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">INPUT_BUFFER_OVERFLOW</text>
+    <text x="244" y="436" fill="#c8d6e4" font-size="15">a ninth waiting intent is refused</text>
+    <text x="590" y="416" fill="#d6e2ee" font-size="15">recorded as anti-cheat evidence,</text>
+    <text x="590" y="440" fill="#d6e2ee" font-size="15">the rest of the tick goes ahead</text>
+  </g>
+</svg>

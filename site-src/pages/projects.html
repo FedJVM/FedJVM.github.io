@@ -1,0 +1,23 @@
+<h1>FedJVM projects</h1>
+<p class="lead">Open-source Java systems, each built around the same philosophy and each explained three ways: a live demo you can drive, a design-first tutorial, and articles on the Java ideas behind it.</p>
+{{project-cards}}
+<h2 id="shared-architecture">The architecture every project shares</h2>
+<p>Each project, whatever its domain, is built from the same five layers: a boundary that lifts raw input into types, a governor that owns each resource, a mutation gateway that checks capabilities and logs every change, ports for storage, and projections for every consumer.</p>
+<figure class="figure">
+  <img src="/site/diagrams/fedjvm-architecture.svg" alt="The FedJVM architecture: callers, boundary, governor with field, aggregate, lifecycle and authority checks, mutation gateway, port and projections" width="960" height="520" loading="lazy" decoding="async">
+  <figcaption>Intents flow down through the boundary, governor and mutation gateway to storage; consumers only ever receive projections.</figcaption>
+</figure>
+<h2 id="what-every-project-has">What every project has</h2>
+<div class="feature-grid">
+  <div class="feature"><h3>A live demo</h3><p>The site is static; the demo runs in your browser against the project running on your own machine.</p></div>
+  <div class="feature"><h3>A design-first tutorial</h3><p>Lessons that teach the thinking first, with short Java snippets you can try in a scratch project.</p></div>
+  <div class="feature"><h3>Articles on Java</h3><p>Concept pieces on the JDK features and design rules the project relies on, linked to official documentation.</p></div>
+</div>
+<h2 id="repository-layout">How the repository is laid out</h2>
+<p>Everything lives in one repository. Each project has its own folder with its own build, and the site is generated from <code>site-src/</code> by a small Python script.</p>
+<pre><code class="language-text">FedJVM.github.io/
+  index.html, 404.html, sitemap.xml, robots.txt   generated
+  site/                                           generated pages and assets
+  site-src/                                       page sources, layout and metadata
+  scripts/build_site.py                           the site generator
+  keystone/                                       the Keystone Java project</code></pre>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="mutation-gateway-optimistic-conflict-title mutation-gateway-optimistic-conflict-desc">
+  <title id="mutation-gateway-optimistic-conflict-title">Two writers and an optimistic version check</title>
+  <desc id="mutation-gateway-optimistic-conflict-desc">Two studio staff both load release version 3. Writer A applies goLive and saves with expected version 3, so the store moves to version 4. Writer B applies retire and also saves with expected version 3, so the store refuses with ConcurrentChange, returned as 409.</desc>
+  <defs>
+    <linearGradient id="mutation-gateway-optimistic-conflict-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="mutation-gateway-optimistic-conflict-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="mutation-gateway-optimistic-conflict-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="20" fill="url(#mutation-gateway-optimistic-conflict-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">TWO WRITERS, ONE VERSION</text>
+    <text x="40" y="128" fill="#ffffff" font-size="16" font-weight="700">Writer A</text>
+    <rect x="160" y="84" width="180" height="76" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="184" y="116" fill="#ffffff" font-size="16" font-weight="700">load</text>
+    <text x="184" y="142" fill="#c8d6e4" font-size="14">sees v3</text>
+    <line x1="342" y1="122" x2="376" y2="122" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-optimistic-conflict-arrow)"/>
+    <rect x="380" y="84" width="180" height="76" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="404" y="116" fill="#ffffff" font-size="16" font-weight="700">apply</text>
+    <text x="404" y="142" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">goLive</text>
+    <line x1="562" y1="122" x2="596" y2="122" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-optimistic-conflict-arrow)"/>
+    <rect x="600" y="84" width="320" height="76" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="624" y="116" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">save(expected 3)</text>
+    <text x="624" y="142" fill="#c8d6e4" font-size="14">accepted, now v4</text>
+    <text x="40" y="248" fill="#ffffff" font-size="16" font-weight="700">Writer B</text>
+    <rect x="160" y="204" width="180" height="76" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="184" y="236" fill="#ffffff" font-size="16" font-weight="700">load</text>
+    <text x="184" y="262" fill="#c8d6e4" font-size="14">sees v3</text>
+    <line x1="342" y1="242" x2="376" y2="242" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-optimistic-conflict-arrow)"/>
+    <rect x="380" y="204" width="180" height="76" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="404" y="236" fill="#ffffff" font-size="16" font-weight="700">apply</text>
+    <text x="404" y="262" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">retire</text>
+    <line x1="562" y1="242" x2="596" y2="242" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-optimistic-conflict-arrow)"/>
+    <rect x="600" y="204" width="320" height="76" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="624" y="236" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">save(expected 3)</text>
+    <text x="624" y="262" fill="#c8d6e4" font-size="14">store is at v4: 409</text>
+    <line x1="160" y1="318" x2="916" y2="318" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-optimistic-conflict-arrow)"/>
+    <text x="160" y="342" fill="#9fb6cc" font-size="13">time</text>
+    <text x="40" y="386" fill="#9fb6cc" font-size="15">The loser reloads, sees the new state and decides again. Nobody waits for a lock.</text>
+  </g>
+</svg>

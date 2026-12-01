@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<modelVersion>4.0.0</modelVersion>
+
+<parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.1.0</version>
+    <relativePath/>
+</parent>
+
+<groupId>com.keystone</groupId>
+<artifactId>keystone-federated-engine</artifactId>
+<version>2.4.1</version>
+<name>Keystone Federated Multiplayer Data-Governance Engine</name>
+<description>Typed Data-Governance and Resource-Mutation Engine for Federated Multiplayer Gaming</description>
+
+<licenses>
+    <license>
+        <name>GPL-2.0-or-later</name>
+        <url>https://spdx.org/licenses/GPL-2.0-or-later.html</url>
+        <distribution>repo</distribution>
+    </license>
+</licenses>
+
+<properties>
+    <java.version>27</java.version>
+    <maven.compiler.release>27</maven.compiler.release>
+</properties>
+
+<dependencies>
+    <!-- Spring Boot Web & REST APIs -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- Spring Boot WebSocket for Binary/JSON Authoritative Arena Streams -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-websocket</artifactId>
+    </dependency>
+
+    <!-- Validation & Jackson Support -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>3.2.1</version>
+    </dependency>
+
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-devtools</artifactId>
+        <scope>runtime</scope>
+        <optional>true</optional>
+    </dependency>
+
+    <!-- Testing Suite -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+                <release>27</release>
+                <compilerArgs>
+                    <arg>--enable-preview</arg>
+                    <arg>--add-modules</arg>
+                    <arg>jdk.incubator.vector</arg>
+                </compilerArgs>
+            </configuration>
+        </plugin>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+                <argLine>--enable-preview --add-modules jdk.incubator.vector -XX:+UseCompactObjectHeaders</argLine>
+            </configuration>
+        </plugin>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <configuration>
+                <release>27</release>
+                <show>package</show>
+                <doclint>none</doclint>
+                <quiet>true</quiet>
+                <windowtitle>Keystone Javadoc</windowtitle>
+                <doctitle>Keystone Javadoc: Packages and Classes</doctitle>
+                <additionalOptions>
+                    <additionalOption>--enable-preview</additionalOption>
+                    <additionalOption>--add-modules</additionalOption>
+                    <additionalOption>jdk.incubator.vector</additionalOption>
+                </additionalOptions>
+            </configuration>
+        </plugin>
+        <plugin>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-maven-plugin</artifactId>
+            <configuration>
+                <jvmArguments>--enable-preview --add-modules jdk.incubator.vector -XX:+UseCompactObjectHeaders</jvmArguments>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+</project>

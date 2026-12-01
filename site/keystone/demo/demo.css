@@ -1,0 +1,12 @@
+.demo-header { min-width: 0; }
+.demo-header > p { max-width: 70ch; }
+.demo-cast { margin-top: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+.demo-cast li { padding: 14px 16px; }
+.demo-cast strong { margin: 8px 0 2px; }
+.demo-cast .avatar { width: 34px; height: 34px; font-size: 0.85rem; }
+.demo-section { min-width: 0; padding: 28px 0 24px; }
+.demo-after { max-width: 78ch; }
+.demo-after h2 { margin: 1.5em 0 0.5em; }
+.demo-loading { padding: 40px; color: var(--muted); text-align: center; }
+
+.server-status-text code { white-space: normal; overflow-wrap: anywhere; }

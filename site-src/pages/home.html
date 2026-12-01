@@ -1,0 +1,120 @@
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <p class="hero-eyebrow">FedJVM · Federated systems on the JVM</p>
+      <h1>Architecture for Java systems that <em>share data safely.</em></h1>
+      <p class="hero-lead">A Java system exists to process and share the data on the machine it runs on. FedJVM projects follow an architecture built on that idea: raw input is lifted into types at the edge, each resource has a single governor, every change passes through a recorded mutation gateway, and every consumer receives a projection, never the data itself.</p>
+      <div class="button-row">
+        <a class="button" href="/site/articles/data-is-the-subject/">Read the philosophy</a>
+        <a class="button button-secondary" href="/site/projects/">See the projects</a>
+      </div>
+    </div>
+    <figure class="hero-card arch-figure">
+      <p class="hero-card-title">The FedJVM architecture</p>
+      <svg class="arch-diagram" viewBox="0 0 440 400" role="img" aria-label="The FedJVM architecture. Callers send intents to the boundary, which lifts raw input into typed values. A governor, the single owner of a resource, checks field, aggregate, lifecycle and authority constraints. Accepted changes pass through one gateway that requires a capability and writes the transition log. The resource is stored behind a port with swappable adapters. Each consumer receives its own projection.">
+        <defs>
+          <marker id="home-arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/></marker>
+        </defs>
+        <g font-family="system-ui, sans-serif">
+          <rect x="10" y="10" width="420" height="44" rx="10" fill="rgb(255 255 255 / 0.06)" stroke="rgb(255 255 255 / 0.18)"/>
+          <text x="24" y="30" fill="#ffd9b3" font-size="11" font-weight="700" letter-spacing="1">CALLERS</text>
+          <text x="24" y="45" fill="#d6e2ee" font-size="12">clients · partner systems · operators send intents</text>
+          <line x1="120" y1="56" x2="120" y2="76" stroke="#9fb6cc" stroke-width="1.5" marker-end="url(#home-arch-arrow)"/>
+          <line x1="330" y1="76" x2="330" y2="56" stroke="#9fb6cc" stroke-width="1.5" marker-end="url(#home-arch-arrow)"/>
+          <rect x="10" y="80" width="250" height="56" rx="10" fill="rgb(83 130 161 / 0.28)" stroke="#5382a1"/>
+          <text x="24" y="101" fill="#fff" font-size="13" font-weight="700">Boundary</text>
+          <text x="24" y="122" fill="#c8d6e4" font-size="11.5">lift raw input into typed values</text>
+          <rect x="272" y="80" width="158" height="56" rx="10" fill="rgb(23 112 63 / 0.3)" stroke="#5bd08a"/>
+          <text x="286" y="101" fill="#fff" font-size="13" font-weight="700">Projections</text>
+          <text x="286" y="122" fill="#c8d6e4" font-size="11.5">one view per consumer</text>
+          <line x1="120" y1="138" x2="120" y2="158" stroke="#9fb6cc" stroke-width="1.5" marker-end="url(#home-arch-arrow)"/>
+          <line x1="350" y1="158" x2="350" y2="138" stroke="#9fb6cc" stroke-width="1.5" marker-end="url(#home-arch-arrow)"/>
+          <rect x="10" y="162" width="420" height="96" rx="12" fill="rgb(231 111 0 / 0.16)" stroke="#f89820"/>
+          <text x="24" y="184" fill="#fff" font-size="13" font-weight="700">Governor · the single owner of a resource</text>
+          <g font-size="11" fill="#1d0e00" font-weight="700">
+            <rect x="24" y="196" width="92" height="24" rx="12" fill="#f89820"/><text x="40" y="212">field</text>
+            <rect x="124" y="196" width="92" height="24" rx="12" fill="#f89820"/><text x="134" y="212">aggregate</text>
+            <rect x="224" y="196" width="92" height="24" rx="12" fill="#f89820"/><text x="238" y="212">lifecycle</text>
+            <rect x="324" y="196" width="92" height="24" rx="12" fill="#f89820"/><text x="340" y="212">authority</text>
+          </g>
+          <text x="24" y="244" fill="#d6e2ee" font-size="11.5">accept the intent, or return a typed rejection naming the rule</text>
+          <line x1="220" y1="260" x2="220" y2="280" stroke="#9fb6cc" stroke-width="1.5" marker-end="url(#home-arch-arrow)"/>
+          <rect x="10" y="284" width="420" height="44" rx="10" fill="rgb(255 255 255 / 0.06)" stroke="rgb(255 255 255 / 0.18)"/>
+          <text x="24" y="304" fill="#fff" font-size="13" font-weight="700">Mutation gateway</text>
+          <text x="146" y="304" fill="#c8d6e4" font-size="11.5">capability required · transition logged</text>
+          <text x="24" y="320" fill="#9fb6cc" font-size="11">who · intent · before · after · version</text>
+          <line x1="220" y1="330" x2="220" y2="350" stroke="#9fb6cc" stroke-width="1.5" marker-end="url(#home-arch-arrow)"/>
+          <rect x="10" y="354" width="420" height="38" rx="10" fill="rgb(255 255 255 / 0.03)" stroke="rgb(255 255 255 / 0.18)" stroke-dasharray="5 4"/>
+          <text x="24" y="378" fill="#fff" font-size="13" font-weight="700">Port</text>
+          <text x="64" y="378" fill="#c8d6e4" font-size="11.5">storage behind an interface · in-memory or real adapters</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<p class="strip"><span><strong>4</strong> claims</span><span><strong>10</strong> design rules</span><span><strong>4</strong> levels of constraints</span><span><strong>1</strong> owner per resource</span><span><strong>1</strong> mutation gateway for every change</span><span><strong>0</strong> raw input past the boundary</span></p>
+
+<section class="section">
+  <p class="section-kicker">The architecture</p>
+  <h2>Five layers every FedJVM project shares</h2>
+  <p class="section-lead">Whatever the domain, the same layers appear in the same order. Each one is guarded by a Java language feature rather than by convention.</p>
+  <ol class="layer-grid">
+    <li><span class="layer-index">1</span><h3>Boundary</h3><p>HTTP, sockets and events stop here. Payloads are lifted into records; a failed lift means the request never existed.</p><p class="layer-java">records · compact constructors</p><a href="/site/articles/make-illegal-states-unrepresentable/">Constraints at three levels →</a></li>
+    <li><span class="layer-index">2</span><h3>Governor</h3><p>Exactly one component owns each resource and decides every change, checking field, aggregate, lifecycle and authority rules.</p><p class="layer-java">sealed types · pattern matching</p><a href="/site/articles/data-is-the-subject/">One owner per resource →</a></li>
+    <li><span class="layer-index">3</span><h3>Mutation gateway</h3><p>Mutations require a typed capability and are written to a transition log: who, which intent, before, after, version.</p><p class="layer-java">capability types · immutable entries</p><a href="/site/articles/capabilities-and-the-audit-log/">Capabilities and the log →</a></li>
+    <li><span class="layer-index">4</span><h3>Port</h3><p>Storage is a detail behind an interface. Every port has a correct in-memory adapter and shared contract tests.</p><p class="layer-java">interfaces · configuration-chosen adapters</p><a href="/site/articles/ports-and-in-memory-adapters/">Ports and adapters →</a></li>
+    <li><span class="layer-index">5</span><h3>Projection</h3><p>Nothing internal is serialised. Each consumer gets a view record holding exactly what it is entitled to see.</p><p class="layer-java">view records · per-consumer types</p><a href="/site/articles/sharing-by-projection/">Sharing by projection →</a></li>
+  </ol>
+</section>
+
+<section class="section section-alt">
+  <div class="split split-wide">
+    <div>
+      <p class="section-kicker">The philosophy</p>
+      <h2>Data is the subject. Code is the governor.</h2>
+      <p>The project exists to govern <strong>resources</strong>: data that lives on its host. Constraints guard those resources at several levels, and a value that breaks one should be <em>unrepresentable</em>, not merely rejected later.</p>
+      <p>An API is a method that moves a resource from one valid state to the next: <code>Resource(t+1) = Mutator(Resource(t), ValidatedIntent)</code>. Sharing is the other half of the job, and it always happens through projections.</p>
+      <p><a href="/site/articles/data-is-the-subject/">The four claims and where the rules come from →</a></p>
+    </div>
+    <ol class="change-flow" aria-label="The life of every change">
+      <li><strong>Intent</strong><p>A caller asks for a change. It describes what it wants, never the resulting state.</p></li>
+      <li><strong>Lift</strong><p>The request becomes typed values or is refused at the edge.</p></li>
+      <li><strong>Decide</strong><p>The owner applies its rules and accepts or rejects, with a reason.</p></li>
+      <li><strong>Record</strong><p>The accepted transition is logged with its author and both states.</p></li>
+      <li><strong>Project</strong><p>Each consumer sees the new state through its own view.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <p class="section-kicker">Ten design rules</p>
+  <h2>The checklist every class and endpoint must pass</h2>
+  <p class="section-lead">A change that traces back to neither a rule nor a real user need does not belong in a FedJVM project.</p>
+  <ol class="rule-grid">
+    <li><a href="/site/articles/data-is-the-subject/"><span>R1</span><strong>One owner</strong>Only the owning governor writes a resource.</a></li>
+    <li><a href="/site/articles/typed-identity/"><span>R2</span><strong>Typed identity</strong>An ID of one kind cannot be passed as another.</a></li>
+    <li><a href="/site/articles/make-illegal-states-unrepresentable/"><span>R3</span><strong>Lift at the edge</strong>Raw input never reaches a mutator.</a></li>
+    <li><a href="/site/articles/rejections-are-data/"><span>R4</span><strong>Rejections are data</strong>A refusal names the rule, level, actor and time.</a></li>
+    <li><a href="/site/java/sealed-classes/"><span>R5</span><strong>States are types</strong>A method legal in one state accepts only that type.</a></li>
+    <li><a href="/site/articles/capabilities-and-the-audit-log/"><span>R6</span><strong>Capabilities</strong>The right to mutate is a value passed in.</a></li>
+    <li><a href="/site/articles/capabilities-and-the-audit-log/"><span>R7</span><strong>Everything recorded</strong>Each transition is logged and replayable.</a></li>
+    <li><a href="/site/articles/sharing-by-projection/"><span>R8</span><strong>Projections only</strong>Consumers never see the domain record.</a></li>
+    <li><a href="/site/articles/rules-are-data/"><span>R9</span><strong>Rules are data</strong>Limits are versioned, validated resources.</a></li>
+    <li><a href="/site/articles/ports-and-in-memory-adapters/"><span>R10</span><strong>Ports</strong>Storage is swappable through configuration.</a></li>
+  </ol>
+</section>
+
+<section class="section section-alt">
+  <p class="section-kicker">Learn</p>
+  <h2>Three ways to read the site</h2>
+  <p class="section-lead">Java fundamentals, the design ideas built on them, and a tutorial that turns both into code.</p>
+{{latest-reading}}
+</section>
+
+<section class="section">
+  <p class="section-kicker">Projects</p>
+  <h2>Built on the architecture</h2>
+  <p class="section-lead">Each project is a working system and a teaching case: a live demo you run locally, a tutorial and articles on its design.</p>
+{{project-cards}}
+</section>

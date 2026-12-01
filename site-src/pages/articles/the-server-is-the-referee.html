@@ -1,0 +1,131 @@
+<h1>The server is the referee</h1>
+<p class="lead">In a fair online game, the players' computers never decide what happened. They send wishes, and a server with its own clock decides which wishes are legal, where everyone stands and who was hit. This article explains authoritative simulation as a design stance, the Java features that make it pleasant to build, and the numbers Keystone uses to run it.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Clients send intents ("I want to move this far"), never results ("I am now here"). The server works out the results.</li>
+    <li>Time must come from a server clock, not from incoming messages. Keystone ticks each match 64 times a second on its own virtual thread.</li>
+    <li>Bounded per-player queues and a fixed processing order make every tick predictable, testable and replayable.</li>
+    <li>Lag compensation is a short, bounded rewind window (16 ticks, 250 ms by default), never an open invitation to rewrite the past.</li>
+    <li>Rewards are computed from the recorded outcome and a published reward table, and a settled match cannot hold any other amounts.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">Why the client cannot be trusted</h2>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>In football, the players do not decide whether a goal counts; the referee does. Players can shout, but only the referee's whistle changes the score. An online game has the same problem in a sharper form: the "player" is a program running on a machine the cheater owns, and it can be changed to report anything at all.</p></div>
+<p>If a server believes "I am on the other side of the map" or "I hit him for 100 damage", cheating is a matter of editing a number. The fix is a stance, not a patch: the server keeps the only official copy of the match, and the client can only ask for things. This is called <strong>authoritative simulation</strong>.</p>
+<p>Keystone's design document puts it as one sentence: cheating is an attempt to force an illegal transition. A match is a resource like any other, owned by exactly one component, and the only way to change it is a validated intent applied by a mutator. Its lifecycle is a sealed type with four states:</p>
+<ul class="state-chain"><li>LobbyForming</li><li>ActiveSimulation</li><li>Settled or QuarantinedVoid</li></ul>
+<p>Everything interesting happens in the active state, which holds the roster, the rules in force, the current server tick, each player's physical state and a short history of where everyone was.</p>
+<figure class="figure">
+  <img src="/site/diagrams/the-server-is-the-referee-match-lifecycle.svg" alt="Match lifecycle: LobbyForming locks into ActiveSimulation, which ends in Settled with fixed rewards or QuarantinedVoid paying nothing" width="960" height="400" loading="lazy" decoding="async">
+  <figcaption>Only the active state can advance a tick, so a finished match cannot be moved by any code path.</figcaption>
+</figure>
+
+<h2 id="intents-not-results">Intents, not results</h2>
+<p>An <strong>intent</strong> is a small note of what a player wants to do in the next instant: move this far in this direction, look this way, pull the trigger. It never contains a position, a health value or an ammunition count. Those are the server's to compute.</p>
+<div class="callout callout-design"><p class="callout-title">Design rule R3</p><p>Raw input never reaches a mutator. Every external payload is first lifted into a validated domain type at the boundary. If the lift fails, the payload never existed.</p></div>
+<p>Checking follows the three constraint levels from <a href="/site/articles/make-illegal-states-unrepresentable/">Make illegal states unrepresentable</a>. Single fields are checked when the intent is lifted: a movement longer than the per-tick budget cannot even be constructed. Rules that combine facts, such as "the weapon has cooled down and there is ammunition left", are checked when the tick applies the intent. Lifecycle rules decide whether the match accepts intents at all.</p>
+<p>A level 1 rule can be tiny. A simplified version of Keystone's movement record, whose budget comes from the match's ruleset, refuses to exist if the step is too long:</p>
+<pre><code class="language-java">public record MovementDelta(Vector3 displacement, MovementBudget budget) {
+    public MovementDelta {
+        float distance = displacement.length();
+        Constraints.require(distance &lt;= budget.maxUnitsPerTick(), RuleId.MOVEMENT_SPEED_LIMIT,
+            () -&gt; "moved %.3f units in one tick, limit is %.3f".formatted(distance, budget.maxUnitsPerTick()));
+    }
+}</code></pre>
+<p>An accepted intent is only acknowledged, not applied. The caller learns how deep its queue now is; the effect arrives with the next tick.</p>
+
+<h2 id="the-server-clock">A clock the server owns</h2>
+<p>Keystone's own design audit found a serious flaw in an earlier version, recorded as gap G1: the server advanced its tick once per incoming message. A client that sent four movement frames and then fired had moved time forward by four ticks, which let it skip a four-tick weapon cooldown. Whoever controls the clock controls every rule measured in time.</p>
+<p>The fix (change C1) is simple to state. Each match gets a clock that ticks at the rate in its ruleset. Intents wait in a queue; each tick drains the queue and advances the simulation exactly once. Cooldowns become real time instead of message counts.</p>
+<table>
+  <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>tick-rate-hz</code></td><td>64</td><td>One tick every 15.625 ms; a ruleset may choose 10 to 128 Hz</td></tr>
+    <tr><td><code>max-units-per-ms</code></td><td>1.25</td><td>A movement budget of 19.53 units per tick at 64 Hz</td></tr>
+    <tr><td><code>max-rewind-ticks</code></td><td>16</td><td>250 ms of lag compensation; never more than 0.5 s</td></tr>
+    <tr><td><code>input-buffer-capacity</code></td><td>8</td><td>Intents a player may have waiting at once</td></tr>
+    <tr><td><code>telemetry-flush-ticks</code></td><td>16</td><td>How often behaviour samples go to anti-cheat</td></tr>
+  </tbody>
+</table>
+<div class="callout callout-java"><p class="callout-title">The Java idea</p><p>Virtual threads (final in JDK 21) are cheap enough to give every live match its own thread that mostly sleeps. A thousand matches are a thousand parked virtual threads, not a thousand operating-system threads, and the clock can be written as a plain blocking loop.</p></div>
+<p>A simplified version of Keystone's match clock looks like this. It sleeps until an absolute deadline rather than for a fixed interval, so the time spent computing a tick does not make the clock drift. If a tick overruns its slot, the deadline resets to "now" instead of firing a burst of catch-up ticks.</p>
+<pre><code class="language-java">Thread.ofVirtual().name("arena-clock-" + matchId).start(() -&gt; {
+    long intervalNanos = tickInterval.toNanos();
+    long deadline = System.nanoTime();
+    try {
+        while (advanceOneTick.getAsBoolean()) {
+            deadline += intervalNanos;
+            long remainingNanos = deadline - System.nanoTime();
+            if (remainingNanos &gt; 0) {
+                Thread.sleep(Duration.ofNanos(remainingNanos));
+            } else {
+                deadline = System.nanoTime();
+            }
+        }
+    } catch (InterruptedException stopped) {
+        Thread.currentThread().interrupt();
+    }
+});</code></pre>
+<p>Stopping a match is an <code>interrupt()</code>. The tick itself runs through the same single write path as every other change, under a system capability named for the clock, so each tick is recorded in the transition log like any other mutation.</p>
+
+<h2 id="queues-and-ordering">Bounded queues and a fixed order</h2>
+<figure class="figure">
+  <img src="/site/diagrams/the-server-is-the-referee-intent-queues-and-tick.svg" alt="Two players&#x27; intents wait in eight-slot queues; a 15.625 ms server clock applies one per player, sorted by id, and overflow is refused" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>Intents arrive whenever the network delivers them; the clock decides when they take effect.</figcaption>
+</figure>
+<p>Between ticks, each player's intents wait in a queue that holds at most eight. Each tick serves one intent per player. A ninth intent is refused with a named rule, <code>INPUT_BUFFER_OVERFLOW</code>, and that refusal is recorded as evidence for anti-cheat. Unbounded queues are a quiet denial-of-service: a flooding client would make the server remember everything it sent. A bound turns flooding into a visible, typed fact.</p>
+<p>Inside a tick, gravity is applied to everyone first, then intents are applied in a fixed order: sorted by player identifier. Spawn positions come from a seeded shuffle of the roster, again sorted first. The same inputs therefore always give the same result, regardless of which network packet happened to arrive first or which thread won a race.</p>
+<p>Determinism lets tests switch the automatic clock off (<code>clock-autostart: false</code>) and step ticks by hand, and makes the transition log a faithful replay. When one intent breaks a rule, only that intent is rejected; the rest of the tick goes ahead.</p>
+
+<h2 id="lag-compensation">Lag compensation as a bounded rewind</h2>
+<p>Messages take time to travel, so a player's screen shows opponents where they were a moment ago. Without help, players on slower connections would miss shots that looked perfect.</p>
+<p>So every intent carries the server tick the client was displaying, and after each tick the server stores every living player's hitbox in a short history. A shot is tested against where targets stood at the tick the shooter saw, while the shooter fires from their current server position. Two checks close both doors: a client cannot claim a tick from the future, and it cannot claim one older than the window. Both fail with <code>REWIND_WINDOW</code>.</p>
+<figure class="figure">
+  <img src="/site/diagrams/the-server-is-the-referee-lag-compensation-window.svg" alt="Tick timeline with a 16-tick rewind window before tick 100: a shot at tick 93 is tested, ticks 80 and 104 are refused" width="960" height="370" loading="lazy" decoding="async">
+  <figcaption>A shot is judged against the past the shooter saw, but only inside a short, fixed window.</figcaption>
+</figure>
+<p>The window is 16 ticks (250 ms) by default. A game's ruleset may change it, but its own constructor refuses anything beyond half a second at the chosen tick rate, which is 32 ticks at 64 Hz. The window is a trade-off between fairness to the shooter and fairness to the target: longer helps slow connections, but lets someone be hit "around a corner" they had already reached on their own screen.</p>
+<p>The hit test casts a ray against many boxes at once with the incubating Vector API; the <a href="/site/articles/modern-java-feature-map/">modern Java feature map</a> covers that.</p>
+
+<h2 id="settlement">The final whistle: settlement and conservation</h2>
+<p>A match ends when one player or none is left standing, or when the tick count reaches the match length (300 seconds at 64 Hz is 19,200 ticks). The server ranks players, alive first, then eliminations, then remaining health, then identifier as a tie-break, and asks the ruleset's reward policy what each placement earns. With the defaults that is 50 for taking part, 100 per elimination and 150 for the winner.</p>
+<p>An earlier version let the caller pass a rewards map to the conclude step (gap G7). Whoever called it decided how much currency was minted. The fix puts the rule where it cannot be skipped: in the constructor of the settled state.</p>
+<pre><code class="language-java">record Settled(MatchOutcome outcome, Map&lt;PlayerId, LedgerUnits&gt; rewardsByPlayer, RewardPolicy policy) {
+    Settled {
+        rewardsByPlayer = Map.copyOf(rewardsByPlayer);
+        if (!rewardsByPlayer.equals(policy.rewardsFor(outcome))) {
+            throw new ConstraintViolation(RuleId.REWARD_CONSERVATION, "rewards differ from the ruleset");
+        }
+    }
+}</code></pre>
+<p>This is a simplified version of Keystone's <code>Settled</code> record. Because the check lives in the compact constructor, no code path, not even code inside the server, can hold a settled match whose rewards disagree with the table. The economy then pays each player once: it marks the match as settled inside the same ledger transaction, and a second attempt fails with <code>MATCH_SETTLED_ONCE</code>. Partner royalties are added on top of player rewards, never taken from them. A match voided by anti-cheat never reaches <code>Settled</code>, so it pays nothing.</p>
+
+<h2 id="apply-it-yourself">Applying the stance in your own code</h2>
+<p>Any system where clients affect shared state, such as bids, votes or stock moves, can use the same structure.</p>
+<ol class="steps">
+  <li>Name the intents your clients may send, as records whose constructors refuse impossible values.</li>
+  <li>Keep the state that matters on the server, as immutable records, and change it only through methods that take a validated intent.</li>
+  <li>If rules depend on time, let a server clock (a virtual thread per session works well) drive time, never the arrival of messages.</li>
+  <li>Bound every queue and make overflow a named, recorded outcome.</li>
+  <li>Process inputs in a deterministic order, so a test can replay any sequence exactly.</li>
+  <li>Put conservation rules, such as "money out equals money the rules allow", in the constructor of the final state.</li>
+</ol>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Start a match against a local server in the <a href="/site/keystone/demo/">live demo</a> and send shots faster than the cooldown allows; the refusals arrive as typed rejections. The <a href="/site/keystone/tutorials/follow-a-change-end-to-end/">Follow a change end to end</a> lesson traces one intent through every layer.</p></div>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Authority costs latency. Every effect waits for the next tick, so clients must predict movement locally and accept corrections. Keystone gives clients the subset of rules they need for that prediction, but the server's answer always wins.</p></div>
+<ul>
+  <li><strong>One intent per player per tick, no catch-up.</strong> A client sending faster than 64 Hz builds its own latency until the eight-slot buffer overflows. Because overflow counts as evidence, a burst of packets after a network stall could, in principle, push an honest player toward quarantine. A gentler design would coalesce excess inputs silently.</li>
+  <li><strong>Movement is checked per tick.</strong> The default budget is generous, and there is no limit on acceleration or sudden changes of direction. Games that want realistic movement should set a lower speed in their ruleset.</li>
+  <li><strong>Rewind and physics are simple.</strong> Snapshots are whole ticks without interpolation; shots are instant rays against axis-aligned boxes. A server can only referee rules it understands (open decision D1).</li>
+  <li><strong>State lives in memory</strong> by default. The design places match state in Redis behind the same storage port; see <a href="/site/articles/ports-and-in-memory-adapters/">Ports and in-memory adapters</a>.</li>
+</ul>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why not just validate each client message as it arrives?</summary><p>Validating messages is necessary but not enough. Rules such as cooldowns and reload times are about time, and if the arrival of messages moves time forward, a client can speed up time by sending more messages. That is exactly the gap Keystone's audit found. A server clock makes time independent of the client, and per-message validation then handles everything else.</p></details>
+<details><summary>Is one virtual thread per match wasteful?</summary><p>No. A virtual thread that is sleeping until its next deadline costs a small amount of heap memory, not an operating-system thread. The simple loop is easier to reason about than a shared scheduler, and stopping a match is just an interrupt. A very large deployment might still batch matches onto shared ticks for cache efficiency, but that is an optimisation, not a requirement.</p></details>
+<details><summary>How long should a lag-compensation window be?</summary><p>Long enough to cover typical round-trip times of honest players and short enough that targets are not hit long after reaching cover. Keystone defaults to 250 ms and refuses anything above 500 ms. Most competitive shooters sit somewhere between 100 and 250 ms, and the right figure depends on your players' networks.</p></details>
+<details><summary>Does deterministic ordering favour some players?</summary><p>Within one tick, a lower player identifier is always applied first. Since each player applies at most one intent per tick and hits use historical hitboxes, the order rarely matters. If it did, you could rotate the order using the match's seed and stay deterministic.</p></details>

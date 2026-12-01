@@ -1,0 +1,139 @@
+<h1>The mutation gateway: one path for every change in Java</h1>
+<p class="lead">Your Release Desk types now refuse bad values and illegal steps. The last gap is the write path itself: who is allowed to make a change, what record it leaves, and what happens when two people change the same release at once. In this lesson you route every change through one small gateway that takes a capability, applies a pure mutator, checks a version and appends a transition to a log.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Model "who may do this" as a sealed capability type passed into every change.</li>
+    <li>Write each change as a mutator: a pure function from current state and validated intent to next state.</li>
+    <li>Build one gateway method that loads, applies, saves and records every change.</li>
+    <li>Add an optimistic version check so concurrent writers cannot silently overwrite each other.</li>
+    <li>See how Keystone's mutation gateway and transition log do the same for every resource.</li>
+  </ul>
+</div>
+
+<h2 id="why-a-mutation-gateway">Why a mutation gateway</h2>
+<p>If every service method saves its own changes, each one must remember to check permissions, write an audit entry and handle concurrent edits. Most will. One will not, and that is the one an attacker or a bug will find. Keystone's design states the alternative as a formula:</p>
+<pre><code class="language-text">Resource(t+1) = Mutator(Resource(t), ValidatedIntent)</code></pre>
+<p>Nothing else may change a resource. If all changes have that shape, one piece of code can wrap them all.</p>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>A bank branch has one counter for deposits. The clerk checks your ID, takes the slip, updates the balance and stamps a line in the ledger, every time. Nobody walks into the vault to adjust a balance by hand, even staff.</p></div>
+
+<h2 id="step-capabilities">Step 1: capabilities say who may act</h2>
+<p>Rule R6 says mutations carry capability: the right to perform a change is a typed value passed into the mutator. No capability, no call. Your boundary turns a credential, such as an API key, into one of these records before any domain code runs.</p>
+<pre><code class="language-java">public sealed interface Capability permits StudioCapability, PartnerCapability, OperatorCapability {
+    String actor();
+}
+
+public record StudioCapability(String studioId) implements Capability {
+    public String actor() { return "studio:" + studioId; }
+    public void requireOwner(String ownerStudioId) {
+        if (!studioId.equals(ownerStudioId)) throw new RuleViolation(Rule.NOT_OWNER, studioId + " does not own this game");
+    }
+}
+
+public record PartnerCapability(PartnerId partnerId) implements Capability {
+    public String actor() { return "partner:" + partnerId.value(); }
+}
+
+public record OperatorCapability(String operatorName) implements Capability {
+    public String actor() { return "operator:" + operatorName; }
+}</code></pre>
+<p>Add <code>NOT_OWNER</code> to your <code>Rule</code> enum; you may want a fourth level, AUTHORIZATION, for it. Now a method like <code>sign(StudioCapability studio, ReleaseId id)</code> cannot be called by partner code at all, because partner code never holds a <code>StudioCapability</code>. The ownership check inside covers the finer question: which studio.</p>
+<figure class="figure">
+  <img src="/site/diagrams/mutation-gateway-capability-types.svg" alt="A sealed Capability interface permitting StudioCapability, PartnerCapability and OperatorCapability, each from its own key with its own allowed changes" width="960" height="400" loading="lazy" decoding="async">
+  <figcaption>Three permitted records, three sets of doors: holding the type is what lets code call the method.</figcaption>
+</figure>
+
+<h2 id="step-mutators-and-transitions">Step 2: mutators and transitions</h2>
+<p>Define the shape every change takes, and the record every change leaves behind.</p>
+<pre><code class="language-java">@FunctionalInterface
+public interface Mutator&lt;R, I, C extends Capability&gt; {
+    R apply(R current, I intent, C capability);
+}
+
+public record Transition&lt;R&gt;(String resourceId, String intent, String actor,
+                            Optional&lt;R&gt; before, R after, long version, Instant at) {}</code></pre>
+<p>A mutator is pure: it reads the current state, the validated intent and the capability, and returns the next state or throws a <code>RuleViolation</code>. It does not save, log or lock anything. That makes every mutator trivially testable: call it with a value, check the result. The <code>Release.sign</code> and <code>goLive</code> methods from lesson 5 are already mutators in all but name.</p>
+
+<h2 id="step-the-gateway">Step 3: the gateway</h2>
+<p>Now write the single door. Your store keeps each release with a version number that goes up by one on every save.</p>
+<pre><code class="language-java">public final class ReleaseGateway {
+    private final ReleaseStore store;
+    private final TransitionLog log;
+    private final Clock clock;
+
+    public &lt;I, C extends Capability&gt; Transition&lt;Release&gt; mutate(
+            ReleaseId id, String intentName, I intent, C capability, Mutator&lt;Release, I, C&gt; mutator) {
+        Versioned&lt;Release&gt; current = store.find(id).orElseThrow(() -&gt; new ReleaseNotFound(id));
+        Release next = mutator.apply(current.value(), intent, capability);
+        long savedVersion = store.save(id, next, current.version());
+        var transition = new Transition&lt;&gt;(id.value(), intentName, capability.actor(),
+            Optional.of(current.value()), next, savedVersion, clock.instant());
+        log.append(transition);
+        return transition;
+    }
+
+    public Instant now() { return clock.instant(); }
+}</code></pre>
+<p>Read it as the four steps from lesson 1: load, check (inside the mutator), save, record. Constructor and fields are left out for brevity. A <code>create</code> method for new releases looks the same, with an empty <code>before</code> and a check that the ID is not taken.</p>
+<figure class="figure">
+  <img src="/site/diagrams/mutation-gateway-request-flow.svg" alt="A Release Desk change flowing from request and API key through the boundary into the gateway's load, mutator, save and append steps, then to a view or a refusal" width="960" height="560" loading="lazy" decoding="async">
+  <figcaption>Every change takes the same four steps; a refusal at the mutator or the save leaves nothing behind but a published rejection.</figcaption>
+</figure>
+
+<h2 id="step-optimistic-versioning">Step 4: an optimistic version check</h2>
+<p>Two studio staff click "go live" and "retire" on the same release within the same second. Both load version 3. Without a check, the second save silently overwrites the first. With <em>optimistic versioning</em>, the store refuses a save whose expected version is no longer current.</p>
+<figure class="figure">
+  <img src="/site/diagrams/mutation-gateway-optimistic-conflict.svg" alt="Two writers both load release version 3; writer A saves goLive and moves it to version 4, writer B's retire save is refused with 409" width="960" height="420" loading="lazy" decoding="async">
+  <figcaption>Both writers did nothing wrong; the version check simply makes the second one look again.</figcaption>
+</figure>
+<pre><code class="language-java">public record Versioned&lt;R&gt;(R value, long version) {}
+
+public final class InMemoryReleaseStore implements ReleaseStore {
+    private final Map&lt;ReleaseId, Versioned&lt;Release&gt;&gt; releases = new ConcurrentHashMap&lt;&gt;();
+
+    public long save(ReleaseId id, Release next, long expectedVersion) {
+        var saved = releases.compute(id, (key, existing) -&gt; {
+            long currentVersion = existing == null ? 0 : existing.version();
+            if (currentVersion != expectedVersion) throw new ConcurrentChange(id, expectedVersion, currentVersion);
+            return new Versioned&lt;&gt;(next, currentVersion + 1);
+        });
+        return saved.version();
+    }
+}</code></pre>
+<p><code>ConcurrentHashMap.compute</code> runs the check and the write atomically for one key. The loser receives a <code>ConcurrentChange</code>, which your HTTP layer returns as 409 Conflict; the client reloads and decides again. It is called optimistic because nobody waits for a lock: conflicts are assumed rare and detected at the end.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Optimistic checks suit resources with occasional, human-paced edits. Under heavy contention on one resource, many writers lose and retry. The alternative is a lock per resource held for the whole load-apply-save step, which serialises writers instead. Either way, the choice lives in one place, the gateway, rather than in every method.</p></div>
+
+<h2 id="step-use-it">Step 5: use the gateway from a governor</h2>
+<p>Your <code>ReleaseGovernor</code> now becomes a list of short, readable methods. Input arrives already lifted by the boundary, so each method only checks ownership through the capability and hands a mutator to the gateway. Add a <code>studioId</code> field to <code>Release</code> for the ownership check; <code>signer</code> is any small service that produces a <code>Signature</code>, for example an HMAC over the file hashes.</p>
+<pre><code class="language-java">public ReleaseView sign(StudioCapability studio, ReleaseId id) {
+    var transition = gateway.mutate(id, "sign", id, studio, (release, releaseId, capability) -&gt; {
+        capability.requireOwner(release.studioId());
+        return release.sign(signer.sign(release), gateway.now());
+    });
+    return ReleaseView.of(transition.after());
+}</code></pre>
+<p>This is also where the history-dependent rule from lesson 4 goes: in <code>stage</code>, load the game's existing releases and refuse with a named rule unless the new version <code>isNewerThan</code> every one of them. Finally, have the boundary catch <code>RuleViolation</code>, return its rule and level to the caller, and publish it as an event, so refusals become data instead of vanishing (rule R4).</p>
+<p>A sketch of that boundary method, reusing <code>httpStatusFor</code> from lesson 4. <code>HttpReply</code> stands for whatever your web framework returns. If you added an AUTHORIZATION level for <code>NOT_OWNER</code>, that <code>switch</code> now stops compiling until you map the new level, which is exactly the reminder you want.</p>
+<pre><code class="language-java">public record Rejected(Rule rule, String actor, String resourceId, Instant at) {}
+
+public HttpReply signRelease(String apiKey, String releaseId) {
+    var studio = keys.studioFor(apiKey);
+    try {
+        return HttpReply.ok(governor.sign(studio, new ReleaseId(releaseId)));
+    } catch (RuleViolation violation) {
+        events.publish(new Rejected(violation.rule(), studio.actor(), releaseId, gateway.now()));
+        return HttpReply.problem(httpStatusFor(violation.rule()), violation.rule(), violation.getMessage());
+    }
+}</code></pre>
+
+<h2 id="how-keystone-does-it">How Keystone does it at scale</h2>
+<p>Keystone has one <code>MutationGateway</code> shared by its governors. Its <code>mutate</code> method takes a resource accessor, an intent name, the validated intent, a capability and a <code>Mutator</code>, the same functional interface you wrote. It loads the resource, applies the mutator, saves, and appends a transition to the <code>TransitionLog</code> port, which assigns the version. If the mutator throws a constraint violation, the gateway publishes a rejection fact before re-throwing, and the anti-cheat governor counts those facts toward quarantine.</p>
+<p>Its capability type is sealed with five permitted records: player, partner, developer, operator and a system capability for Keystone's own work. A developer capability checks ownership of a game, and failing that check is the AUTHORIZATION rule <code>CAPABILITY_SCOPE</code>.</p>
+<p>For concurrency the gateway takes a lock per resource around each change, so writes to one release are serialised while writes to different releases run in parallel. The economy ledger adds an optimistic version on each inventory, and a conflict there becomes a 409 response. Operators read the whole history through <code>GET /api/v1/operator/transitions</code>, filtered by resource kind and ID. One honest limit: the transition log is in memory like everything else, so the audit trail is lost on restart until a durable adapter exists.</p>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Chapter 6 of the <a href="/site/keystone/demo/">live demo</a> shows the audit trail for a verdict and a player after the moderator decides. The article <a href="/site/articles/capabilities-and-the-audit-log/">Capabilities and the audit log</a> goes deeper into both ideas.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is a capability the same as a role check like hasRole("ADMIN")?</summary><p>It answers the same question but at compile time as well as run time. A role check is a string looked up inside a method, which is easy to forget. A capability is a parameter type, so a method that needs a studio cannot be called without one, and the compiler shows every place that can perform the change.</p></details>
+<details><summary>Should the transition log store full objects or descriptions?</summary><p>Full objects make replay possible but couple the log to your domain classes, which then cannot change shape freely. Keystone stores a short text description of the state before and after, plus actor, intent, version and time. Pick based on whether you need to rebuild state from the log or only to audit it.</p></details>
+<details><summary>What if a change touches two resources?</summary><p>Usually it should not: each resource has one owner, and the second owner reacts to an event from the first. When two writes truly must happen together, such as crediting several wallets after a match, do them inside one owner's storage transaction, as Keystone's economy ledger does for match settlement.</p></details>

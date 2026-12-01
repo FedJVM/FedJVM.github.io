@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="immutability-shallow-vs-defensive-copy-title immutability-shallow-vs-defensive-copy-desc">
+  <title id="immutability-shallow-vs-defensive-copy-title">A record without and with a defensive copy of its list</title>
+  <desc id="immutability-shallow-vs-defensive-copy-desc">Without a copy, the caller's names variable and the Team record point at the same ArrayList, so adding Linus through names changes the team after it was validated. With List.copyOf in the compact constructor, the team holds its own unmodifiable list containing only Ada, and the caller's later change does not reach it.</desc>
+  <defs>
+    <linearGradient id="immutability-shallow-vs-defensive-copy-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="immutability-shallow-vs-defensive-copy-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="20" fill="url(#immutability-shallow-vs-defensive-copy-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">SHALLOW VS DEFENSIVELY COPIED</text>
+    <rect x="40" y="76" width="430" height="336" rx="14" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="106" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">WITHOUT A COPY</text>
+    <text x="64" y="132" fill="#c8d6e4" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">members = members</text>
+    <rect x="64" y="156" width="170" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="149" y="188" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">names</text>
+    <rect x="276" y="156" width="170" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="361" y="188" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">team.members()</text>
+    <rect x="490" y="76" width="430" height="336" rx="14" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="514" y="106" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">WITH A DEFENSIVE COPY</text>
+    <text x="514" y="132" fill="#c8d6e4" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">members = List.copyOf(members)</text>
+    <rect x="514" y="156" width="170" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="599" y="188" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">names</text>
+    <rect x="726" y="156" width="170" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="811" y="188" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">team.members()</text>
+    <rect x="64" y="268" width="382" height="76" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="255" y="298" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">ArrayList</text>
+    <text x="255" y="324" fill="#ffd9b3" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">[Ada, Linus]</text>
+    <line x1="149" y1="210" x2="200" y2="264" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-shallow-vs-defensive-copy-arrow)"/>
+    <line x1="361" y1="210" x2="310" y2="264" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-shallow-vs-defensive-copy-arrow)"/>
+    <rect x="514" y="268" width="170" height="76" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="599" y="298" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">ArrayList</text>
+    <text x="599" y="324" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">[Ada, Linus]</text>
+    <rect x="726" y="268" width="170" height="76" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="811" y="298" fill="#ffffff" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">unmodifiable</text>
+    <text x="811" y="324" fill="#ffd9b3" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">[Ada]</text>
+    <line x1="599" y1="210" x2="599" y2="264" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-shallow-vs-defensive-copy-arrow)"/>
+    <line x1="811" y1="210" x2="811" y2="264" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-shallow-vs-defensive-copy-arrow)"/>
+    <text x="64" y="386" fill="#c8d6e4" font-size="14">one shared list: the team changed</text>
+    <text x="64" y="404" fill="#c8d6e4" font-size="14">after validation</text>
+    <text x="514" y="386" fill="#c8d6e4" font-size="14">its own copy: the team stays</text>
+    <text x="514" y="404" fill="#c8d6e4" font-size="14">exactly as it was built</text>
+  </g>
+</svg>

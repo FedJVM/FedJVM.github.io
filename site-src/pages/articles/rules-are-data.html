@@ -1,0 +1,144 @@
+<h1>Rules are data</h1>
+<p class="lead">Speed limits, cooldowns, damage, quotas and royalty rates feel like code, so they usually end up as constants. Treating them instead as versioned, validated resources lets one server host many games, lets partners adjust what they are allowed to adjust, and makes a bad setting fail at startup instead of in a live match. This article shows how Keystone does it with records, sealed types and typed configuration.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>A rule that differs between games, partners or deployments is data. Give it a type, constraints and a version.</li>
+    <li>Keystone layers its rules: platform ceilings bound every game's ruleset, and each ruleset bounds what a partner may tweak.</li>
+    <li>A ruleset moves through Draft, Approved and Bound. Once bound to a release it never changes; a new version is a new ruleset.</li>
+    <li>Records with compact constructors validate every limit at construction, including cross-field rules such as "damage may not exceed maximum health".</li>
+    <li>Deployment settings are records bound by Spring Boot's <code>@ConfigurationProperties</code>, so a bad <code>application.yml</code> stops the server at startup with a readable sentence, and secrets never appear in logs.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem with constants</h2>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>A sports league publishes a rulebook each season. Referees enforce whatever this season's book says; they do not carry the rules in their heads. If the league changes the offside rule, nobody retrains the referees, they just get a new book. The book has an edition number, and a match is always played under exactly one edition.</p></div>
+<p>Keystone's design audit found two related problems. Gap G6: the speed limit, weapon cooldown, damage and hitbox sizes were compiled in, so every hosted game shared one physics, and partner settings such as gravity were validated and stored but never used by the simulation. Gap G11: several configuration keys, including the tick rate and the rewind window, were declared in <code>application.yml</code> but never read, and one value started a server with no storage at all.</p>
+<p>Both are the same mistake. A value that changes between games, partners or deployments was treated as a fact about the program, when it is really a fact about the data the program governs.</p>
+<div class="callout callout-design"><p class="callout-title">Design rule R9</p><p>Rules are resources too. Physics limits, cooldowns, damage, quotas and royalty rates are data with their own constraints and versions, not compile-time constants scattered through code.</p></div>
+
+<h2 id="rulesets-as-resources">A ruleset is a resource</h2>
+<p>In Keystone each game has one or more <strong>rulesets</strong>. A ruleset is a record of smaller records, each grouping related limits: timing (tick rate, rewind window), movement (speed, fall rate), weapon (cooldown, damage, ammunition, reload, range), vitality (health and hitbox size), match format (players and duration), partner bounds, perception range, a reward policy and the arena layout with up to 256 walls.</p>
+<p>Like every resource it has constraints at three levels. Each field is positive and within platform ceilings. Fields agree with each other: damage cannot exceed maximum health, the default match length must sit inside the partner bounds, and every spawn point must fit inside the arena. And it has a lifecycle:</p>
+<ul class="state-chain"><li>Draft</li><li>Approved</li><li>Bound</li></ul>
+<p>A developer drafts a ruleset, approves it, and binds it to a release when staging that release. Only drafts can be approved, and only approved rulesets can be bound. A bound ruleset may be bound to further releases, but its limits never change. Changing a cooldown means drafting version 2, which gets its own identifier such as <code>my-game-rules-v2</code>.</p>
+<figure class="figure">
+  <img src="/site/diagrams/rules-are-data-ruleset-lifecycle.svg" alt="Ruleset lifecycle from Draft to Approved to Bound; binding a draft fails with RULESET_STATE and a changed limit means drafting version 2" width="960" height="420" loading="lazy" decoding="async">
+  <figcaption>Rules only move forward; a change is a new version, never an edit to rules that past matches used.</figcaption>
+</figure>
+<p>Immutability is the point. A match records which ruleset it was played under, so a dispute, a replay or an anti-cheat review can always ask "which rules applied?" and get one answer.</p>
+<div class="callout callout-java"><p class="callout-title">The Java idea</p><p>The lifecycle is a sealed interface with three record implementations. Operations that are legal only in one state take a <code>switch</code> over the sealed type with no <code>default</code>, so the compiler confirms every state has been considered.</p></div>
+<pre><code class="language-java">static Bound bindToRelease(GameRuleset ruleset, BundleId release, Instant at) {
+    return switch (ruleset) {
+        case Approved approved -&gt; approved.bindTo(release, at);
+        case Bound bound -&gt; bound.alsoBindTo(release);
+        case Draft draft -&gt; throw new ConstraintViolation(RuleId.RULESET_STATE,
+            "ruleset " + draft.rulesetId() + " must be approved first");
+    };
+}</code></pre>
+<p>This is close to the real method. A refusal is a typed <code>ConstraintViolation</code> with a rule identifier, which reaches the developer as a precise error rather than a crash; see <a href="/site/articles/rejections-are-data/">Rejections are data</a>.</p>
+
+<h2 id="three-layers">Three layers: platform, game, partner</h2>
+<p>Not everyone should be able to change everything. Keystone has three layers of rules, each bounding the next.</p>
+<table>
+  <thead><tr><th>Layer</th><th>Who sets it</th><th>Example</th><th>Where it lives</th></tr></thead>
+  <tbody>
+    <tr><td>Platform ceilings</td><td>Keystone itself</td><td>Speed at most 5.0 units per ms; tick rate 10 to 128 Hz; rewind at most 0.5 s; at most 64 players and 256 walls</td><td>Constants in code, because they are the platform's contract</td></tr>
+    <tr><td>Game ruleset</td><td>The game developer</td><td>Speed 1.25, cooldown 4 ticks, 25 damage, 12 rounds, gravity bounds 0.5 to 2.0</td><td>A versioned resource</td></tr>
+    <tr><td>Partner modifiers</td><td>A partner website</td><td>Gravity 1.5, matches of 120 seconds</td><td>The partner's settings, clamped to the game's bounds</td></tr>
+  </tbody>
+</table>
+<p>Platform ceilings remain constants on purpose. They describe what the server can simulate safely, so they belong with the code that simulates. Everything inside them is data.</p>
+<p>Partner modifiers are checked twice. When a partner saves its settings, they must lie within the platform's outer limits (gravity 0.25 to 4.0, matches of 30 to 3,600 seconds), or the request is refused. When a match is created, the values are clamped into that game's tighter partner bounds with <code>Math.clamp</code>. A partner's gravity of 3.0 is accepted when saved and becomes 2.0 in a game whose bounds stop at 2.0. The reason for the two steps is that one partner setting applies to every game the partner hosts, and refusing it because one game is stricter would block it for all the others.</p>
+<figure class="figure">
+  <img src="/site/diagrams/rules-are-data-three-rule-layers.svg" alt="Gravity number line: platform allows 0.25 to 4.0, the game ruleset 0.5 to 2.0, so a partner&#x27;s saved 3.0 is clamped to 2.0" width="960" height="450" loading="lazy" decoding="async">
+  <figcaption>Saving checks the outer platform limits; creating a match clamps into the game's tighter bounds.</figcaption>
+</figure>
+
+<p>The clamp lives on the game's partner bounds record, next to the check that keeps those bounds sane. A simplified version:</p>
+<pre><code class="language-java">public record PartnerTweakBounds(float minGravityMultiplier, float maxGravityMultiplier) {
+    public PartnerTweakBounds {
+        RulesetBounds.requireConsistent(minGravityMultiplier &lt;= maxGravityMultiplier, "gravity bounds are inverted");
+    }
+
+    public float clampGravity(float requestedMultiplier) {
+        return Math.clamp(requestedMultiplier, minGravityMultiplier, maxGravityMultiplier);
+    }
+}</code></pre>
+<p>Each consumer also sees its own projection of a ruleset. The developer sees all of it. A game client receives only what it needs to predict movement: tick rate, speed, fall rate, cooldown, ammunition, reload, rewind window and hitbox size. A partner sees only the bounds it may tweak.</p>
+
+<h2 id="validation-in-records">Validation lives in the record</h2>
+<p>Every group of limits is a record whose compact constructor checks its fields against the ceilings. A simplified version of the timing rules:</p>
+<pre><code class="language-java">public record TimingRules(int tickRateHz, int maxRewindTicks) {
+    public TimingRules {
+        requireWithin(tickRateHz, MIN_TICK_RATE_HZ, MAX_TICK_RATE_HZ, "tickRateHz");
+        int rewindCeiling = (int) Math.floor(tickRateHz * MAX_REWIND_SECONDS);
+        requireConsistent(maxRewindTicks &lt;= rewindCeiling,
+            "maxRewindTicks exceeds " + MAX_REWIND_SECONDS + " s at " + tickRateHz + " Hz");
+    }
+
+    public Duration tickInterval() {
+        return Duration.ofNanos(1_000_000_000L / tickRateHz);
+    }
+}</code></pre>
+<p>Two things are worth noticing. The rewind limit is expressed in seconds and converted to ticks, so a game that doubles its tick rate keeps the same real-time window. And the record also derives values (<code>tickInterval</code>, the per-tick movement budget) so no other code repeats the arithmetic.</p>
+<p>Developers do not have to supply every field. A draft can be a partial document; any field left out is taken from the platform defaults, and the complete result is validated as a whole. A draft that breaks a rule is never stored.</p>
+
+<h2 id="typed-configuration">Typed configuration that fails fast</h2>
+<p>Deployment settings are rules too, just owned by the operator instead of a developer. Keystone binds everything under the <code>keystone.</code> prefix to one record, <code>KeystoneProperties</code>, made of nested records: infrastructure, simulation, anti-cheat, federation, security, assets, webhooks, matchmaking and economy. Spring Boot's <code>@ConfigurationProperties</code> binds records through their constructors, and <code>@DefaultValue</code> supplies a default for any missing key.</p>
+<pre><code class="language-java">@ConfigurationProperties(prefix = "keystone")
+public record KeystoneProperties(@DefaultValue Simulation simulation, Security security) {
+    public record Security(String signingSecret, @DefaultValue("2h") Duration playerSessionTtl) {
+        public Security {
+            if (signingSecret == null || signingSecret.length() &lt; 32) {
+                throw new IllegalArgumentException("keystone.security.signing-secret must be at least 32 characters");
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "Security[signingSecret=REDACTED, playerSessionTtl=" + playerSessionTtl + "]";
+        }
+    }
+}</code></pre>
+<p>This is a cut-down version of the real record. Because validation runs in the constructor and Spring constructs the record while starting the application, a bad value stops startup with a sentence that names the property. Keystone's tests check that a tick rate of 500, a rewind window of 200 ticks, a watch threshold above the anomaly threshold, a lightweight bundle budget over 2 MB, a short operator key and <code>infra.mode: external</code> all fail at startup.</p>
+<figure class="figure">
+  <img src="/site/diagrams/rules-are-data-configuration-fails-fast.svg" alt="application.yml is bound into records by ConfigurationProperties and validated in compact constructors; a bad value stops startup" width="960" height="440" loading="lazy" decoding="async">
+  <figcaption>Configuration and rulesets share one definition of valid, so a bad value fails before the first request.</figcaption>
+</figure>
+<p>The simulation record goes one step further: it validates its tick rate and rewind window by constructing the domain's own <code>TimingRules</code>. Configuration and rulesets share one definition of "valid", so they cannot drift apart. The configured simulation values then become the platform defaults from which new rulesets are drafted.</p>
+<p>Records generate <code>toString</code> from every component, which would print the signing secret in any log line that printed the configuration. Overriding <code>toString</code> on the security record, and wrapping generated secrets in a type whose <code>toString</code> shows only a short fingerprint, keeps secrets out of logs by construction.</p>
+
+<h2 id="apply-it-yourself">Applying it in your own project</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Do</h3><ul>
+    <li>Ask of each constant: could two customers, games or deployments want different values? If so, it is data.</li>
+    <li>Group related limits into small records that validate themselves and derive the values other code needs.</li>
+    <li>Version rule sets and make a bound version immutable; record which version each operation used.</li>
+    <li>Bind configuration to records with <code>@ConfigurationProperties</code> and validate in compact constructors.</li>
+    <li>Override <code>toString</code> on any record that holds a secret.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid</h3><ul>
+    <li>Declaring configuration keys nobody reads; delete them or wire them in.</li>
+    <li>Silently editing a rule set that live work depends on.</li>
+    <li>Letting tenants set any value; give them bounded knobs and clamp or refuse outside the bounds.</li>
+    <li>Validating the same limit in two places with two different rules.</li>
+  </ul></div>
+</div>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>The <a href="/site/keystone/tutorials/constraints-as-types/">Constraints as types</a> lesson builds validated records step by step, and the <a href="/site/keystone/tutorials/run-keystone-locally/">Run Keystone locally</a> lesson shows what happens when you start the server with a bad setting.</p></div>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Data-driven rules are only as expressive as the engine that reads them. A ruleset can change numbers and walls, but not invent a new weapon behaviour. The design document's open decision D1 asks whether Keystone should support one family of games richly or accept a restricted declarative rule format.</p></div>
+<ul>
+  <li><strong>Unknown keys are ignored.</strong> Spring Boot ignores unrecognised properties by default, so a misspelt key under <code>keystone.</code> quietly falls back to its default. Setting <code>ignoreUnknownFields = false</code> on the annotation would make typos fail too.</li>
+  <li><strong>Platform ceilings need a redeploy.</strong> That is deliberate, but it means raising the player limit is a code change.</li>
+  <li><strong>Clamping can surprise.</strong> A partner whose saved gravity is 3.0 plays at 2.0 in a stricter game. The partner's theme reports its stored value, so clients should predict movement from the rules the server sends, not from the theme.</li>
+  <li><strong>More types to maintain.</strong> Nine small rule records are more code than nine constants. The payoff is that every limit has one home, one validation and one name.</li>
+</ul>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why not keep rules in a database table of key-value pairs?</summary><p>A key-value table is data without types, so nothing stops a negative cooldown or a damage value higher than maximum health. Records with compact constructors give each rule a type and enforce cross-field constraints. You can still store a ruleset in a database; the record is what the program sees after loading it.</p></details>
+<details><summary>Why can a bound ruleset never change?</summary><p>Matches, releases and disputes refer to the ruleset by identifier. If its limits could change, the same identifier would mean different rules at different times and no past result could be checked. Making a new version instead keeps history honest, which the transition log and anti-cheat both depend on.</p></details>
+<details><summary>Does failing at startup make deployments fragile?</summary><p>It makes them predictable. A server that starts with a rewind window it will later refuse, or a signing secret that is too short, fails in production at the worst moment. Failing during startup turns that into a deployment error with a clear message, which is far easier to fix.</p></details>
+<details><summary>Can I use Bean Validation annotations instead of compact constructors?</summary><p>Yes, Spring Boot supports <code>@Validated</code> with Jakarta Bean Validation on configuration properties, and it works well for simple ranges. Compact constructors are plain Java, need no extra framework, run for every construction including tests, and handle cross-field rules naturally. Keystone uses them so that configuration and domain records follow the same pattern.</p></details>

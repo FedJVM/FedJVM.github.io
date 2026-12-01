@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="sealed-classes-order-state-machine-title sealed-classes-order-state-machine-desc">
+  <title id="sealed-classes-order-state-machine-title">An order lifecycle as a sealed interface of records</title>
+  <desc id="sealed-classes-order-state-machine-desc">Order states Placed, Paid and Shipped are records of a sealed interface, each carrying only its own data. The pay method exists only on Placed and returns Paid; ship exists only on Paid and returns Shipped. Cancelled can be reached from Placed or Paid through a run-time check, never from Shipped.</desc>
+  <defs>
+    <linearGradient id="sealed-classes-order-state-machine-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="sealed-classes-order-state-machine-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="20" fill="url(#sealed-classes-order-state-machine-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">A SEALED STATE MACHINE</text>
+    <rect x="40" y="100" width="220" height="132" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="134" fill="#ffffff" font-size="18" font-weight="700">Placed</text>
+    <text x="64" y="164" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">placedAt</text>
+    <rect x="370" y="100" width="220" height="132" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="394" y="134" fill="#ffffff" font-size="18" font-weight="700">Paid</text>
+    <text x="394" y="164" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">placedAt</text>
+    <text x="394" y="185" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paymentReference</text>
+    <text x="394" y="206" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paidAt</text>
+    <rect x="700" y="100" width="220" height="132" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="724" y="134" fill="#ffffff" font-size="18" font-weight="700">Shipped</text>
+    <text x="724" y="164" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paymentReference</text>
+    <text x="724" y="185" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">trackingNumber</text>
+    <line x1="262" y1="166" x2="366" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-order-state-machine-arrow)"/>
+    <text x="314" y="154" fill="#ffd9b3" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">pay(…)</text>
+    <line x1="592" y1="166" x2="696" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-order-state-machine-arrow)"/>
+    <text x="644" y="154" fill="#ffd9b3" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">ship(…)</text>
+    <rect x="370" y="300" width="220" height="80" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="394" y="332" fill="#ffffff" font-size="18" font-weight="700">Cancelled</text>
+    <text x="394" y="358" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">reason</text>
+    <path d="M150,234 L150,340 L366,340" fill="none" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#sealed-classes-order-state-machine-arrow)"/>
+    <line x1="480" y1="234" x2="480" y2="296" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#sealed-classes-order-state-machine-arrow)"/>
+    <text x="160" y="290" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">cancel(reason)</text>
+    <text x="490" y="270" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">cancel(reason)</text>
+    <text x="810" y="262" fill="#9fb6cc" font-size="14" text-anchor="middle">no way to cancel</text>
+    <text x="810" y="282" fill="#9fb6cc" font-size="14" text-anchor="middle">once shipped</text>
+    <text x="40" y="420" fill="#9fb6cc" font-size="14">Solid arrows are methods on the starting record, so an illegal step cannot be written.</text>
+    <text x="40" y="442" fill="#9fb6cc" font-size="14">Dashed arrows are one switch over the current state, checked when the request arrives.</text>
+  </g>
+</svg>

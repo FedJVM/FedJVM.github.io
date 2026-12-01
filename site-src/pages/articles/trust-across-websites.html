@@ -1,0 +1,110 @@
+<h1>Trust across websites</h1>
+<p class="lead">Federation means letting other websites host your game for their own users while you keep the rules, the economy and the referee. That requires trusting outsiders a little, and only a little. This article walks through the design: partners as resources with a lifecycle, keys stored only as fingerprints, sessions bound to a web origin, signed webhooks and live streams, verifiable game files, defences against forged requests, and royalties.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>A partner is a validated resource with a sealed standing: Pending, Active, Suspended, Offboarded. Only an operator admits or removes one.</li>
+    <li>Secrets are shown once and stored only as SHA-256 fingerprints, compared in constant time and redacted from logs.</li>
+    <li>Embed sessions are short-lived signed tokens that carry the partner's HTTPS origin; the game socket refuses them from any other origin.</li>
+    <li>Every outbound call to a partner-supplied address passes an SSRF filter twice: when the address is saved, and again, with DNS resolution, when it is used.</li>
+    <li>Game files carry SHA-384 integrity hashes and are served through signed links that expire; partners earn a 15% royalty on top of their players' rewards.</li>
+  </ul>
+</div>
+
+<h2 id="the-picture">The picture: a franchise</h2>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>Think of a franchise. Head office owns the recipe, the kitchen rules and the till. A franchisee chooses its own sign and paint and keeps a share of what its customers spend, but cannot change the recipe or open the till, and head office can close it down. Customers can eat at any branch and their loyalty card works everywhere.</p></div>
+<p>In Keystone the franchisees are <strong>partners</strong> (also called tenants): websites that embed a game for their own users. Their players join the same matches, keep one inventory and are refereed by the same server as players on Keystone's own portal. What a partner may change is limited to presentation and a few bounded rule knobs, described in <a href="/site/articles/rules-are-data/">Rules are data</a>.</p>
+<p>Every trust decision below follows one principle from the design document: sharing is by projection only. A partner sees its own settings and an aggregated royalty statement, never other partners' data or individual players' inventories. See <a href="/site/articles/sharing-by-projection/">Sharing by projection</a> for how views are shaped.</p>
+
+<h2 id="partner-lifecycle">Partners have a lifecycle</h2>
+<ul class="state-chain"><li>Pending</li><li>Active</li><li>Suspended</li><li>Offboarded</li></ul>
+<p>Anyone may apply, but an application starts as Pending and can do almost nothing. An operator activates it. An active partner can be suspended, for example during an investigation, which requires a reason, and later reactivated. Offboarding is permanent and is only allowed from Pending or Suspended, so an active partner must be suspended first and there is always a recorded reason before removal.</p>
+<figure class="figure">
+  <img src="/site/diagrams/trust-across-websites-partner-lifecycle.svg" alt="Partner lifecycle: Pending to Active, Active to Suspended and back, and Offboarded reachable only from Pending or Suspended" width="960" height="400" loading="lazy" decoding="async">
+  <figcaption>Removal always passes through a state that records a reason, so no active partner disappears without one.</figcaption>
+</figure>
+<div class="callout callout-java"><p class="callout-title">The Java idea</p><p>The standing is a sealed interface with four records. <code>Suspended</code> has a <code>reason</code> component, so a suspension without one cannot be constructed. Transitions switch over the sealed type and throw a typed rule violation for anything not listed, which the API reports as a 409 conflict.</p></div>
+<p>Offboarding shows the pattern, simplified from the partner resource:</p>
+<pre><code class="language-java">public PartnerSiteResource offboard(Instant at) {
+    return switch (standing) {
+        case PartnerStanding.Pending pending -&gt; withStanding(new PartnerStanding.Offboarded(at));
+        case PartnerStanding.Suspended suspended -&gt; withStanding(new PartnerStanding.Offboarded(at));
+        default -&gt; throw illegalTransition("offboard");
+    };
+}</code></pre>
+<p>A suspended partner can still read its settings, but embedding players, customising and receiving notices require Active. An offboarded partner's key stops matching anything.</p>
+
+<h2 id="keys-as-fingerprints">Keys that are never stored</h2>
+<p>When a partner registers, Keystone generates an API key from 32 random bytes, encodes it as URL-safe Base64, and adds a prefix naming its kind: <code>ksp_</code> for partner keys, <code>ksd_</code> for developer keys and <code>ksw_</code> for webhook signing keys. The raw key is returned exactly once. Keystone stores only its SHA-256 fingerprint.</p>
+<p>When the partner presents the key, Keystone fingerprints it again and looks the fingerprint up. If the database leaked, the fingerprints would not let anyone call the API. Comparisons use <code>MessageDigest.isEqual</code>, which takes the same time wherever the inputs differ, so timing does not reveal how much of a guess was right.</p>
+<p>The stored value is a record that compares and prints itself safely. Simplified:</p>
+<pre><code class="language-java">public record CredentialFingerprint(String sha256Hex) {
+    public boolean matches(CredentialFingerprint presented) {
+        return MessageDigest.isEqual(
+            HexFormat.of().parseHex(sha256Hex), HexFormat.of().parseHex(presented.sha256Hex));
+    }
+
+    @Override
+    public String toString() {
+        return "sha256:" + sha256Hex.substring(0, 8) + "...";
+    }
+}</code></pre>
+<p>Generated secrets are wrapped in a small record whose <code>toString</code> prints only the first eight hex characters of the fingerprint. An accidental log statement shows <code>RedactedSecret[sha256:1a2b3c4d...]</code>, not the key. Rotation issues a new key and replaces the stored fingerprint in one recorded transition; the old key stops working immediately.</p>
+<p>One secret is stored raw by necessity: the webhook signing key, because Keystone must use it to sign. It is redacted in <code>toString</code> like the others.</p>
+
+<h2 id="origin-bound-sessions">Sessions bound to an origin</h2>
+<p>A partner's users never create a Keystone account. The partner's server vouches for them by calling the embed-session endpoint with its key and its own user identifier. Keystone links that external identity to a player and returns a token. Before issuing it, three independent checks run in parallel using structured concurrency: the player's inventory is not locked in a trade, the player is in good standing, and the client version is allowed for this partner. If any fails, the others are cancelled and that failure is reported.</p>
+<p>The partner's <strong>origin</strong> is its scheme, host and port, such as <code>https://games.example.org</code>. Keystone accepts only HTTPS origins with a real host name: no wildcards, paths, query strings or credentials. It normalises them to lower case so later comparisons are exact.</p>
+<p>The token is six fields (format version, session, player, tenant, bound origin and expiry) encoded as Base64url and followed by an HMAC-SHA256 signature made with the server's secret. It is readable but tamper-proof: changing the origin breaks the signature. Verification costs one HMAC and no database lookup. Embed sessions last 15 minutes, against two hours for portal players.</p>
+<p>The game connection is a WebSocket. Its handshake compares the browser's <code>Origin</code> header with the origin inside the token and refuses a mismatch with a 403. A token stolen from one partner's page and used from another site does not open a game socket.</p>
+<figure class="figure">
+  <img src="/site/diagrams/trust-across-websites-embed-session-flow.svg" alt="Partner server requests an embed session, Keystone runs three parallel checks and signs a token; the socket opens only from the bound origin" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>The token names the site it was issued for, and the socket handshake holds it to that.</figcaption>
+</figure>
+
+<h2 id="outbound-calls">Calling partners safely: SSRF, webhooks and streams</h2>
+<p>Partners give Keystone addresses to call: a webhook endpoint for notices, and image URLs for theme overrides. An address pointing inside Keystone's own network would make Keystone attack itself. This is <strong>server-side request forgery</strong> (SSRF), and the classic target is <code>169.254.169.254</code>, the cloud metadata address that hands out machine credentials.</p>
+<p>The filter runs in two phases. When an address is saved, it must use HTTPS, must not name <code>localhost</code>, <code>metadata.google.internal</code> or a host ending in <code>.internal</code>, <code>.local</code>, <code>.localhost</code> or <code>.lan</code>, and if it is an IP literal it must not be loopback, link-local, private, wildcard or multicast. When a webhook is actually sent, the host is resolved and every address it resolves to must be public. The second phase matters because a harmless name can later be pointed at a private address. The HTTP client also has redirects turned off, so a partner cannot bounce a request inward with a 302.</p>
+<figure class="figure">
+  <img src="/site/diagrams/trust-across-websites-ssrf-two-phase-filter.svg" alt="Two-phase SSRF filter: addresses are checked when saved and again after DNS resolution when sent, before a signed webhook delivery" width="960" height="450" loading="lazy" decoding="async">
+  <figcaption>The second check catches a public name that was later pointed at a private address.</figcaption>
+</figure>
+<p>Webhook bodies are signed. The <code>X-Keystone-Signature</code> header carries a timestamp and an HMAC-SHA256 of <code>timestamp.body</code> made with the partner's signing key; <code>X-Keystone-Delivery</code> carries a delivery identifier that stays the same across retries, for de-duplication. Signing the timestamp with the body means a captured request cannot be replayed later with a fresh timestamp. A partner written in Java could verify a delivery like this:</p>
+<pre><code class="language-java">static boolean isAuthentic(long sentAtEpochSecond, String presentedHex, String rawBody, String signingKey, Instant now)
+        throws GeneralSecurityException {
+    if (Math.abs(now.getEpochSecond() - sentAtEpochSecond) &gt; MAX_AGE_SECONDS) {
+        return false;
+    }
+    Mac hmac = Mac.getInstance("HmacSHA256");
+    hmac.init(new SecretKeySpec(signingKey.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+    byte[] expected = hmac.doFinal((sentAtEpochSecond + "." + rawBody).getBytes(StandardCharsets.UTF_8));
+    return MessageDigest.isEqual(expected, HexFormat.of().parseHex(presentedHex));
+}</code></pre>
+<p>Deliveries run on virtual threads, so a slow partner ties up one cheap thread rather than a pool slot. Each attempt has a 5-second timeout; a failure waits and retries, doubling the wait from 500 ms, for up to three attempts. Every delivery is recorded as Pending, Delivered or Failed, and partners can read their delivery history.</p>
+<p>Partners that do not want to run a public server can instead hold open a <strong>server-sent events</strong> stream: one long HTTP response that delivers a short message whenever a release goes live or is retired. Each stream lasts up to 30 minutes and each event carries the bundle identifier as its event ID.</p>
+
+<h2 id="game-files">Game files you can verify</h2>
+<p>A partner page loads Keystone's game scripts into its own site, so those files must be exactly what the developer published. Each asset carries a <strong>subresource integrity</strong> hash, a SHA-384 digest written as <code>sha384-…</code>, which browsers check before running a script. The boot manifest lists the hashes, and the download response repeats it in a header.</p>
+<p>Downloads go through signed links. A link names the bundle, the asset, an expiry time 30 minutes ahead, and an HMAC over those three values. Changing any of them, or using the link after it expires, fails with <code>DOWNLOAD_LINK_INVALID</code>. The lightweight client tier, meant for embedding in partner pages, must be a dependency-complete set of files totalling no more than 2 MB.</p>
+<p>Releases themselves carry a signature computed over a canonical description: bundle, game, version, ruleset and every asset's hash. Notices to partners include it so they know exactly which release they were told about. Because it is an HMAC with the server's secret rather than a public-key signature, only Keystone can verify it; partners rely on the integrity hashes for the files.</p>
+
+<h2 id="royalties">Royalties</h2>
+<p>Partners bring players, so they are paid. When a match settles, inside the same ledger transaction that pays players, the rewards earned by each partner's players are summed and multiplied by <code>partner-royalty-rate</code>, 0.15 by default, rounded to the nearest unit. The royalty is credited to the partner's wallet in addition to the players' rewards, never taken out of them. A partner's player who earns the 50-unit participation reward yields a royalty of 8. Portal players produce no royalty, and a match voided by anti-cheat pays nothing to anyone. The partner's statement lists matches, counts and amounts, without player identifiers.</p>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Stateless signed tokens are cheap to verify and need no session table, but they cannot be revoked early. Suspending a partner stops new sessions, while a token already issued stays valid until it expires, at most 15 minutes for embeds.</p></div>
+<ul>
+  <li><strong>Origin binding protects the socket only.</strong> REST calls with an embed token do not compare origins. A browser on another site cannot read the partner's token anyway, and a scripted client can forge any header, so the gap is small but real.</li>
+  <li><strong>DNS can change between check and connect.</strong> The transport resolves a host to check it, then the HTTP client resolves it again. Pinning the checked address would close this DNS rebinding window. The private-address test also misses IPv6 unique-local and carrier-grade NAT ranges.</li>
+  <li><strong>Retries are short and in memory.</strong> Three attempts in under two seconds, lost on restart, with no redelivery endpoint.</li>
+  <li><strong>No replay on reconnect.</strong> The event stream does not read <code>Last-Event-ID</code>, so a reconnecting partner should re-read its settings to catch up.</li>
+  <li><strong>The webhook signing key cannot be rotated</strong> through the API yet.</li>
+</ul>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Register a partner, issue an embed session and open a stream from the <a href="/site/keystone/demo/">live demo</a>, or read the partner endpoints by role in the <a href="/site/keystone/api/">API overview</a>.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why is a single SHA-256 enough for API keys when passwords need bcrypt or similar?</summary><p>Slow, salted hashing defends against guessing, which matters because people pick guessable passwords. Keystone's keys are 32 random bytes, so there is nothing to guess; brute-forcing 256 bits is infeasible at any hashing speed. A fast hash also lets the server look a key up by its fingerprint directly.</p></details>
+<details><summary>Does checking the Origin header stop a determined attacker?</summary><p>No, and it is not meant to. A script outside a browser can send any Origin header it likes. The check stops a token copied from one partner's page being used by another website in ordinary browsers, which cannot forge the header. Authentication still rests on the signed, short-lived token.</p></details>
+<details><summary>Why check webhook addresses again when sending if they were checked when saved?</summary><p>Because a host name's DNS records can change after registration. A partner could register a public name and later point it at a private address. Resolving and checking at send time catches that, and turning off redirects stops the server being sent somewhere else mid-request.</p></details>
+<details><summary>Why are royalties added on top of rewards instead of deducted?</summary><p>Players should earn the same for the same match wherever they play, or players would avoid partner sites. Who ultimately funds royalties is an open decision in Keystone's design (D4); the current choice keeps player rewards identical and makes the platform pay the partner's share.</p></details>

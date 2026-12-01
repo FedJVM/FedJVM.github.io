@@ -1,0 +1,169 @@
+<h1>Sealed classes and interfaces in Java</h1>
+<p class="lead">A sealed class or interface lists exactly which types may extend it. That turns an open-ended hierarchy into a closed set of cases the compiler knows about, so a <code>switch</code> can be checked for completeness and a new case cannot appear without you noticing. This guide covers the syntax, the rules the compiler enforces, modelling closed hierarchies and state machines, evolving a sealed type safely, and how sealed types compare with enums.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Sealed classes and interfaces became final in JDK 17 through <a href="https://openjdk.org/jeps/409">JEP 409</a>.</li>
+    <li>A sealed type names its permitted subtypes with <code>permits</code>; each one must be <code>final</code>, <code>sealed</code> or <code>non-sealed</code>. Records and enums are implicitly final.</li>
+    <li>Permitted subtypes must be in the same module, or the same package if you are not using modules. If they are in the same file, <code>permits</code> can be left out.</li>
+    <li>A <code>switch</code> over a sealed type with a case for every subtype needs no <code>default</code>, and stops compiling when a subtype is added.</li>
+    <li>Use an enum when the cases carry no data of their own; use a sealed interface of records when each case has different data.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem: hierarchies that never end</h2>
+<p>In Java before 17, a class hierarchy had two settings. A <code>final</code> class could not be extended at all, and any other public class or interface could be extended by anyone, anywhere. There was nothing in between. If you wrote an interface <code>Shape</code> with implementations <code>Circle</code> and <code>Square</code>, every piece of code that handled shapes had to allow for a third kind it had never heard of, usually with an <code>else</code> branch that threw an exception.</p>
+<p>Many domain concepts are not open like that. A payment is by card, by bank transfer or in cash. An order is placed, paid, shipped or cancelled. A parse result is a success or a failure. The author knows every case, and wants the compiler to know too. Sealed types express exactly that: this type has these subtypes and no others.</p>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>An ordinary interface is a club with an open door: anyone can join. A sealed interface has a guest list. The bouncer, here the compiler, turns away anyone not on it, and because the list is fixed, you can always check that every guest has been greeted.</p>
+</div>
+
+<h2 id="syntax">Syntax: sealed, permits and the three modifiers</h2>
+<p>Add the <code>sealed</code> modifier to a class or interface and list the permitted direct subtypes after <code>permits</code>:</p>
+<pre><code class="language-java">public sealed interface Shape permits Circle, Square, Polygon {}
+
+public record Circle(double radius) implements Shape {}
+
+public record Square(double side) implements Shape {}
+
+public non-sealed class Polygon implements Shape {}
+
+public final class Hexagon extends Polygon {}</code></pre>
+<p>Every permitted subtype must say how it continues the hierarchy, using exactly one of three modifiers. The rules are in the <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2">JLS, section 8.1.1.2</a>.</p>
+<table>
+  <thead>
+    <tr><th>Modifier on the subtype</th><th>Meaning</th><th>Typical use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>final</code></td><td>No further subclasses</td><td>A leaf case. Records and enums are implicitly final, so they need no modifier.</td></tr>
+    <tr><td><code>sealed</code></td><td>Has its own <code>permits</code> list</td><td>A sub-family, such as <code>Payment</code> &rarr; <code>CardPayment</code> &rarr; <code>Debit</code> or <code>Credit</code>.</td></tr>
+    <tr><td><code>non-sealed</code></td><td>Open again: anyone may extend it</td><td>A deliberate extension point inside an otherwise closed set.</td></tr>
+  </tbody>
+</table>
+<figure class="figure">
+  <img src="/site/diagrams/sealed-classes-final-sealed-non-sealed.svg" alt="A sealed Payment interface with a final Cash record, a sealed CardPayment permitting Debit and Credit, and a non-sealed open branch" width="960" height="480" loading="lazy" decoding="async">
+  <figcaption>final ends a branch, sealed continues it with its own closed list, and non-sealed reopens it to any subclass.</figcaption>
+</figure>
+<p>Leave the modifier off a class and the compiler says <code>sealed, non-sealed or final modifiers expected</code>. Try to implement <code>Shape</code> from a class not in the list and it says <code>class is not allowed to extend sealed class: Shape (as it is not listed in its 'permits' clause)</code>. Anonymous classes and lambdas cannot implement a sealed interface either, because they have no name to list.</p>
+<p>A permitted subtype must also <em>directly</em> extend or implement the sealed type. <code>Hexagon</code> above is allowed only because <code>Polygon</code> chose <code>non-sealed</code>; the sealed type itself knows nothing about <code>Hexagon</code>.</p>
+
+<h2 id="where-subtypes-live">Where permitted subtypes may live</h2>
+<p>A sealed type and its permitted subtypes must be close together, so that one team controls the whole list:</p>
+<ul class="checklist">
+  <li>In a <strong>named module</strong>, the subtypes must be in the same module. They may be in different packages.</li>
+  <li>In the <strong>unnamed module</strong> (a plain classpath application), they must be in the same package. A subtype in another package fails with <code>class Shape in unnamed module cannot extend a sealed class in a different package</code>.</li>
+  <li>If every subtype is declared in the <strong>same source file</strong> as the sealed type, you can omit <code>permits</code> and the compiler infers the list.</li>
+</ul>
+<p>The last rule makes small hierarchies very compact. Nesting the records inside the interface keeps the whole set in one place and gives them qualified names such as <code>Payment.Card</code>:</p>
+<pre><code class="language-java">public sealed interface Payment {
+    record Card(String lastFourDigits, String network) implements Payment {}
+    record BankTransfer(String iban) implements Payment {}
+    record Cash() implements Payment {}
+}</code></pre>
+<p>At run time, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html#getPermittedSubclasses()"><code>Class.getPermittedSubclasses()</code></a> returns the list and <code>Class.isSealed()</code> reports whether a type is sealed. The JVM checks the list too, so a class compiled separately cannot sneak into the hierarchy.</p>
+
+<h2 id="exhaustive-switch">Exhaustiveness with switch</h2>
+<p>The payoff of a closed set is that the compiler can check you handled all of it. Since JDK 21 (<a href="https://openjdk.org/jeps/441">JEP 441</a>), a <code>switch</code> can match on types, and a <code>switch</code> over a sealed type that covers every permitted subtype is <em>exhaustive</em> without a <code>default</code>:</p>
+<pre><code class="language-java">static String describe(Payment payment) {
+    return switch (payment) {
+        case Payment.Card card -&gt; "card ending " + card.lastFourDigits();
+        case Payment.BankTransfer transfer -&gt; "transfer from " + transfer.iban();
+        case Payment.Cash _ -&gt; "cash";
+    };
+}</code></pre>
+<p>Remove one case and the code no longer compiles: <code>the switch expression does not cover all possible input values</code>. Add a fourth payment type and every switch like this one fails to compile until it is updated. That is the main reason to prefer sealed types over open ones for domain cases: the compiler finds every place that needs to change.</p>
+
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>Adding a <code>default</code> branch to a switch over a sealed type silences that check. The switch still compiles when a new subtype is added, and the new case quietly falls into <code>default</code>. Leave <code>default</code> out when the cases are meant to be complete.</p>
+</div>
+<p>The <a href="/site/java/pattern-matching/">pattern matching guide</a> covers the rest of switch patterns, including record deconstruction, guards and what happens at run time if a subtype appears that the switch was not compiled against.</p>
+
+<h2 id="state-machines">Modelling closed hierarchies and state machines</h2>
+<p>Sealed interfaces of records are a natural way to write a state machine where each state carries different data. Consider an order:</p>
+<ul class="state-chain"><li>Placed</li><li>Paid</li><li>Shipped</li></ul>
+<pre><code class="language-java">public sealed interface OrderState {
+    record Placed(Instant placedAt) implements OrderState {
+        public Paid pay(String paymentReference, Instant at) {
+            return new Paid(placedAt, paymentReference, at);
+        }
+    }
+    record Paid(Instant placedAt, String paymentReference, Instant paidAt) implements OrderState {
+        public Shipped ship(String trackingNumber) {
+            return new Shipped(paymentReference, trackingNumber);
+        }
+    }
+    record Shipped(String paymentReference, String trackingNumber) implements OrderState {}
+    record Cancelled(String reason) implements OrderState {}
+}</code></pre>
+<p>Three things follow from this shape. A tracking number exists only on <code>Shipped</code>, so no code can read one from an order that has not shipped; there is no nullable field to forget to check. Transitions are methods on the state they start from, so <code>ship</code> simply does not exist on <code>Placed</code>, and "ship an unpaid order" cannot be written. And any method that must treat every state, such as rendering a status page, uses an exhaustive switch and is flagged when a state is added.</p>
+<figure class="figure">
+  <img src="/site/diagrams/sealed-classes-order-state-machine.svg" alt="Order states Placed, Paid and Shipped linked by pay and ship methods, with Cancelled reachable from Placed or Paid but not Shipped" width="960" height="460" loading="lazy" decoding="async">
+  <figcaption>Each state record carries only its own data, and each transition method exists only on the state it starts from.</figcaption>
+</figure>
+<p>Where a transition depends on run-time input, such as "cancel from any state except Shipped", put it in one method that switches over the current state and returns either the new state or a named rejection. Either way the set of states is closed and visible in one file.</p>
+<p>Here is a simplified version of that method, declared as a static method on <code>OrderState</code>. To stay short it throws for the rejected case instead of returning a named rejection:</p>
+<pre><code class="language-java">static OrderState cancel(OrderState current, String reason) {
+    return switch (current) {
+        case Placed _, Paid _ -&gt; new Cancelled(reason);
+        case Shipped shipped -&gt; throw new IllegalStateException(
+                "already shipped as " + shipped.trackingNumber());
+        case Cancelled alreadyCancelled -&gt; alreadyCancelled;
+    };
+}</code></pre>
+<p>The multi-pattern label <code>case Placed _, Paid _</code> covers both cancellable states without binding a name, and because the switch has no <code>default</code>, a fifth state would make this method stop compiling until someone decides whether it can be cancelled.</p>
+
+<h2 id="evolving">Evolving a sealed hierarchy</h2>
+<p>Sealing is a promise to your callers, and changing the list changes that promise. Plan for these effects:</p>
+<table>
+  <thead>
+    <tr><th>Change</th><th>Effect on callers</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Add a permitted subtype</td><td>Source-incompatible: exhaustive switches without <code>default</code> stop compiling. Code compiled against the old list throws <code>MatchException</code> when it meets the new case.</td></tr>
+    <tr><td>Remove a permitted subtype</td><td>Code that names the removed type no longer compiles.</td></tr>
+    <tr><td>Make a subtype <code>non-sealed</code></td><td>Switches can no longer be exhaustive over that branch without a case for its supertype.</td></tr>
+    <tr><td>Unseal the root</td><td>Every exhaustive switch loses its guarantee and needs a <code>default</code>.</td></tr>
+  </tbody>
+</table>
+<figure class="figure">
+  <img src="/site/diagrams/sealed-classes-adding-a-permitted-subtype.svg" alt="Adding a Voucher subtype to sealed Payment: recompiled callers get a compile error, callers not recompiled throw MatchException" width="960" height="380" loading="lazy" decoding="async">
+  <figcaption>The same change is a compile-time to-do list for code you rebuild and a run-time MatchException for code you do not.</figcaption>
+</figure>
+<p>Inside one codebase, the compile errors from adding a case are the feature working as intended: they are a to-do list. Across a library boundary they are a breaking change, so a public library should treat its sealed hierarchies like enums in a public API and add cases only in a major release, or design an explicit <code>non-sealed</code> extension point from the start.</p>
+
+<h2 id="sealed-vs-enums">Sealed types vs enums</h2>
+<p>Enums are also a closed set, and in a sense were Java's first sealed type. The difference is what each case can hold. An enum constant is a single instance, created once, with the same fields as every other constant. A sealed subtype is a whole class: each case can have its own fields, and you can create as many instances as you like.</p>
+<div class="feature-grid">
+  <div class="feature"><h3>Choose an enum</h3><p>When cases are fixed labels with no per-instance data: days of the week, log levels, a traffic-light colour. You also get <code>values()</code>, <code>EnumSet</code> and <code>EnumMap</code>.</p></div>
+  <div class="feature"><h3>Choose a sealed interface</h3><p>When each case carries different data: a <code>Card</code> payment has a card number, a <code>Cash</code> payment has none, and two card payments are different values.</p></div>
+  <div class="feature"><h3>Combine them</h3><p>An enum can implement a sealed interface, because enums are implicitly final. Data-free commands such as <code>PAUSE</code> and <code>RESUME</code> can sit beside record cases like <code>Move(dx, dy)</code>.</p></div>
+</div>
+<p>Both work in exhaustive switches. Since JDK 21 a case label can even name a qualified enum constant, such as <code>case Builtin.PAUSE</code>, while switching over the sealed interface the enum implements.</p>
+
+<h2 id="pitfalls">Pitfalls and when not to seal</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Do</h3><ul>
+    <li>Seal types whose cases are part of the domain and owned by one team.</li>
+    <li>Make the cases records, so they can be deconstructed with record patterns.</li>
+    <li>Keep small hierarchies in one file and let the compiler infer <code>permits</code>.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid</h3><ul>
+    <li>Sealing plugin interfaces or anything users are meant to implement.</li>
+    <li>Reaching for <code>non-sealed</code> by habit; it reopens the hierarchy and weakens every switch.</li>
+    <li>Using sealed types where a single method on an interface (plain polymorphism) would do the job.</li>
+  </ul></div>
+</div>
+<p>The last point deserves a word. If every caller does the same thing with each case, such as computing an area, an abstract method on the interface is simpler and keeps the behaviour next to the data. Sealed types and switches shine when many different operations, often in different layers, each need to treat every case: rendering, persistence, validation, auditing. The two styles mix freely.</p>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the game server used as a case study on this site, models every resource lifecycle as a sealed interface of records. A match is <code>LobbyForming</code>, <code>ActiveSimulation</code>, <code>QuarantinedVoid</code> or <code>Settled</code>, and only a settled match can be paid out, because the payout method accepts only that record. The <a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">lifecycles with sealed types</a> lesson builds a smaller version of this pattern step by step.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Which Java version introduced sealed classes?</summary><p>Sealed classes were previewed in JDK 15 and 16 and became a standard feature in JDK 17 through JEP 409. Exhaustive pattern matching over them in <code>switch</code> arrived as a standard feature in JDK 21 through JEP 441.</p></details>
+<details><summary>Can a sealed interface have subtypes in a different package?</summary><p>Only inside a named module. In a classpath application, which uses the unnamed module, every permitted subtype must be in the same package as the sealed type. In a named module the subtypes can be in any package of that module.</p></details>
+<details><summary>Do I need the permits clause?</summary><p>Only when a permitted subtype is in a different source file. If the sealed type and all its subtypes are declared in the same file, for example as nested records, the compiler infers the permitted list from that file.</p></details>
+<details><summary>What is the difference between final and non-sealed on a subclass?</summary><p>A <code>final</code> subclass ends that branch of the hierarchy, so the set of cases stays closed. A <code>non-sealed</code> subclass reopens its branch to any subclass anywhere. Callers can still switch exhaustively, but must handle the non-sealed class as one case covering all its unknown descendants.</p></details>

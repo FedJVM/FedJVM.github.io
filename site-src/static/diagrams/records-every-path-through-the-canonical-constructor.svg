@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="records-every-path-through-the-canonical-constructor-title records-every-path-through-the-canonical-constructor-desc">
+  <title id="records-every-path-through-the-canonical-constructor-title">Every way of creating a record passes through its canonical constructor</title>
+  <desc id="records-every-path-through-the-canonical-constructor-desc">Four ways of creating a Range record, a direct constructor call, a custom constructor that delegates with this, a static factory and deserialization, all end in the canonical constructor. Its compact body checks and normalises the parameters before the fields are assigned, so the result is either a valid Range or an IllegalArgumentException with no object created.</desc>
+  <defs>
+    <linearGradient id="records-every-path-through-the-canonical-constructor-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="records-every-path-through-the-canonical-constructor-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="20" fill="url(#records-every-path-through-the-canonical-constructor-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">EVERY PATH ENDS IN THE CANONICAL CONSTRUCTOR</text>
+    <rect x="40" y="80" width="280" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="112" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">new Range(3, 7)</text>
+    <line x1="322" y1="106" x2="368" y2="196" stroke="#9fb6cc" stroke-width="2" marker-end="url(#records-every-path-through-the-canonical-constructor-arrow)"/>
+    <rect x="40" y="148" width="280" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="180" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">new Range(5) → this(5, 5)</text>
+    <line x1="322" y1="174" x2="368" y2="196" stroke="#9fb6cc" stroke-width="2" marker-end="url(#records-every-path-through-the-canonical-constructor-arrow)"/>
+    <rect x="40" y="216" width="280" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="248" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">Range.empty()</text>
+    <line x1="322" y1="242" x2="368" y2="196" stroke="#9fb6cc" stroke-width="2" marker-end="url(#records-every-path-through-the-canonical-constructor-arrow)"/>
+    <rect x="40" y="284" width="280" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="316" fill="#ffffff" font-size="15">deserialization</text>
+    <line x1="322" y1="310" x2="368" y2="196" stroke="#9fb6cc" stroke-width="2" marker-end="url(#records-every-path-through-the-canonical-constructor-arrow)"/>
+    <rect x="372" y="104" width="256" height="184" rx="14" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="396" y="136" fill="#ffffff" font-size="18" font-weight="700">Canonical</text>
+    <text x="396" y="160" fill="#ffffff" font-size="18" font-weight="700">constructor</text>
+    <rect x="396" y="178" width="30" height="28" rx="14.0" fill="#f89820"/>
+    <text x="411.0" y="196.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">1</text>
+    <text x="436" y="197" fill="#c8d6e4" font-size="15">compact body</text>
+    <text x="436" y="217" fill="#9fb6cc" font-size="14">checks, normalises</text>
+    <rect x="396" y="234" width="30" height="28" rx="14.0" fill="#f89820"/>
+    <text x="411.0" y="252.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">2</text>
+    <text x="436" y="253" fill="#c8d6e4" font-size="15">fields assigned</text>
+    <text x="436" y="273" fill="#9fb6cc" font-size="14">from parameters</text>
+    <line x1="630" y1="160" x2="676" y2="132" stroke="#9fb6cc" stroke-width="2" marker-end="url(#records-every-path-through-the-canonical-constructor-arrow)"/>
+    <line x1="630" y1="232" x2="676" y2="262" stroke="#9fb6cc" stroke-width="2" marker-end="url(#records-every-path-through-the-canonical-constructor-arrow)"/>
+    <rect x="680" y="92" width="240" height="80" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="704" y="124" fill="#ffffff" font-size="17" font-weight="700">a valid Range</text>
+    <text x="704" y="150" fill="#c8d6e4" font-size="15">low ≤ high, always</text>
+    <rect x="680" y="222" width="240" height="80" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="704" y="254" fill="#ffffff" font-size="17" font-weight="700">rejected</text>
+    <text x="704" y="280" fill="#c8d6e4" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">IllegalArgumentException</text>
+    <text x="40" y="376" fill="#9fb6cc" font-size="14">Custom constructors must start with this(…), and serialization calls the canonical constructor,</text>
+    <text x="40" y="398" fill="#9fb6cc" font-size="14">so a check in the compact body runs for every instance that ever exists.</text>
+  </g>
+</svg>

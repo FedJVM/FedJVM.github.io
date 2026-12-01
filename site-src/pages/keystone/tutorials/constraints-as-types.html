@@ -1,0 +1,149 @@
+<h1>Turn rules into types with Java records</h1>
+<p class="lead">A rule that lives in a comment or a scattered <code>if</code> will eventually be forgotten. A rule that lives in a type's constructor cannot be skipped, because the invalid value never exists. In this lesson you turn the level 1 and level 2 rules from your Release Desk catalog into small Java records, and lift raw input into those types at the edge of your service.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Give every rule a name and a level, so a refusal can say exactly what went wrong.</li>
+    <li>Enforce a single-field rule in a record's compact constructor.</li>
+    <li>Use typed identifiers so one kind of ID cannot be passed where another is expected.</li>
+    <li>Enforce an aggregate rule across several fields in one record.</li>
+    <li>Lift raw request data into validated types at the boundary, before any business logic runs.</li>
+  </ul>
+</div>
+
+<h2 id="from-catalog-to-types">From catalog to types</h2>
+<p>In <a href="/site/keystone/tutorials/think-in-resources/">lesson 3</a> you wrote rules in three levels. Each level has a natural home in Java:</p>
+<table>
+  <thead><tr><th>Level</th><th>Example from Release Desk</th><th>Java home</th></tr></thead>
+  <tbody>
+    <tr><td>1, one field</td><td>A version is MAJOR.MINOR.PATCH with non-negative parts</td><td>The compact constructor of a small value record</td></tr>
+    <tr><td>2, several fields</td><td>Lite files fit a 2 MB budget</td><td>The compact constructor of a record that holds all of those fields</td></tr>
+    <tr><td>3, over time</td><td>A release cannot go live before it is signed</td><td>Sealed state types (lesson 5)</td></tr>
+  </tbody>
+</table>
+<p>This lesson covers levels 1 and 2. The goal is the one stated in Keystone's design: a value that violates a constraint must be unrepresentable, not merely rejected later.</p>
+<div class="callout callout-java"><p class="callout-title">The Java idea</p><p>A record's <em>compact constructor</em> is a constructor without a parameter list. It runs before the fields are assigned, so it can check or normalise the arguments. Since every way of building a record goes through its canonical constructor, a check placed there cannot be bypassed.</p></div>
+
+<h2 id="step-name-your-rules">Step 1: name your rules</h2>
+<p>Before writing any checks, give each rule a stable name and a level. This turns "something was invalid" into "rule <code>LITE_BUDGET</code> at level AGGREGATE failed", which a caller can act on and a log can count.</p>
+<pre><code class="language-java">public enum Level { FIELD, AGGREGATE, LIFECYCLE }
+
+public enum Rule {
+    ID_FORMAT(Level.FIELD), VERSION_FORMAT(Level.FIELD), HASH_FORMAT(Level.FIELD),
+    LITE_REQUIRED(Level.AGGREGATE), LITE_BUDGET(Level.AGGREGATE), RELEASE_STATE(Level.LIFECYCLE);
+
+    private final Level level;
+    Rule(Level level) { this.level = level; }
+    public Level level() { return level; }
+}
+
+public final class RuleViolation extends RuntimeException {
+    private final Rule rule;
+    public RuleViolation(Rule rule, String detail) { super(detail); this.rule = rule; }
+    public Rule rule() { return rule; }
+}</code></pre>
+<p>Add this to your scratch project. Every check you write from now on throws a <code>RuleViolation</code> with one of these names, never a bare <code>IllegalArgumentException</code>.</p>
+
+<h2 id="step-a-field-rule">Step 2: a field rule in a compact constructor</h2>
+<p>Start with the version. Instead of passing <code>"1.4.0"</code> around as a string and checking it in several places, make a type that can only hold a valid version.</p>
+<pre><code class="language-java">public record Version(int major, int minor, int patch) {
+    private static final Pattern TEXT = Pattern.compile("(\\d{1,9})\\.(\\d{1,9})\\.(\\d{1,9})");
+    private static final Comparator&lt;Version&gt; ORDER = Comparator.comparingInt(Version::major)
+        .thenComparingInt(Version::minor).thenComparingInt(Version::patch);
+
+    public Version {
+        if (major &lt; 0 || minor &lt; 0 || patch &lt; 0) throw new RuleViolation(Rule.VERSION_FORMAT, "parts must be non-negative");
+    }
+
+    public static Version parse(String text) {
+        var match = TEXT.matcher(text == null ? "" : text);
+        if (!match.matches()) throw new RuleViolation(Rule.VERSION_FORMAT, "expected MAJOR.MINOR.PATCH");
+        return new Version(Integer.parseInt(match.group(1)), Integer.parseInt(match.group(2)), Integer.parseInt(match.group(3)));
+    }
+
+    public boolean isNewerThan(Version other) { return ORDER.compare(this, other) &gt; 0; }
+}</code></pre>
+<p>Two things happen here. The constructor guards the fields, so even code that calls <code>new Version(-1, 0, 0)</code> directly is refused. The <code>parse</code> method is the only way text becomes a version, and the regular expression limits each part to nine digits so <code>parseInt</code> cannot overflow. Behaviour that belongs to versions, such as comparing them, now has an obvious home.</p>
+<p>Do the same for the file hash: a <code>Sha384</code> record whose constructor checks the <code>sha384-</code> prefix and the Base64 length.</p>
+
+<h2 id="step-typed-identity">Step 3: typed identifiers</h2>
+<p>A release ID and a partner ID are both strings on the wire. If your methods take <code>String</code>, nothing stops you passing one where the other is expected. Wrap each in its own record.</p>
+<pre><code class="language-java">public record ReleaseId(String value) {
+    public ReleaseId {
+        if (value == null || !value.matches("[a-z0-9-]{1,64}")) {
+            throw new RuleViolation(Rule.ID_FORMAT, "release ids are 1-64 lowercase letters, digits or dashes");
+        }
+    }
+}
+
+public record PartnerId(String value) {
+    public PartnerId {
+        if (value == null || !value.matches("[a-z0-9-]{1,64}")) {
+            throw new RuleViolation(Rule.ID_FORMAT, "partner ids are 1-64 lowercase letters, digits or dashes");
+        }
+    }
+}</code></pre>
+<p>Now <code>retire(PartnerId id)</code> called with a <code>ReleaseId</code> does not compile. That is rule R2: identity is typed. The format check also means an ID that reached your domain is safe to log or put in a URL.</p>
+
+<h2 id="step-an-aggregate-rule">Step 4: an aggregate rule</h2>
+<p>Some rules need several values at once. "The lite files fit in 2 MB" cannot be checked by one file on its own; it needs the whole list. Put the list in its own record and check the rule there.</p>
+<pre><code class="language-java">public record ReleaseFile(String name, Sha384 hash, long sizeBytes, boolean isLite) {}
+
+public record ReleaseFiles(List&lt;ReleaseFile&gt; all) {
+    public static final long LITE_BUDGET_BYTES = 2L * 1024 * 1024;
+
+    public ReleaseFiles {
+        all = List.copyOf(all);
+        var lite = all.stream().filter(ReleaseFile::isLite).toList();
+        if (lite.isEmpty()) throw new RuleViolation(Rule.LITE_REQUIRED, "a release needs at least one lite file");
+        long liteBytes = lite.stream().mapToLong(ReleaseFile::sizeBytes).sum();
+        if (liteBytes &gt; LITE_BUDGET_BYTES) throw new RuleViolation(Rule.LITE_BUDGET, "lite files total " + liteBytes + " bytes");
+    }
+
+    public List&lt;ReleaseFile&gt; lite() { return all.stream().filter(ReleaseFile::isLite).toList(); }
+}</code></pre>
+<p>Notice two design choices. <code>List.copyOf</code> makes a defensive, unmodifiable copy, so nobody can add a 5 MB file to the list after the check passed. And because "lite" is a flag on each file rather than a second list, "lite files are a subset of all files" is true by construction; the shape of the data removed a rule you would otherwise have to check.</p>
+<div class="callout callout-design"><p class="callout-title">Some aggregate rules need history</p><p>"The new version is greater than every earlier release" is also a level 2 rule, but it needs data that is not in the new release: the other releases of the same game. That check belongs to the owning governor, which can load them. You will put it there in lesson 6.</p></div>
+
+<h2 id="step-lift-at-the-boundary">Step 5: lift raw input at the boundary</h2>
+<p>Your HTTP layer receives plain strings and numbers. Rule R3 says raw input never reaches a mutator: it is first <em>lifted</em> into validated domain types at the edge. Model the request as a dumb record and give it one method that produces the validated intent.</p>
+<figure class="figure">
+  <img src="/site/diagrams/constraints-as-types-lift-at-the-boundary.svg" alt="A StageReleaseRequest of strings passes through lift() and becomes a StageRelease of ReleaseId, Version and ReleaseFiles, or fails with a RuleViolation" width="960" height="420" loading="lazy" decoding="async">
+  <figcaption>Lifting has exactly two outcomes: fully valid domain types, or a named refusal before any business logic runs.</figcaption>
+</figure>
+<pre><code class="language-java">public record FileUpload(String name, String sha384, long sizeBytes, boolean isLite) {
+    ReleaseFile lift() { return new ReleaseFile(name, new Sha384(sha384), sizeBytes, isLite); }
+}
+
+public record StageReleaseRequest(String releaseId, String version, List&lt;FileUpload&gt; files) {
+    public StageRelease lift() {
+        return new StageRelease(new ReleaseId(releaseId), Version.parse(version),
+            new ReleaseFiles(files.stream().map(FileUpload::lift).toList()));
+    }
+}
+
+public record StageRelease(ReleaseId releaseId, Version version, ReleaseFiles files) {}</code></pre>
+<p>If <code>lift()</code> throws, the request never existed as far as the domain is concerned. If it returns, every field of <code>StageRelease</code> is already valid, so the governor code in later lessons never repeats a format check. Write a few quick tests: a bad version, a lite set over budget, a release with no lite files. Each should produce a <code>RuleViolation</code> with the right rule.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>More types means more small files and some ceremony when converting at the edges. Exceptions in constructors also cost a stack trace on every refusal. In return, checks run once, in one place, and every method signature tells the truth about what it accepts. Keep the request records free of rules so the split stays clear.</p></div>
+
+<h2 id="how-keystone-does-it">How Keystone does it at scale</h2>
+<p>Keystone follows this pattern across its whole domain. Field-level records such as <code>SemVer</code>, <code>SubresourceIntegrityHash</code>, <code>PartnerOriginDomain</code>, <code>LedgerUnits</code> and <code>MovementDelta</code> reject bad values in their compact constructors. Every identifier, from <code>PlayerId</code> to <code>TenantId</code> to <code>BundleId</code>, is a single-field record with a format check. Aggregate records such as <code>GameBundleManifest</code> check that the lite set is a dependency-complete subset of the full set and fits the 2 MB budget.</p>
+<p>Every check names a rule from one enum, <code>RuleId</code>, with 68 entries, each tagged with a <code>ConstraintLevel</code>. Keystone adds a fourth level, AUTHORIZATION, for credential failures. The web layer turns a violation into a problem-details response whose HTTP status follows from the level: 422 for field and aggregate rules, 409 for lifecycle rules, 401 or 403 for authorization. And each refusal is also published as a rejection fact, so repeated rule-breaking during a match becomes anti-cheat evidence (rule R4).</p>
+<figure class="figure">
+  <img src="/site/diagrams/constraints-as-types-rule-levels.svg" alt="Four rule levels with a Release Desk rule, its Java home and HTTP status: field and aggregate 422, lifecycle 409, authorization 401 or 403" width="960" height="400" loading="lazy" decoding="async">
+  <figcaption>The level decides both where a rule lives in Java and which status a refusal gets.</figcaption>
+</figure>
+<p>You can copy that mapping into your scratch project as one exhaustive <code>switch</code>. It has no <code>default</code>, so adding a level later stops the build until you give it a status:</p>
+<pre><code class="language-java">static int httpStatusFor(Rule rule) {
+    return switch (rule.level()) {
+        case FIELD, AGGREGATE -&gt; 422;
+        case LIFECYCLE -&gt; 409;
+    };
+}</code></pre>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Run <code>curl http://localhost:8080/api/v1/rules</code> against your local server to see Keystone's whole rule catalogue. For the reasoning in depth, read <a href="/site/articles/make-illegal-states-unrepresentable/">Make illegal states unrepresentable</a>, <a href="/site/articles/typed-identity/">Typed identity</a> and <a href="/site/articles/rejections-are-data/">Rejections are data</a>.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why not use Bean Validation annotations instead?</summary><p>Annotations such as <code>@NotNull</code> are checked only when a validator is asked to run, so code that builds the object directly can skip them. A compact constructor runs on every construction path. Annotations are still handy on request records at the HTTP edge; the domain types should not depend on them.</p></details>
+<details><summary>Should a constructor really throw an exception?</summary><p>For domain values, yes: an object that cannot be valid should not be created. What matters is that the exception is typed and names its rule, so the boundary can turn it into a precise error. If you prefer not to throw, a static factory that returns a result type works too, at the cost of more code at every call site.</p></details>
+<details><summary>Where do I check rules that need a database lookup?</summary><p>In the governor that owns the resource. Types can only check what they hold. Rules such as "the version is newer than every previous release" or "this name is not taken" need other data, so the owner loads it and checks before saving.</p></details>

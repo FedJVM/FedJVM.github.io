@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="pattern-matching-how-a-switch-picks-a-case-title pattern-matching-how-a-switch-picks-a-case-desc">
+  <title id="pattern-matching-how-a-switch-picks-a-case-title">How a pattern switch picks a case, and the order the compiler accepts</title>
+  <desc id="pattern-matching-how-a-switch-picks-a-case-desc">A pattern switch first handles a null selector with case null or throws NullPointerException. It then tries labels from top to bottom: the type and record pattern, then the when guard. The first full match runs and later labels are skipped. If nothing matches, default runs, or MatchException is thrown. The compiler requires specific labels before general ones and guarded before unguarded, and rejects a dominated label.</desc>
+  <defs>
+    <linearGradient id="pattern-matching-how-a-switch-picks-a-case-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="pattern-matching-how-a-switch-picks-a-case-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" rx="20" fill="url(#pattern-matching-how-a-switch-picks-a-case-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">HOW A SWITCH PICKS A CASE</text>
+    <rect x="40" y="80" width="420" height="68" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="60" y="100" width="28" height="28" rx="14.0" fill="#f89820"/>
+    <text x="74.0" y="118.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">1</text>
+    <text x="104" y="109" fill="#ffffff" font-size="16" font-weight="700">null selector?</text>
+    <text x="104" y="131" fill="#c8d6e4" font-size="14">case null runs, else NullPointerException</text>
+    <line x1="250" y1="150" x2="250" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-how-a-switch-picks-a-case-arrow)"/>
+    <rect x="40" y="168" width="420" height="68" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="60" y="188" width="28" height="28" rx="14.0" fill="#f89820"/>
+    <text x="74.0" y="206.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">2</text>
+    <text x="104" y="197" fill="#ffffff" font-size="16" font-weight="700">try labels top to bottom</text>
+    <text x="104" y="219" fill="#c8d6e4" font-size="14">type test, then record components</text>
+    <line x1="250" y1="238" x2="250" y2="254" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-how-a-switch-picks-a-case-arrow)"/>
+    <rect x="40" y="256" width="420" height="68" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="60" y="276" width="28" height="28" rx="14.0" fill="#f89820"/>
+    <text x="74.0" y="294.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">3</text>
+    <text x="104" y="285" fill="#ffffff" font-size="16" font-weight="700">check the when guard</text>
+    <text x="104" y="307" fill="#c8d6e4" font-size="14">false: move on to the next label</text>
+    <line x1="250" y1="326" x2="250" y2="342" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-how-a-switch-picks-a-case-arrow)"/>
+    <rect x="40" y="344" width="420" height="68" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="60" y="364" width="28" height="28" rx="14.0" fill="#f89820"/>
+    <text x="74.0" y="382.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">4</text>
+    <text x="104" y="373" fill="#ffffff" font-size="16" font-weight="700">first full match wins</text>
+    <text x="104" y="395" fill="#c8d6e4" font-size="14">its arm runs; later labels are skipped</text>
+    <line x1="250" y1="414" x2="250" y2="430" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-how-a-switch-picks-a-case-arrow)"/>
+    <rect x="40" y="432" width="420" height="68" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="60" y="452" width="28" height="28" rx="14.0" fill="#f89820"/>
+    <text x="74.0" y="470.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">5</text>
+    <text x="104" y="461" fill="#ffffff" font-size="16" font-weight="700">nothing matched</text>
+    <text x="104" y="483" fill="#c8d6e4" font-size="14">default runs; without one, MatchException</text>
+    <rect x="500" y="80" width="420" height="316" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="524" y="110" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">ORDER THE COMPILER ACCEPTS</text>
+    <rect x="560" y="128" width="336" height="34" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="576" y="150" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">case null</text>
+    <rect x="560" y="170" width="336" height="34" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="576" y="192" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">case Integer n when n &gt; 100</text>
+    <rect x="560" y="212" width="336" height="34" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="576" y="234" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">case Integer n</text>
+    <rect x="560" y="254" width="336" height="34" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="576" y="276" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">case String t when t.isBlank()</text>
+    <rect x="560" y="296" width="336" height="34" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="576" y="318" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">case String t</text>
+    <rect x="560" y="338" width="336" height="34" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="576" y="360" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">default</text>
+    <line x1="532" y1="132" x2="532" y2="376" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-how-a-switch-picks-a-case-arrow)"/>
+    <text x="728" y="386" fill="#9fb6cc" font-size="13" text-anchor="middle">specific before general, guarded first</text>
+    <rect x="500" y="416" width="420" height="104" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="524" y="444" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">REJECTED: DOMINATED LABEL</text>
+    <text x="524" y="470" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">case CharSequence cs</text>
+    <text x="524" y="492" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">case String s</text>
+    <text x="748" y="492" fill="#ffd9b3" font-size="14">never reachable</text>
+    <text x="40" y="528" fill="#9fb6cc" font-size="14">MatchException appears only when a class changed</text>
+    <text x="40" y="548" fill="#9fb6cc" font-size="14">after the exhaustive switch was compiled.</text>
+  </g>
+</svg>

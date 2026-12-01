@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="rejections-are-data-rejection-flow-title rejections-are-data-rejection-flow-desc">
+  <title id="rejections-are-data-rejection-flow-title">One rejection, two destinations</title>
+  <desc id="rejections-are-data-rejection-flow-desc">A compact constructor throws a ConstraintViolation carrying a RuleId. The governor catches it where the intent is submitted and sends it two ways: to the caller as a sealed Rejected outcome rendered as RFC 9457 problem details, and to an event topic as a RejectionFact. The anti-cheat governor counts field and aggregate rejections per player and match; at five by default the match is quarantined and a verdict case opens.</desc>
+  <defs>
+    <linearGradient id="rejections-are-data-rejection-flow-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="rejections-are-data-rejection-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="20" fill="url(#rejections-are-data-rejection-flow-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONE REJECTION, TWO DESTINATIONS</text>
+    <rect x="40" y="90" width="400" height="92" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">DEEP IN THE DOMAIN</text>
+    <text x="64" y="140" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">ConstraintViolation(RuleId)</text>
+    <rect x="520" y="90" width="400" height="92" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="544" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">WHERE THE INTENT IS SUBMITTED</text>
+    <text x="544" y="142" fill="#ffffff" font-size="18" font-weight="700">Governor catches it</text>
+    <line x1="442" y1="136" x2="516" y2="136" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
+    <text x="479" y="124" fill="#9fb6cc" font-size="13" text-anchor="middle">throw</text>
+    <polyline points="620,184 620,214 240,214 240,244" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
+    <line x1="820" y1="184" x2="820" y2="244" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
+    <text x="40" y="236" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">TO THE CALLER</text>
+    <text x="520" y="236" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">AS EVIDENCE</text>
+    <rect x="40" y="248" width="400" height="100" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="278" fill="#ffffff" font-size="18" font-weight="700">Rejected outcome</text>
+    <text x="64" y="302" fill="#c8d6e4" font-size="15">problem+json · rule id · level</text>
+    <text x="64" y="326" fill="#c8d6e4" font-size="15">status from the level</text>
+    <rect x="520" y="248" width="400" height="100" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="544" y="278" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">RejectionFact</text>
+    <text x="544" y="302" fill="#c8d6e4" font-size="15">actor · resource · rule · time</text>
+    <text x="544" y="326" fill="#c8d6e4" font-size="15">published on an event topic</text>
+    <line x1="720" y1="350" x2="720" y2="380" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
+    <rect x="520" y="384" width="400" height="108" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="544" y="414" fill="#ffffff" font-size="18" font-weight="700">Anti-cheat counts it</text>
+    <text x="544" y="438" fill="#c8d6e4" font-size="15">field and aggregate rules only</text>
+    <text x="544" y="462" fill="#c8d6e4" font-size="15">5 by default: quarantine + case</text>
+    <rect x="40" y="384" width="400" height="108" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="414" fill="#ffffff" font-size="18" font-weight="700">The client can act</text>
+    <text x="64" y="438" fill="#c8d6e4" font-size="15">show a translated message</text>
+    <text x="64" y="462" fill="#c8d6e4" font-size="15">keyed by the stable rule id</text>
+    <line x1="240" y1="350" x2="240" y2="380" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
+  </g>
+</svg>

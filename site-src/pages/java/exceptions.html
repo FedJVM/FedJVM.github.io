@@ -1,0 +1,174 @@
+<h1>Exceptions in Java</h1>
+<p class="lead">Exceptions are Java's built-in way to abandon a computation and report why. This page covers the <code>Throwable</code> hierarchy, checked versus unchecked exceptions and the long debate about them, try-with-resources and suppressed exceptions, how to design and translate your own exceptions, when a sealed result type is the better tool, what throwing really costs, and how to turn exceptions into RFC 9457 problem details at an HTTP boundary.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Everything thrown is a <code>Throwable</code>. Catch <code>Exception</code> subclasses; leave <code>Error</code> alone.</li>
+    <li>The compiler forces callers to handle or declare <strong>checked</strong> exceptions. Most modern libraries prefer unchecked exceptions because checked ones do not compose with lambdas.</li>
+    <li>Use try-with-resources for anything closeable. Failures in <code>close()</code> are attached as suppressed exceptions, not lost.</li>
+    <li>Translate low-level exceptions into your own at layer boundaries, and always pass the original as the cause.</li>
+    <li>Use exceptions for the unexpected and sealed result types for outcomes a caller must decide about.</li>
+  </ul>
+</div>
+
+<h2 id="the-hierarchy">The Throwable hierarchy</h2>
+<p>Only instances of <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html"><code>java.lang.Throwable</code></a> can be thrown. It has two direct subclasses with very different meanings:</p>
+<ul>
+  <li><strong><code>Error</code></strong> signals a problem the application usually cannot recover from: <code>OutOfMemoryError</code>, <code>StackOverflowError</code>, <code>LinkageError</code>. Do not catch these in ordinary code.</li>
+  <li><strong><code>Exception</code></strong> signals a condition a program might reasonably handle. Its subclass <strong><code>RuntimeException</code></strong> covers programming errors and conditions that are not worth declaring everywhere: <code>NullPointerException</code>, <code>IllegalArgumentException</code>, <code>IllegalStateException</code>.</li>
+</ul>
+<p>The <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.1.1">Java Language Specification, section 11.1.1</a>, defines the split that matters to the compiler:</p>
+<table>
+  <thead><tr><th>Kind</th><th>Classes</th><th>Compiler checks?</th><th>Typical use</th></tr></thead>
+  <tbody>
+    <tr><td>Checked</td><td><code>Exception</code> and subclasses, except <code>RuntimeException</code></td><td>Yes: catch or declare in <code>throws</code></td><td><code>IOException</code>, <code>SQLException</code>, <code>InterruptedException</code></td></tr>
+    <tr><td>Unchecked</td><td><code>RuntimeException</code> and subclasses</td><td>No</td><td>Bad arguments, broken invariants, bugs</td></tr>
+    <tr><td>Unchecked</td><td><code>Error</code> and subclasses</td><td>No</td><td>JVM and environment failures</td></tr>
+  </tbody>
+</table>
+<figure class="figure">
+  <img src="/site/diagrams/exceptions-throwable-hierarchy-checked-unchecked.svg" alt="The Throwable hierarchy: unchecked Error, checked Exception with IOException and SQLException, and unchecked RuntimeException subclasses" width="960" height="530" loading="lazy" decoding="async">
+  <figcaption>Only the orange branch is checked: everything under Exception except RuntimeException and its subclasses.</figcaption>
+</figure>
+
+<h2 id="checked-vs-unchecked">Checked versus unchecked, and the debate</h2>
+<p>For a checked exception, <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html#jls-11.2">JLS 11.2</a> requires every method that can throw it either to catch it or to list it in its <code>throws</code> clause. The idea is sound: if a file read can fail, the signature says so, and callers cannot forget.</p>
+<p>In practice, three problems pushed most modern Java code toward unchecked exceptions:</p>
+<ul>
+  <li><strong>They leak implementation details.</strong> A repository interface that declares <code>throws SQLException</code> cannot later switch to a REST backend without changing every caller.</li>
+  <li><strong>They do not compose with lambdas.</strong> <code>Function</code>, <code>Supplier</code> and the stream operations do not declare checked exceptions, so a lambda that calls <code>Files.readString</code> must wrap the exception itself.</li>
+  <li><strong>They encourage empty catch blocks</strong> from developers who just want the code to compile.</li>
+</ul>
+<p>The JDK itself acknowledged the lambda problem with <code>UncheckedIOException</code> (Java 8), which wraps an <code>IOException</code> so it can pass through a stream. Spring translates JDBC's checked <code>SQLException</code> into an unchecked <code>DataAccessException</code> hierarchy for the same reasons.</p>
+<p>A reasonable rule today: use checked exceptions only when the immediate caller can and should do something specific about the failure, and the failure is part of the operation's contract. Use unchecked exceptions for everything else. Never catch an exception just to silence the compiler; at minimum, rethrow it wrapped.</p>
+
+<h2 id="try-with-resources">Try-with-resources and suppressed exceptions</h2>
+<p>Any object that implements <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/AutoCloseable.html"><code>AutoCloseable</code></a> can be declared in a <code>try</code> header. It is closed automatically when the block exits, normally or by exception, in the reverse order of declaration (<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3">JLS 14.20.3</a>).</p>
+<pre><code class="language-java">try (var input = Files.newInputStream(source);
+     var output = Files.newOutputStream(target)) {
+    input.transferTo(output);
+}</code></pre>
+<p>The subtle part is what happens when both the body and <code>close()</code> throw. A hand-written <code>finally</code> block would let the exception from <code>close()</code> replace the original, hiding the real cause. Try-with-resources keeps the body's exception as the primary one and attaches each failure from <code>close()</code> with <code>addSuppressed</code>. You can read them with <code>getSuppressed()</code>, and stack traces print them under a <code>Suppressed:</code> heading.</p>
+<figure class="figure">
+  <img src="/site/diagrams/exceptions-try-with-resources-suppressed.svg" alt="try-with-resources timeline: the body throws A, then output and input close in reverse order throwing B and C, which are suppressed on A" width="960" height="420" loading="lazy" decoding="async">
+  <figcaption>The body's exception stays primary; every failure from close() is attached to it rather than replacing it.</figcaption>
+</figure>
+<p>You can watch the order with two resources whose <code>close()</code> always fails:</p>
+<pre><code class="language-java">try (AutoCloseable input = () -&gt; { throw new IllegalStateException("input close failed"); };
+     AutoCloseable output = () -&gt; { throw new IllegalStateException("output close failed"); }) {
+    throw new IOException("body failed");
+} catch (Exception failure) {
+    System.out.println(failure.getMessage());
+    for (Throwable suppressed : failure.getSuppressed()) {
+        System.out.println("  suppressed: " + suppressed.getMessage());
+    }
+}</code></pre>
+<p>This prints <code>body failed</code>, then <code>output close failed</code>, then <code>input close failed</code>: the body's exception wins, and the resources were closed last-declared first.</p>
+<p>Two smaller rules: since Java 9 you can name an existing effectively final variable in the header, as in <code>try (connection)</code>, and a <code>catch</code> or <code>finally</code> attached to the statement runs after the resources are already closed.</p>
+
+<h2 id="designing-exceptions">Designing your own exceptions</h2>
+<p>A good custom exception is a small, specific type that carries data, not just a sentence. Callers and handlers can then act on the fields without parsing the message.</p>
+<pre><code class="language-java">public final class InsufficientFundsException extends RuntimeException {
+    private final String accountId;
+    private final long shortfallCents;
+
+    public InsufficientFundsException(String accountId, long shortfallCents) {
+        super("account " + accountId + " is short by " + shortfallCents + " cents");
+        this.accountId = accountId;
+        this.shortfallCents = shortfallCents;
+    }
+
+    public String accountId() { return accountId; }
+    public long shortfallCents() { return shortfallCents; }
+}</code></pre>
+<div class="do-dont">
+  <div class="is-do"><h3>Do</h3><ul>
+    <li>Name the exception after the condition: <code>InsufficientFundsException</code>, not <code>PaymentServiceException</code>.</li>
+    <li>Prefer standard exceptions where they fit: <code>IllegalArgumentException</code>, <code>IllegalStateException</code>, <code>UnsupportedOperationException</code>.</li>
+    <li>Offer a constructor that takes a <code>Throwable cause</code> when the exception wraps another.</li>
+    <li>Keep exception fields immutable.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid</h3><ul>
+    <li>One generic <code>AppException</code> with an error code string for everything.</li>
+    <li>Putting secrets or personal data in messages; they end up in logs.</li>
+    <li>Exceptions for ordinary control flow, such as ending a loop.</li>
+  </ul></div>
+</div>
+<p>Exceptions are serializable because <code>Throwable</code> is, so the compiler may warn about a missing <code>serialVersionUID</code> under <code>-Xlint</code>. That matters only if you really serialize them.</p>
+
+<h2 id="translation">Exception translation at layer boundaries</h2>
+<p>Each layer should throw exceptions that make sense at its own level of abstraction. A service that calls a database should not let <code>SQLException</code> escape to its callers, any more than it would return a <code>ResultSet</code>. Catch the low-level exception at the boundary and throw one that describes the failure in the caller's terms, passing the original as the <strong>cause</strong>:</p>
+<pre><code class="language-java">public Customer load(CustomerId id) {
+    try {
+        return customerTable.select(id);
+    } catch (SQLException failure) {
+        throw new CustomerStoreUnavailableException(id, failure);
+    }
+}</code></pre>
+<p>The cause chain keeps the full story for whoever reads the stack trace (<code>Caused by: java.sql.SQLException ...</code>) while the signature stays clean. Losing the cause, by writing <code>new SomeException(failure.getMessage())</code>, is one of the most common and costly mistakes in Java error handling.</p>
+<p>Also avoid logging and rethrowing at every layer. The same failure then appears five times in the logs. Log once, at the place that finally handles the exception.</p>
+<figure class="figure">
+  <img src="/site/diagrams/exceptions-translation-across-layers.svg" alt="An SQLException translated by the service layer into a domain exception with a cause, then mapped by one advice class to a problem details response" width="960" height="480" loading="lazy" decoding="async">
+  <figcaption>Each layer speaks in its own terms, the cause chain keeps the original, and only the outermost layer decides what the client sees.</figcaption>
+</figure>
+
+<h2 id="exceptions-or-results">Exceptions or sealed result types?</h2>
+<p>Exceptions are invisible in the return type of an unchecked method, so nothing forces a caller to think about failure. For outcomes that are an expected part of the operation, such as "payment declined" or "username taken", a <strong>result type</strong> is often clearer. With sealed interfaces (<a href="https://openjdk.org/jeps/409">JEP 409</a>, final in JDK 17), records and pattern matching for <code>switch</code> (<a href="https://openjdk.org/jeps/441">JEP 441</a>, final in JDK 21), Java expresses this neatly:</p>
+<pre><code class="language-java">sealed interface Withdrawal permits Approved, Declined {}
+record Approved(long newBalanceCents) implements Withdrawal {}
+record Declined(String reason) implements Withdrawal {}
+
+String describe(Withdrawal withdrawal) {
+    return switch (withdrawal) {
+        case Approved(var balance) -&gt; "New balance: " + balance;
+        case Declined(var reason) -&gt; "Declined: " + reason;
+    };
+}</code></pre>
+<p>The <code>switch</code> has no <code>default</code>, and the compiler checks that it covers every permitted case. Add a third outcome later and every such switch stops compiling until it handles it.</p>
+<table>
+  <thead><tr><th>Use an exception when</th><th>Use a result type when</th></tr></thead>
+  <tbody>
+    <tr><td>The failure is unexpected or a bug</td><td>The failure is a normal business outcome</td></tr>
+    <tr><td>You must abort a constructor</td><td>The caller must choose what to do next</td></tr>
+    <tr><td>The handler is many frames up the stack</td><td>The handler is the immediate caller</td></tr>
+  </tbody>
+</table>
+<p>The two combine well: throw inside deep validation code, then convert to a result at the point where a decision is made.</p>
+
+<h2 id="performance">What throwing costs</h2>
+<p>Creating an exception is more expensive than creating an ordinary object because the constructor calls <code>fillInStackTrace()</code>, which walks the current thread's stack and records every frame. The deeper the stack, the more it costs, and in typical server code with deep framework stacks it is the dominant cost of an exception. Throwing and catching itself is comparatively cheap once the JIT compiler has optimized the path.</p>
+<p>For exceptions that represent expected outcomes rather than bugs, you can skip the trace with the protected four-argument constructor that <code>Exception</code> and <code>RuntimeException</code> inherit from <code>Throwable</code>:</p>
+<pre><code class="language-java">public final class RuleViolation extends RuntimeException {
+    public RuleViolation(String rule) {
+        super(rule, null, false, false);
+    }
+}</code></pre>
+<p>The last two arguments disable suppression and the writable stack trace. Do this only where the trace carries no value; a bug report without a stack trace is miserable to debug.</p>
+<p>Two JVM behaviours are worth knowing. HotSpot's <code>OmitStackTraceInFastThrow</code> optimization, on by default, may replace a frequently thrown implicit exception, such as a <code>NullPointerException</code> in hot compiled code, with a preallocated one that has no stack trace; <code>-XX:-OmitStackTraceInFastThrow</code> turns it off when you are hunting such a bug. And since JDK 15, helpful <code>NullPointerException</code> messages (<a href="https://openjdk.org/jeps/358">JEP 358</a>) say exactly which expression was null, for example <code>Cannot invoke "String.length()" because "name" is null</code>. Local variable names appear only if the class was compiled with <code>-g</code>.</p>
+
+<h2 id="problem-details">Mapping exceptions to HTTP problem details</h2>
+<p>At an HTTP boundary, exceptions should become precise, machine-readable responses, not a generic 500. <a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457</a> (which replaced RFC 7807) defines <code>application/problem+json</code> with standard members <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code> and <code>instance</code>, plus any extension members you need.</p>
+<p>Spring Framework 6 and later include a <code>ProblemDetail</code> class and render it in that format. One <code>@RestControllerAdvice</code> class becomes the single place where exceptions turn into responses (see the <a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html">Spring reference on error responses</a>):</p>
+<pre><code class="language-java">@RestControllerAdvice
+class ProblemDetailsAdvice {
+    @ExceptionHandler(InsufficientFundsException.class)
+    ProblemDetail insufficientFunds(InsufficientFundsException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNPROCESSABLE_CONTENT, exception.getMessage());
+        problem.setType(URI.create("urn:example:problem:insufficient-funds"));
+        problem.setTitle("Insufficient funds");
+        problem.setProperty("shortfallCents", exception.shortfallCents());
+        return problem;
+    }
+}</code></pre>
+<p>Keep the <code>type</code> stable so clients can switch on it, write <code>detail</code> for humans, and never include stack traces or internal class names in the body. Unexpected exceptions should map to a plain 500 problem with a correlation id, with the full trace kept in your logs.</p>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the FedJVM case study, uses exactly this split. Domain checks throw a single <code>ConstraintViolation</code> that carries a rule id and is created without a stack trace. Where a game intent is submitted, it is caught and converted into a sealed <code>Accepted</code> or <code>Rejected</code> outcome. Over HTTP, one advice class maps each rule's level to a status and a problem details body. The article <a href="/site/articles/rejections-are-data/">Rejections are data, not crashes</a> walks through the design.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Should I catch Exception or Throwable?</summary><p>Catch the most specific type you can handle. A broad <code>catch (Exception e)</code> is acceptable only at a top-level boundary, such as a request handler or a worker loop, that logs and reports the failure. Catching <code>Throwable</code> also catches <code>Error</code>, including <code>OutOfMemoryError</code>, which you usually cannot recover from.</p></details>
+<details><summary>How do I call a method that throws a checked exception inside a lambda?</summary><p>Catch it inside the lambda and rethrow it wrapped in an unchecked exception, such as <code>UncheckedIOException</code> for an <code>IOException</code>. Alternatively, move the call out of the stream into an ordinary loop, where checked exceptions work normally.</p></details>
+<details><summary>What should I do with InterruptedException?</summary><p>Either let it propagate by declaring it, or, if you must catch it, restore the flag with <code>Thread.currentThread().interrupt()</code> before continuing or throwing something else. Swallowing it silently prevents the thread from being cancelled.</p></details>
+<details><summary>Is it bad to use exceptions for validation?</summary><p>No, as long as validation failures are typed and handled at a clear boundary. Throwing from a record's compact constructor is the only way to stop an invalid object from existing. Convert the exception to a result or a problem details response where a caller needs to decide what to do.</p></details>

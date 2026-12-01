@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-labelledby="trust-across-websites-ssrf-two-phase-filter-title trust-across-websites-ssrf-two-phase-filter-desc">
+  <title id="trust-across-websites-ssrf-two-phase-filter-title">A two-phase SSRF filter</title>
+  <desc id="trust-across-websites-ssrf-two-phase-filter-desc">Partner-supplied addresses pass a server-side request forgery filter twice. When saved, the address must use https, must not name localhost or internal host suffixes, and an IP literal must not be private, loopback, link-local, wildcard or multicast. When a webhook is sent, the host is resolved and every address must be public, and redirects are turned off. Only then is the signed delivery sent.</desc>
+  <defs>
+    <linearGradient id="trust-across-websites-ssrf-two-phase-filter-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="trust-across-websites-ssrf-two-phase-filter-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="450" rx="20" fill="url(#trust-across-websites-ssrf-two-phase-filter-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">CHECKED WHEN SAVED, CHECKED AGAIN WHEN USED</text>
+    <rect x="40" y="86" width="400" height="176" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="112" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">PHASE 1 · WHEN SAVED</text>
+    <text x="64" y="138" fill="#ffffff" font-size="18" font-weight="700">Is the address safe?</text>
+    <text x="64" y="162" fill="#c8d6e4" font-size="15">https only</text>
+    <text x="64" y="186" fill="#c8d6e4" font-size="15">no localhost, .internal, .local</text>
+    <text x="64" y="210" fill="#c8d6e4" font-size="15">IP literal must be public</text>
+    <rect x="520" y="86" width="400" height="176" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="544" y="112" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">PHASE 2 · WHEN SENT</text>
+    <text x="544" y="138" fill="#ffffff" font-size="18" font-weight="700">Is it still safe?</text>
+    <text x="544" y="162" fill="#c8d6e4" font-size="15">resolve the host name now</text>
+    <text x="544" y="186" fill="#c8d6e4" font-size="15">every address must be public</text>
+    <text x="544" y="210" fill="#c8d6e4" font-size="15">redirects turned off</text>
+    <line x1="442" y1="174" x2="516" y2="174" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-ssrf-two-phase-filter-arrow)"/>
+    <line x1="240" y1="264" x2="240" y2="300" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-ssrf-two-phase-filter-arrow)"/>
+    <rect x="40" y="304" width="400" height="120" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="334" fill="#ffffff" font-size="18" font-weight="700">Refused</text>
+    <text x="64" y="358" fill="#c8d6e4" font-size="15">e.g. 169.254.169.254,</text>
+    <text x="64" y="382" fill="#c8d6e4" font-size="15">the cloud metadata address</text>
+    <line x1="720" y1="264" x2="720" y2="300" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-ssrf-two-phase-filter-arrow)"/>
+    <rect x="520" y="304" width="400" height="120" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="544" y="334" fill="#ffffff" font-size="18" font-weight="700">Signed delivery</text>
+    <text x="544" y="358" fill="#c8d6e4" font-size="15">X-Keystone-Signature</text>
+    <text x="544" y="382" fill="#c8d6e4" font-size="15">5 s timeout, up to 3 attempts</text>
+  </g>
+</svg>

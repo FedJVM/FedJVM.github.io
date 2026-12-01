@@ -1,0 +1,118 @@
+<h1>Modern Java feature map</h1>
+<p class="lead">Keystone is built on JDK 27 and uses a good part of what Java has added since records arrived. This page maps each design goal to the language or JVM feature that serves it, says whether that feature is final, preview or incubating, and explains what it buys and what it costs. Use it as a guide for choosing features in your own project, not as a checklist to use them all.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Records, sealed interfaces and pattern matching (all final) carry Keystone's whole constraint model: valid values, closed lifecycles and exhaustive handling.</li>
+    <li>Virtual threads (final) let every request, every match clock and every webhook delivery be plain blocking code.</li>
+    <li>Two preview features need <code>--enable-preview</code>: primitive type patterns and structured concurrency. Preview code must be recompiled for each new JDK.</li>
+    <li>The Vector API is still an incubator module; Keystone's SIMD code is correct at every size but gives little speed-up at today's small sizes.</li>
+    <li>Compact object headers suit a program made of many small immutable objects, and need no code change at all.</li>
+  </ul>
+</div>
+
+<h2 id="the-build">The build and its three flags</h2>
+<p>Keystone compiles with <code>--release 27</code> on Spring Boot 4.1.0. The compiler, the test runner, Javadoc and the application launcher all receive the same extra options:</p>
+<pre><code class="language-bash">java --enable-preview --add-modules jdk.incubator.vector -XX:+UseCompactObjectHeaders -jar keystone.jar</code></pre>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>Big Java features often arrive in stages. An <strong>incubator</strong> module is an experiment in a separate package that you must add by name. A <strong>preview</strong> feature is part of the language or core library but switched off unless you pass <code>--enable-preview</code>, and it may still change. A <strong>final</strong> feature is permanent and on by default. "Final in JDK 21" means the release where a feature stopped needing any switch.</p></div>
+<ul>
+  <li><code>--enable-preview</code> is needed for exactly two things: one primitive type pattern in the binary socket decoder, and the structured concurrency API in the partner join handshake.</li>
+  <li><code>--add-modules jdk.incubator.vector</code> adds the Vector API, which is still incubating in JDK 27. The JVM prints a warning about incubator modules at startup.</li>
+  <li><code>-XX:+UseCompactObjectHeaders</code> turns on compact object headers. On the JDK 27.0.1 build Keystone was checked with, this option already reports <code>true</code> by default, so the flag mainly documents intent and keeps the behaviour on older JDKs where it is off.</li>
+</ul>
+
+<h2 id="the-map">The map: goal to feature</h2>
+<p>Start from the goal, not the feature. Each design need on the left is served most directly by one feature on the right; the table below adds the JEP, the status and where Keystone uses it.</p>
+<figure class="figure">
+  <img src="/site/diagrams/modern-java-feature-map-goals-to-features.svg" alt="Seven design goals mapped to Java features, from valid values to records through SIMD arithmetic to the incubating Vector API" width="960" height="552" loading="lazy" decoding="async">
+  <figcaption>Five of the seven goals are met without any preview or incubator feature.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Feature</th><th>JEP and status</th><th>What it buys Keystone</th><th>Where it shows up</th></tr></thead>
+  <tbody>
+    <tr><td>Records and compact constructors</td><td>JEP 395, final in JDK 16</td><td>A value that breaks a field or cross-field rule cannot be constructed</td><td>Typed identifiers, value types, resource states, views, events, rulesets, configuration</td></tr>
+    <tr><td>Sealed interfaces</td><td>JEP 409, final in JDK 17</td><td>Lifecycles and credentials are closed sets the compiler knows</td><td>Thirteen hierarchies: match, release, ruleset, verdict, partner and player standing, trade, escrow, capability, intent outcome and more</td></tr>
+    <tr><td>Switch expressions</td><td>JEP 361, final in JDK 14</td><td>Switches that return values, with several labels per case</td><td>Mapping rule levels to HTTP statuses, tiers, rollouts</td></tr>
+    <tr><td>Pattern matching for <code>instanceof</code></td><td>JEP 394, final in JDK 16</td><td>Narrow and bind a state in one step</td><td>Methods legal in only one state</td></tr>
+    <tr><td>Pattern matching for <code>switch</code></td><td>JEP 441, final in JDK 21</td><td>Exhaustive handling of every state, with <code>when</code> guards and <code>case null</code></td><td>Projections, approvals, release views, tick queries</td></tr>
+    <tr><td>Record patterns</td><td>JEP 440, final in JDK 21</td><td>Deconstruct a record in the pattern itself</td><td>Not used yet; switches use type patterns and then call accessors</td></tr>
+    <tr><td>Primitive types in patterns</td><td>First previewed by JEP 455 in JDK 23; still preview in JDK 27</td><td>An exhaustive <code>switch</code> over a <code>byte</code> with a named catch-all</td><td>The binary WebSocket opcode decoder</td></tr>
+    <tr><td>Virtual threads</td><td>JEP 444, final in JDK 21; no pinning in <code>synchronized</code> since JDK 24 (JEP 491)</td><td>Blocking code at high concurrency without pools</td><td>HTTP requests, one clock per match, webhook deliveries</td></tr>
+    <tr><td>Structured concurrency</td><td>Preview since JDK 21 (JEP 453), reshaped in JDK 25 (JEP 505); still preview in JDK 27</td><td>Parallel checks that succeed or fail as one unit</td><td>The partner join handshake</td></tr>
+    <tr><td>Vector API</td><td>Incubator since JDK 16 (JEP 338); still incubating in JDK 27</td><td>SIMD arithmetic from portable Java</td><td>Behaviour-embedding similarity, batched ray and hitbox tests</td></tr>
+    <tr><td>Compact object headers</td><td>Experimental in JDK 24 (JEP 450), product in JDK 25 (JEP 519)</td><td>Smaller small objects, better cache use</td><td>Every identifier, vector and per-tick state record</td></tr>
+    <tr><td>Sequenced collections</td><td>JEP 431, final in JDK 21</td><td><code>getFirst()</code> and <code>getLast()</code> on lists</td><td>Choosing the lobby creator and similar first-or-last lookups</td></tr>
+    <tr><td>HTTP client</td><td>JEP 321, final in JDK 11</td><td>No third-party HTTP library; redirects can be disabled</td><td>Webhook transport</td></tr>
+  </tbody>
+</table>
+<p>Laid out by release, the same features show how recent most of the toolkit is, and which parts are still moving:</p>
+<figure class="figure">
+  <img src="/site/diagrams/modern-java-feature-map-feature-timeline.svg" alt="Timeline from JDK 11 to 27 showing when each feature Keystone uses became final, and which remain in preview or incubation" width="960" height="554" loading="lazy" decoding="async">
+  <figcaption>Everything Keystone's constraint model needs was final by JDK 21; the preview and incubator bars are the parts that may still change.</figcaption>
+</figure>
+
+<h2 id="modelling-data">Records, sealed types and patterns: modelling data</h2>
+<p>These three features work as a set, and together they express the design rules most directly. Records hold data and validate it in compact constructors, so invalid values are unrepresentable (<a href="/site/articles/make-illegal-states-unrepresentable/">Make illegal states unrepresentable</a>). Sealed interfaces make each lifecycle state a separate type, so a method legal only in one state accepts only that type. Pattern matching lets code ask which state it holds and get the value already narrowed.</p>
+<div class="callout callout-java"><p class="callout-title">The Java idea</p><p>A <code>switch</code> over a sealed type with no <code>default</code> is checked for exhaustiveness. Add a fifth match state and every such switch stops compiling until it handles it. That turns "remember to update the other places" into a compiler error.</p></div>
+<pre><code class="language-java">public ServerTick currentTick(MatchSessionResource session) {
+    return switch (session) {
+        case ActiveSimulation active -&gt; active.serverTick();
+        case QuarantinedVoid voided -&gt; voided.haltedAtTick();
+        case Settled settled -&gt; settled.finalTick();
+        case LobbyForming lobby -&gt; ServerTick.ZERO;
+    };
+}</code></pre>
+<p>Sealing matters for security too. <code>Capability</code> is sealed, so no other code, including a library on the class path, can invent a new kind of credential that the single write path would accept (<a href="/site/articles/capabilities-and-the-audit-log/">Capabilities and the audit log</a>).</p>
+<p>Record patterns would shorten some of these switches, for example <code>case Settled(var id, var game, var rules, var roster, var finalTick, var outcome, var rewards, var at)</code>. With wide records, that is longer than calling one accessor, which is a fair reason Keystone does not use them yet. They shine on small records with two or three components, and with nested patterns.</p>
+
+<h2 id="concurrency">Concurrency: virtual threads and structured scopes</h2>
+<p>A virtual thread is a Java thread that the JDK schedules onto a small number of carrier threads. When it blocks on a timer, a lock or the network, it steps aside. Keystone uses them in three places, each for the same reason: the work mostly waits and reads best as a simple loop.</p>
+<div class="feature-grid">
+  <div class="feature"><h3>Requests</h3><p>One Spring Boot property, <code>spring.threads.virtual.enabled: true</code>, runs each HTTP request on its own virtual thread.</p></div>
+  <div class="feature"><h3>Match clocks</h3><p>Each live match has a named virtual thread that ticks 64 times a second on a deadline schedule; see <a href="/site/articles/the-server-is-the-referee/">The server is the referee</a>.</p></div>
+  <div class="feature"><h3>Webhooks</h3><p>A virtual-thread-per-task executor sends each delivery, sleeping between retries, so one slow partner never blocks another.</p></div>
+</div>
+<p>Before JDK 24, a virtual thread blocking inside a <code>synchronized</code> block pinned its carrier thread, which could starve the scheduler. JEP 491 removed that limitation, which is why Keystone's in-memory transition log can use plain <code>synchronized</code> methods while being called from request threads and match clocks, all virtual.</p>
+<p>Structured concurrency, still a preview, groups related subtasks so they start and finish together. When a partner asks Keystone to admit a player, three checks (inventory ready, player in good standing, client version allowed) fork into a scope inside a <code>try</code>-with-resources block. If any check fails, the scope cancels the others and the original rule violation reaches the partner as a normal error. No forked check can outlive the request. The API has changed shape more than once across previews, so this code may need edits on the next JDK.</p>
+<p>A simplified version of the handshake, written against the preview API in JDK 27:</p>
+<pre><code class="language-java">private static void runJoinHandshake(List&lt;Runnable&gt; checks) {
+    try (var scope = StructuredTaskScope.&lt;Object&gt;open()) {
+        checks.forEach(scope::fork);
+        scope.join();
+    } catch (ExecutionException failedCheck) {
+        if (failedCheck.getCause() instanceof RuntimeException ruleViolation) {
+            throw ruleViolation;
+        }
+        throw new IllegalStateException("join handshake failed", failedCheck.getCause());
+    } catch (InterruptedException interrupted) {
+        Thread.currentThread().interrupt();
+        throw new IllegalStateException("join handshake interrupted", interrupted);
+    }
+}</code></pre>
+
+<h2 id="performance">Performance: the Vector API and compact headers</h2>
+<p>Modern processors can apply one instruction to several numbers at once, known as SIMD. The Vector API lets Java ask for that portably: <code>FloatVector.SPECIES_PREFERRED</code> picks the widest vector the processor supports at run time, such as 4 floats on 128-bit hardware or 8 with AVX2.</p>
+<p>Keystone uses it twice. Anti-cheat compares behaviour embeddings by cosine similarity, keeping three running sums with fused multiply-add. The arena tests a shot ray against many hitboxes and walls at once with the slab method, after rearranging boxes into one array per coordinate so a single load fetches the same coordinate from several boxes, and selects hits with masks instead of branches.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Sizes decide whether SIMD pays. An embedding has 4 components and a match at most 8 players by default, so on wide hardware the work often falls into the scalar tail loop. The code is correct and ready for larger embeddings and walled arenas, but at current sizes the speed-up is small. Incubator status also means the API can change and needs an extra module flag.</p></div>
+<p>Compact object headers shrink the hidden header in front of every object from 12 bytes (often padded to 16) to 8 on 64-bit JVMs. Keystone allocates many small immutable objects: one-field identifier records, 3D vectors, fresh physics state for every entity on every tick, and a new view record for every push. Header size is a real fraction of each, and the gain comes from a JVM option rather than any code change.</p>
+
+<h2 id="preview-costs">The cost of preview and incubator features</h2>
+<p>Keystone uses one primitive type pattern: the binary decoder ends its <code>switch</code> over an opcode byte with <code>case byte unknownOpcode</code>, an unconditional pattern that makes the switch exhaustive and names the bad value for the error message. Functionally this equals a <code>default</code> branch. The gain is small, and it is one of only two reasons the project needs <code>--enable-preview</code>.</p>
+<p>That flag is not free. Class files compiled with preview features are tied to that exact JDK release and will not load on another one without recompiling. Every tool that touches the code, including the compiler, test runner, documentation tool and IDE, needs the flag. And preview APIs may change between releases. Acceptable for a project tracking the newest JDK; rarely for a library.</p>
+
+<h2 id="small-additions">Small library additions that add up</h2>
+<ul>
+  <li><strong><code>Math.clamp</code></strong> (JDK 21) fits a partner's gravity or match length into a game's bounds in one call, and throws if the bounds are inverted.</li>
+  <li><strong><code>HexFormat</code></strong> (JDK 17) formats SHA-256 fingerprints and parses signatures without hand-written loops.</li>
+  <li><strong><code>MessageDigest.isEqual</code></strong> compares secrets in constant time.</li>
+  <li><strong><code>Thread.sleep(Duration)</code></strong> (JDK 19) keeps clock and retry code in typed durations.</li>
+  <li><strong><code>Stream.toList()</code></strong> (JDK 16) returns an unmodifiable list, which suits a codebase where everything is immutable; <strong><code>String.formatted</code></strong> (JDK 15) builds rule-violation messages.</li>
+</ul>
+<p>Features Keystone does not use, by choice or because nothing needed them yet, include record patterns, unnamed variables (<code>_</code>, JEP 456), scoped values (JEP 506), text blocks and stream gatherers. Scoped values could carry the current capability implicitly, but the design deliberately passes capabilities as explicit parameters.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Should I use preview features in production code?</summary><p>Usually not, unless you control every deployment and are ready to recompile and possibly edit the code on each JDK upgrade. Preview class files only run on the release that compiled them. Keystone accepts this because it tracks the newest JDK and uses previews in two small, isolated places that could be rewritten with final features in minutes.</p></details>
+<details><summary>Do virtual threads make code faster?</summary><p>They make waiting cheap, not computing faster. A program that spends its time blocked on I/O or timers can run far more concurrent tasks with simple blocking code. CPU-bound work, such as a physics tick, runs at the same speed as on a platform thread.</p></details>
+<details><summary>Is the Vector API worth using before it is final?</summary><p>Only where you have measured a hot loop over enough data to fill vectors, and can tolerate an incubator dependency. Keystone uses it partly to show the technique; its current data sizes are too small for large gains. Always keep a scalar fallback for the tail and test both paths.</p></details>
+<details><summary>Which features should a new Java project adopt first?</summary><p>Records with compact constructors, sealed interfaces and pattern matching for switch give the most design value and are all final. Add virtual threads when your service spends most of its time waiting. Leave preview and incubator features for code you can afford to change.</p></details>

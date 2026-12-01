@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">The FedJVM architecture</title>
+  <desc id="desc">Callers send intents to the boundary, which lifts raw input into typed values. The governor, the single owner of a resource, checks field, aggregate, lifecycle and authority constraints and either accepts or rejects with a named rule. Accepted changes pass through the mutation gateway, which requires a capability and logs the transition, and are stored behind a port. Consumers receive projections.</desc>
+  <defs>
+    <linearGradient id="fedjvm-architecture-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="fedjvm-architecture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="20" fill="url(#fedjvm-architecture-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">THE FEDJVM ARCHITECTURE</text>
+    <rect x="40" y="76" width="880" height="60" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="102" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">CALLERS</text>
+    <text x="64" y="124" fill="#d6e2ee" font-size="16">clients · partner systems · operators send intents, never new states</text>
+    <line x1="240" y1="138" x2="240" y2="168" stroke="#9fb6cc" stroke-width="2" marker-end="url(#fedjvm-architecture-arrow)"/>
+    <line x1="760" y1="168" x2="760" y2="138" stroke="#9fb6cc" stroke-width="2" marker-end="url(#fedjvm-architecture-arrow)"/>
+    <rect x="40" y="172" width="520" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="202" fill="#ffffff" font-size="18" font-weight="700">Boundary</text>
+    <text x="64" y="228" fill="#c8d6e4" font-size="15">lift raw input into typed values, or refuse it at the edge</text>
+    <rect x="580" y="172" width="340" height="72" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="604" y="202" fill="#ffffff" font-size="18" font-weight="700">Projections</text>
+    <text x="604" y="228" fill="#c8d6e4" font-size="15">one view record per consumer</text>
+    <line x1="240" y1="246" x2="240" y2="276" stroke="#9fb6cc" stroke-width="2" marker-end="url(#fedjvm-architecture-arrow)"/>
+    <line x1="760" y1="276" x2="760" y2="246" stroke="#9fb6cc" stroke-width="2" marker-end="url(#fedjvm-architecture-arrow)"/>
+    <rect x="40" y="280" width="880" height="104" rx="14" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="310" fill="#ffffff" font-size="18" font-weight="700">Governor · the single owner of a resource</text>
+    <g font-size="14" font-weight="700" fill="#1d0e00">
+      <rect x="64" y="324" width="120" height="30" rx="15" fill="#f89820"/><text x="98" y="344">field</text>
+      <rect x="196" y="324" width="120" height="30" rx="15" fill="#f89820"/><text x="216" y="344">aggregate</text>
+      <rect x="328" y="324" width="120" height="30" rx="15" fill="#f89820"/><text x="353" y="344">lifecycle</text>
+      <rect x="460" y="324" width="120" height="30" rx="15" fill="#f89820"/><text x="485" y="344">authority</text>
+    </g>
+    <text x="604" y="344" fill="#d6e2ee" font-size="15">accept, or reject naming the rule</text>
+    <line x1="480" y1="386" x2="480" y2="410" stroke="#9fb6cc" stroke-width="2" marker-end="url(#fedjvm-architecture-arrow)"/>
+    <rect x="40" y="414" width="430" height="72" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="444" fill="#ffffff" font-size="18" font-weight="700">Mutation gateway</text>
+    <text x="64" y="470" fill="#c8d6e4" font-size="15">capability required · transition logged</text>
+    <rect x="490" y="414" width="430" height="72" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <text x="514" y="444" fill="#ffffff" font-size="18" font-weight="700">Port</text>
+    <text x="514" y="470" fill="#c8d6e4" font-size="15">storage behind an interface</text>
+    <line x1="472" y1="450" x2="488" y2="450" stroke="#9fb6cc" stroke-width="2" marker-end="url(#fedjvm-architecture-arrow)"/>
+  </g>
+</svg>

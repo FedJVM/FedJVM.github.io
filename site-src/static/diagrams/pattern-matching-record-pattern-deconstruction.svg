@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="pattern-matching-record-pattern-deconstruction-title pattern-matching-record-pattern-deconstruction-desc">
+  <title id="pattern-matching-record-pattern-deconstruction-title">How a nested record pattern deconstructs a value</title>
+  <desc id="pattern-matching-record-pattern-deconstruction-desc">The value Circle with centre Point x 3, y 4 and radius 0 is matched against the pattern Circle of Point of var x and var y, and int radius. The outer pattern tests for Circle and calls its accessors, the nested Point pattern tests the centre and binds x and y, int radius binds 0, and the when guard radius equals zero then decides that the case matches.</desc>
+  <defs>
+    <linearGradient id="pattern-matching-record-pattern-deconstruction-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="pattern-matching-record-pattern-deconstruction-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="20" fill="url(#pattern-matching-record-pattern-deconstruction-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">DECONSTRUCTING A NESTED RECORD</text>
+    <rect x="40" y="72" width="880" height="56" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="105" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">VALUE</text>
+    <text x="150" y="106" fill="#ffffff" font-size="16" font-family="ui-monospace, Menlo, Consolas, monospace">new Circle(new Point(3, 4), 0)</text>
+    <rect x="200" y="152" width="560" height="72" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="224" y="182" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">case Circle(Point(var x, var y), int radius)</text>
+    <text x="224" y="208" fill="#c8d6e4" font-size="14">is it a Circle? then call centre() and radius()</text>
+    <line x1="330" y1="226" x2="260" y2="270" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-record-pattern-deconstruction-arrow)"/>
+    <line x1="630" y1="226" x2="700" y2="270" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-record-pattern-deconstruction-arrow)"/>
+    <rect x="40" y="274" width="440" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="304" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Point(var x, var y)</text>
+    <text x="64" y="330" fill="#c8d6e4" font-size="14">is centre() a Point? then call x() and y()</text>
+    <rect x="560" y="274" width="360" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="584" y="304" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">int radius</text>
+    <text x="584" y="330" fill="#c8d6e4" font-size="14">binds radius = 0</text>
+    <line x1="160" y1="348" x2="140" y2="382" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-record-pattern-deconstruction-arrow)"/>
+    <line x1="360" y1="348" x2="380" y2="382" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-record-pattern-deconstruction-arrow)"/>
+    <rect x="40" y="386" width="200" height="56" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="64" y="420" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">var x  →  x = 3</text>
+    <rect x="280" y="386" width="200" height="56" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="304" y="420" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">var y  →  y = 4</text>
+    <line x1="740" y1="348" x2="740" y2="382" stroke="#9fb6cc" stroke-width="2" marker-end="url(#pattern-matching-record-pattern-deconstruction-arrow)"/>
+    <rect x="560" y="386" width="360" height="56" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="584" y="420" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">when radius == 0  →  true</text>
+    <text x="40" y="476" fill="#9fb6cc" font-size="14">Components match in header order. Any failed test, at any depth, moves on to the next case label.</text>
+  </g>
+</svg>

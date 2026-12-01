@@ -1,0 +1,141 @@
+<h1>Data is the subject, code is the governor</h1>
+<p class="lead">Most Java services are described by their endpoints and frameworks. This article describes one from the other side: a Java system exists to keep the data on its host valid and to share it safely. From that single idea we derive four claims, ten design rules and a review checklist you can apply to any Java service, using Keystone as the worked example.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Treat data as the subject of your system and code as its governor: every resource has exactly one owner that is allowed to change it.</li>
+    <li>Four claims (resources, constraints, mutation, sharing) are enough to derive ten concrete design rules.</li>
+    <li>Java's records, sealed interfaces and pattern matching let the type system enforce most of those rules at compile time or at construction.</li>
+    <li>The rules double as a review checklist: each question exposes a specific, common class of bug.</li>
+    <li>The philosophy is a test, not a framework. A change that serves neither a rule nor a real user does not belong.</li>
+  </ul>
+</div>
+
+<h2 id="a-different-starting-point">A different starting point</h2>
+<p>Ask a team what their service does and you usually hear a list of verbs: it handles orders, it runs matches, it sends webhooks. Those verbs are real, but they hide the thing that outlives every release: the data. Endpoints come and go, frameworks are upgraded, yet the row that says a player owns 140 coins has to stay correct the whole time.</p>
+<p>Keystone, the multiplayer hosting server that FedJVM uses as its case study, starts from a deliberately plain statement of purpose. A Java project is a software system that processes and shares the resources of the machine it is installed on. "Resources" here means data, not CPU or memory; hardware is the operating system's job. While processing those resources, the project uses Java's type system to hold constraints over their fields at several levels. Its APIs are simply the methods that change those resources.</p>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>Think of a museum. The paintings are the point; the staff exist to look after them. Each room has one curator who decides what may be moved, every move is written in a register, and visitors see the paintings through glass and labels written for them. Nobody takes a painting home. Keystone treats its data the same way: one curator per collection, a register of every change, and a carefully written label for each kind of visitor.</p>
+</div>
+
+<h2 id="four-claims">The four claims, P1 to P4</h2>
+<p>Keystone's design notes break the statement into four claims precise enough to judge code against.</p>
+<div class="feature-grid">
+  <div class="feature"><h3>P1. Resources</h3><p>The project exists to govern data that lives on its host. Data is the subject; code is the governor.</p></div>
+  <div class="feature"><h3>P2. Constraints</h3><p>The type system is the enforcement mechanism, at three levels: a single field, several fields together, and the resource over time. A value that breaks a constraint must be unrepresentable, not merely rejected later.</p></div>
+  <div class="feature"><h3>P3. Mutation</h3><p>An API is a method that moves a resource from one valid state to the next. Nothing else may change a resource.</p></div>
+  <div class="feature"><h3>P4. Sharing</h3><p>Processing is half the job. The other half is projecting a resource into a view shaped for one consumer, never handing out the resource itself.</p></div>
+</div>
+<p>P3 is often written as a formula, because it makes the shape of every write obvious:</p>
+<pre><code class="language-text">Resource(t+1) = Mutator(Resource(t), ValidatedIntent)</code></pre>
+<p>Read it as a contract. The next state depends only on the current state and a request that has already been checked. There is no third input: not a global variable, not a field someone set from another thread, not a value the client chose that nobody validated.</p>
+
+<h2 id="the-governor">The governor: one owner per resource</h2>
+<p>A <strong>governor</strong> is the component that owns a resource. It is the only code allowed to write it, it decides what the resource's fields mean, and it decides who may see which of them. Other parts of the system that need a change ask the owner; they never reach into its storage.</p>
+<p>Keystone has six governors, each owning one family of data: assets and releases, live matches, anti-cheat telemetry and verdicts, partner websites, the economy ledger (inventories, wallets, trades), and the social graph used for matchmaking. When the arena governor finishes a match, it does not credit coins itself. It publishes a settled match, and the economy governor, which owns inventories, applies the rewards. Each owner checks its own rules.</p>
+
+<figure class="figure">
+  <img src="/site/diagrams/data-is-the-subject-governors-own-their-stores.svg" alt="Arena, economy and anti-cheat governors each write only their own store, linked by settled-match and rejection-fact events" width="960" height="450" loading="lazy" decoding="async">
+  <figcaption>Each governor writes only its own store; cross-resource work happens by asking the owner, here through events.</figcaption>
+</figure>
+
+<p>The contract shows up in a governor's public methods. A simplified sketch of the economy governor's surface: player-facing methods take a capability and return a view, and the only way in from the arena is an event.</p>
+<pre><code class="language-java">public final class EconomyLedgerGovernor {
+    public InventoryView inventoryOf(PlayerCapability player) { ... }
+
+    public TradeView openTrade(PlayerCapability player, TradeProposal proposal) { ... }
+
+    public SettlementReceipt settleMatchRewards(MatchSessionResource.Settled settledMatch) { ... }
+
+    void subscribeToSettlements() {
+        eventBus.subscribe(EventTopics.MATCH_SETTLED, event -&gt; settleMatchRewards(event.settledMatch()));
+    }
+}</code></pre>
+
+<h2 id="ten-rules">From four claims to ten rules</h2>
+<p>Claims are too abstract to review code against, so Keystone derives rules from them. Each rule traces back to a claim, and the design notes add a strict filter: a change that traces to neither a rule nor a real user need does not belong in the project.</p>
+<table>
+  <thead><tr><th>Rule</th><th>Statement (paraphrased)</th><th>Follows from</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>Every resource has exactly one owning governor; only its mutators write it.</td><td>P1, P3</td></tr>
+    <tr><td>R2</td><td>Identity is typed: a <code>PlayerId</code> is not a <code>MatchId</code>, even though both are strings on the wire.</td><td>P2</td></tr>
+    <tr><td>R3</td><td>Raw input never reaches a mutator; it is lifted into validated types at the boundary.</td><td>P2, P3</td></tr>
+    <tr><td>R4</td><td>Constraint failures are data: a rejection is a typed fact, returned and recorded.</td><td>P2</td></tr>
+    <tr><td>R5</td><td>Lifecycle states are distinct types; a method legal in one state accepts only that type.</td><td>P2 (level 3)</td></tr>
+    <tr><td>R6</td><td>Mutations carry capability: the right to change something is a typed value passed in.</td><td>P3</td></tr>
+    <tr><td>R7</td><td>Every mutation is recorded: who, which intent, before, after, version.</td><td>P3</td></tr>
+    <tr><td>R8</td><td>Sharing is by projection only; each consumer gets its own view record.</td><td>P4</td></tr>
+    <tr><td>R9</td><td>Rules are resources too: limits and rates are versioned data, not scattered constants.</td><td>P1, P2</td></tr>
+    <tr><td>R10</td><td>Storage is a detail behind a port, with a working in-memory implementation.</td><td>P1</td></tr>
+  </tbody>
+</table>
+<p>Notice how mechanical the derivation is. If constraints must be unrepresentable (P2), then raw strings cannot flow into the core (R3), identifiers need their own types (R2), and lifecycle stages need their own types (R5). If only mutators change resources (P3), you need to know who called them (R6) and what they did (R7). If sharing means projection (P4), domain records never cross the wire (R8).</p>
+<figure class="figure">
+  <img src="/site/diagrams/data-is-the-subject-claims-to-rules.svg" alt="Matrix of design rules R1 to R10 against claims P1 to P4, showing most rules follow from constraints and mutation" width="960" height="540" loading="lazy" decoding="async">
+  <figcaption>Every rule traces back to at least one claim; P2 and P3 carry most of the weight.</figcaption>
+</figure>
+
+<h2 id="java-features">The Java features that carry the rules</h2>
+<p>None of this needs a framework. Modern Java has the vocabulary built in.</p>
+<div class="callout callout-java">
+  <p class="callout-title">The Java idea</p>
+  <p><strong>Records</strong> give you immutable data carriers whose compact constructor runs before the fields are set, so a record can refuse to exist with bad values. <strong>Sealed interfaces</strong> close a hierarchy to a known list of types, so each lifecycle stage can be its own record. <strong>Pattern matching for <code>switch</code></strong> lets the compiler check that every stage is handled. Generics with bounded type parameters let a method demand a specific kind of permission.</p>
+</div>
+<p>Here is the shape of a governed resource in miniature, a simplified version of Keystone's ledger amount:</p>
+<pre><code class="language-java">public record LedgerUnits(long amount) {
+    public LedgerUnits {
+        if (amount &lt; 0) {
+            throw new ConstraintViolation(RuleId.LEDGER_NON_NEGATIVE, "negative currency: " + amount);
+        }
+    }
+
+    public LedgerUnits add(LedgerUnits other) {
+        return new LedgerUnits(Math.addExact(amount, other.amount));
+    }
+}</code></pre>
+<p>Three rules show up in eleven lines. The value cannot be negative (P2, level 1). Changes return a new value instead of editing this one (P3). The failure names a rule from a catalogue rather than throwing a generic error (R4). The other articles in this series take each rule in turn.</p>
+
+<h2 id="keystone-in-practice">How Keystone applies it</h2>
+<p>Every write in Keystone follows the same path. The web or socket boundary authenticates the caller and turns credentials into a capability. It lifts the raw payload into validated domain types; if that fails, the request never existed as far as the domain is concerned. The owning governor loads the resource through a storage port, runs a mutator that checks the aggregate and lifecycle rules, saves the result and appends a line to the transition log. Finally the boundary renders a view shaped for the caller.</p>
+<figure class="figure">
+  <img src="/site/diagrams/fedjvm-architecture.svg" alt="Callers send intents to a boundary that lifts input, a governor checks four constraint levels, and a gateway logs writes behind a port" width="960" height="520" loading="lazy" decoding="async">
+  <figcaption>The same path serves every write: lift at the boundary, check in the governor, record in the gateway, store behind a port.</figcaption>
+</figure>
+<p>The design notes are candid that the codebase did not start this way. An early audit listed gaps against each rule: client-driven ticks that let a player bypass a weapon cooldown by sending extra frames, identifiers that were bare strings, constraint failures that surfaced as generic 500 errors, whole match records serialized to players (a built-in wallhack), and mutations that left no history. Most have since been closed. The audit is the philosophy doing its job: a precise way to say what was wrong.</p>
+
+<div class="callout callout-try">
+  <p class="callout-title">Try it</p>
+  <p>The <a href="/site/keystone/tutorials/think-in-resources/">Think in resources</a> tutorial walks through Keystone's resource catalogue, and the <a href="/site/keystone/demo/">live demo</a> lets you watch governors accept and reject changes against a server on your own machine.</p>
+</div>
+
+<h2 id="review-checklist">The rules as a review checklist</h2>
+<p>You do not need to adopt Keystone's vocabulary to use its rules. Each one becomes a question you can ask of a pull request in any Java service, whether it sells tickets or stores medical records.</p>
+<ul class="checklist">
+  <li><strong>Owner.</strong> Which single component owns the data this change writes? Does anything else write it directly?</li>
+  <li><strong>Identity.</strong> Could two different identifiers be swapped without a compile error?</li>
+  <li><strong>Boundary.</strong> Does any raw request field reach business logic before it becomes a validated type?</li>
+  <li><strong>Rejections.</strong> When a rule fails, does the caller get a precise, named reason, and is the failure recorded anywhere?</li>
+  <li><strong>Lifecycle.</strong> Can a method be called on an object in a state where it makes no sense, such as refunding an unpaid order?</li>
+  <li><strong>Permission.</strong> Is the right to make this change a parameter the compiler sees, or a check someone has to remember?</li>
+  <li><strong>History.</strong> Could you say tomorrow who made this change, from what state, to what state?</li>
+  <li><strong>Sharing.</strong> Is a domain object being serialized straight into a response? What new field would leak if someone added one?</li>
+  <li><strong>Rules as data.</strong> Are limits and rates versioned configuration, or literals in code?</li>
+  <li><strong>Storage.</strong> Could this logic run against an in-memory store in a unit test with no database?</li>
+</ul>
+<p>Each question targets a bug class seen in real systems: double writes from two services, swapped IDs, injection through unvalidated input, silent failures, illegal state transitions, privilege escalation, unanswerable disputes, data leaks, untestable logic. A "no" is not automatically a blocker, but it should be a conscious decision with a reason.</p>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>The approach costs types. A service that follows all ten rules has more small records, more view types and more mapping code than one that passes entities from database to JSON. For a short-lived internal tool, that cost may not pay back. It pays back where data must stay correct for years, where several parties share it, or where someone has an incentive to cheat.</p>
+</div>
+<p>The rules also do not solve everything. A type can say a speed is within bounds, but not whether the game's design is fun. One owner per resource makes cross-resource transactions harder; Keystone handles them with events between governors, which means accepting eventual consistency in places. And some rules remain conventions rather than compiler checks: nothing in Keystone yet fails the build if a controller returns a domain record, so rule R8 still relies on review. The philosophy narrows choices; it does not make them for you.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is a governor just a service class with a new name?</summary><p>It is a service class with a stricter contract. A governor owns one family of resources outright: it is the only writer, it holds the constraints, and it builds the projections. A typical service layer often lets several services update the same table; a governor rules that out, so the question "who may change this?" always has one answer.</p></details>
+<details><summary>Do I need Java 21 or later to follow these rules?</summary><p>Records arrived in Java 16 and sealed classes in Java 17, and pattern matching for switch was finalised in Java 21. You can apply the rules on older versions with final classes and visitors, but the modern features make them far cheaper to write and let the compiler check exhaustiveness for you.</p></details>
+<details><summary>Does "data, not hardware" mean performance does not matter?</summary><p>No. It means the system's purpose is defined by the data it governs, and resource usage is a means to that end. Keystone still cares about latency, using virtual threads and a server-clocked tick loop, but those choices serve the data rules rather than the other way round.</p></details>
+<details><summary>Where should I start in an existing codebase?</summary><p>Start with the checklist on your most valuable resource. Usually the cheapest wins are typed identifiers, a single write path, and view records for responses. Each can be introduced one resource at a time without a rewrite.</p></details>

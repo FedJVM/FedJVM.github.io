@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="trust-across-websites-partner-lifecycle-title trust-across-websites-partner-lifecycle-desc">
+  <title id="trust-across-websites-partner-lifecycle-title">The partner lifecycle</title>
+  <desc id="trust-across-websites-partner-lifecycle-desc">A partner's standing is a sealed type with four states. An application starts as Pending and an operator activates it. An Active partner can be suspended with a required reason and later reactivated. Offboarding is permanent and allowed only from Pending or Suspended, so an active partner must be suspended first.</desc>
+  <defs>
+    <linearGradient id="trust-across-websites-partner-lifecycle-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="trust-across-websites-partner-lifecycle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="20" fill="url(#trust-across-websites-partner-lifecycle-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONLY AN OPERATOR ADMITS OR REMOVES A PARTNER</text>
+    <rect x="40" y="120" width="190" height="104" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Pending</text>
+    <text x="64" y="174" fill="#c8d6e4" font-size="15">applied, can do</text>
+    <text x="64" y="198" fill="#c8d6e4" font-size="15">almost nothing</text>
+    <rect x="270" y="120" width="190" height="104" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="294" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Active</text>
+    <text x="294" y="174" fill="#c8d6e4" font-size="15">embeds players,</text>
+    <text x="294" y="198" fill="#c8d6e4" font-size="15">gets notices</text>
+    <rect x="500" y="120" width="190" height="104" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="524" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Suspended</text>
+    <text x="524" y="174" fill="#c8d6e4" font-size="15">reads settings</text>
+    <text x="524" y="198" fill="#c8d6e4" font-size="15">only</text>
+    <rect x="730" y="120" width="190" height="104" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="754" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Offboarded</text>
+    <text x="754" y="174" fill="#c8d6e4" font-size="15">permanent, key</text>
+    <text x="754" y="198" fill="#c8d6e4" font-size="15">matches nothing</text>
+    <line x1="232" y1="160" x2="266" y2="160" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-partner-lifecycle-arrow)"/>
+    <text x="249" y="110" fill="#9fb6cc" font-size="13" text-anchor="middle">activate</text>
+    <line x1="462" y1="150" x2="496" y2="150" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-partner-lifecycle-arrow)"/>
+    <line x1="496" y1="196" x2="462" y2="196" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-partner-lifecycle-arrow)"/>
+    <text x="480" y="110" fill="#9fb6cc" font-size="13" text-anchor="middle">suspend</text>
+    <text x="480" y="248" fill="#9fb6cc" font-size="13" text-anchor="middle">reactivate</text>
+    <line x1="692" y1="172" x2="726" y2="172" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-partner-lifecycle-arrow)"/>
+    <text x="709" y="110" fill="#9fb6cc" font-size="13" text-anchor="middle">offboard</text>
+    <path d="M135,226 C135,320 825,320 825,230" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#trust-across-websites-partner-lifecycle-arrow)"/>
+    <text x="480" y="282" fill="#9fb6cc" font-size="13" text-anchor="middle">offboard from Pending</text>
+    <text x="480" y="362" fill="#d6e2ee" font-size="15" text-anchor="middle">Suspended carries a reason component: a suspension without one cannot be constructed.</text>
+  </g>
+</svg>

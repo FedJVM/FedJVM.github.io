@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="optional-and-null-where-nulls-are-handled-title optional-and-null-where-nulls-are-handled-desc">
+  <title id="optional-and-null-where-nulls-are-handled-title">Where null is allowed, rejected and replaced by Optional</title>
+  <desc id="optional-and-null-where-nulls-are-handled-desc">Raw input at the boundary may contain nulls. A lifting step rejects them with Objects.requireNonNull and record compact constructors, sending invalid input back with a clear message. Inside the domain no component is null and lookups that may find nothing return Optional. Nullness annotations checked at build time span all three areas.</desc>
+  <defs>
+    <linearGradient id="optional-and-null-where-nulls-are-handled-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="optional-and-null-where-nulls-are-handled-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="20" fill="url(#optional-and-null-where-nulls-are-handled-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">WHERE NULLS ARE HANDLED</text>
+    <rect x="40" y="80" width="260" height="140" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="112" fill="#ffffff" font-size="18" font-weight="700">Boundary</text>
+    <text x="64" y="142" fill="#c8d6e4" font-size="15">raw requests, rows,</text>
+    <text x="64" y="164" fill="#c8d6e4" font-size="15">older APIs: any field</text>
+    <text x="64" y="186" fill="#c8d6e4" font-size="15">may be null</text>
+    <rect x="350" y="80" width="260" height="140" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="374" y="112" fill="#ffffff" font-size="18" font-weight="700">Lift</text>
+    <text x="374" y="142" fill="#c8d6e4" font-size="15">requireNonNull and</text>
+    <text x="374" y="164" fill="#c8d6e4" font-size="15">compact constructors</text>
+    <text x="374" y="186" fill="#c8d6e4" font-size="15">check every input</text>
+    <rect x="660" y="80" width="260" height="140" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="684" y="112" fill="#ffffff" font-size="18" font-weight="700">Domain</text>
+    <text x="684" y="142" fill="#c8d6e4" font-size="15">no null components;</text>
+    <text x="684" y="164" fill="#c8d6e4" font-size="15">lookups return</text>
+    <text x="684" y="186" fill="#c8d6e4" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">Optional&lt;T&gt;</text>
+    <line x1="302" y1="150" x2="346" y2="150" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-where-nulls-are-handled-arrow)"/>
+    <line x1="612" y1="150" x2="656" y2="150" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-where-nulls-are-handled-arrow)"/>
+    <line x1="480" y1="222" x2="480" y2="266" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-where-nulls-are-handled-arrow)"/>
+    <rect x="350" y="270" width="260" height="68" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="374" y="299" fill="#ffffff" font-size="16" font-weight="700">rejected at the edge</text>
+    <text x="374" y="322" fill="#c8d6e4" font-size="13">NullPointerException naming the field</text>
+    <rect x="40" y="368" width="880" height="64" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <text x="64" y="406" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">@NullMarked</text>
+    <text x="196" y="406" fill="#c8d6e4" font-size="15">JSpecify annotations, checked by NullAway or the IDE at build time, cover all three</text>
+  </g>
+</svg>

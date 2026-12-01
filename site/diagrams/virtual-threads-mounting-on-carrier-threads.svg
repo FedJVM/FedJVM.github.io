@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="virtual-threads-mounting-on-carrier-threads-title virtual-threads-mounting-on-carrier-threads-desc">
+  <title id="virtual-threads-mounting-on-carrier-threads-title">Virtual threads mounting and unmounting on carrier threads</title>
+  <desc id="virtual-threads-mounting-on-carrier-threads-desc">Virtual threads live on the heap. Parked ones, waiting on a socket read, a sleep, a queue or a lock, hold no carrier. Runnable ones queue in the scheduler, a ForkJoinPool with one carrier platform thread per processor by default, and are mounted on a free carrier. When a mounted virtual thread blocks it unmounts and parks. Each carrier is backed one to one by an operating-system thread.</desc>
+  <defs>
+    <linearGradient id="virtual-threads-mounting-on-carrier-threads-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="virtual-threads-mounting-on-carrier-threads-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" rx="20" fill="url(#virtual-threads-mounting-on-carrier-threads-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">VIRTUAL THREADS ON CARRIERS</text>
+    <rect x="40" y="76" width="880" height="132" rx="14" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="104" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">VIRTUAL THREADS · STACKS ON THE HEAP</text>
+    <text x="64" y="134" fill="#9fb6cc" font-size="14">parked: waiting, holds no carrier</text>
+    <rect x="64" y="148" width="112" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="120" y="171" fill="#ffffff" font-size="13" text-anchor="middle">socket read</text>
+    <rect x="188" y="148" width="112" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="244" y="171" fill="#ffffff" font-size="13" text-anchor="middle">sleep</text>
+    <rect x="312" y="148" width="112" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="368" y="171" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">queue.take()</text>
+    <rect x="436" y="148" width="112" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="492" y="171" fill="#ffffff" font-size="13" text-anchor="middle">lock</text>
+    <text x="600" y="134" fill="#9fb6cc" font-size="14">runnable: waiting for a carrier</text>
+    <rect x="600" y="152" width="92" height="28" rx="14.0" fill="#f89820"/>
+    <text x="646.0" y="170.68" fill="#1d0e00" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">VT #7</text>
+    <rect x="704" y="152" width="92" height="28" rx="14.0" fill="#f89820"/>
+    <text x="750.0" y="170.68" fill="#1d0e00" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">VT #8</text>
+    <rect x="808" y="152" width="92" height="28" rx="14.0" fill="#f89820"/>
+    <text x="854.0" y="170.68" fill="#1d0e00" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">VT #9</text>
+    <path d="M300,278 L300,212" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#virtual-threads-mounting-on-carrier-threads-arrow)"/>
+    <text x="316" y="250" fill="#ffd9b3" font-size="14">unmount when it blocks</text>
+    <line x1="700" y1="212" x2="700" y2="278" stroke="#9fb6cc" stroke-width="2" marker-end="url(#virtual-threads-mounting-on-carrier-threads-arrow)"/>
+    <text x="716" y="250" fill="#ffd9b3" font-size="14">mount when runnable</text>
+    <rect x="40" y="282" width="880" height="150" rx="14" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="310" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">SCHEDULER · FORKJOINPOOL · PARALLELISM = PROCESSORS</text>
+    <rect x="64" y="326" width="196" height="84" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="88" y="356" fill="#ffffff" font-size="15" font-weight="700">carrier 1</text>
+    <rect x="88" y="368" width="148" height="30" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="162" y="389" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">VT #3 running</text>
+    <rect x="276" y="326" width="196" height="84" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="300" y="356" fill="#ffffff" font-size="15" font-weight="700">carrier 2</text>
+    <rect x="300" y="368" width="148" height="30" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="374" y="389" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">VT #12 running</text>
+    <rect x="488" y="326" width="196" height="84" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="512" y="356" fill="#ffffff" font-size="15" font-weight="700">carrier 3</text>
+    <rect x="512" y="368" width="148" height="30" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="586" y="389" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">VT #5 running</text>
+    <rect x="700" y="326" width="196" height="84" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="724" y="356" fill="#ffffff" font-size="15" font-weight="700">carrier 4</text>
+    <rect x="724" y="368" width="148" height="30" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="798" y="389" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">VT #21 running</text>
+    <line x1="480" y1="434" x2="480" y2="458" stroke="#9fb6cc" stroke-width="2" marker-end="url(#virtual-threads-mounting-on-carrier-threads-arrow)"/>
+    <rect x="40" y="462" width="880" height="56" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <text x="64" y="496" fill="#c8d6e4" font-size="15">OS threads: one per carrier, scheduled by the operating system</text>
+  </g>
+</svg>

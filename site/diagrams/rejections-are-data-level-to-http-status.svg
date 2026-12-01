@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 414" width="960" height="414" role="img" aria-labelledby="rejections-are-data-level-to-http-status-title rejections-are-data-level-to-http-status-desc">
+  <title id="rejections-are-data-level-to-http-status-title">Constraint level decides the response</title>
+  <desc id="rejections-are-data-level-to-http-status-desc">A table mapping each constraint level to its HTTP status and to whether anti-cheat counts it as evidence. Field and aggregate rules return 422 and count as evidence. Lifecycle rules return 409 and authorization rules return 401 or 403; neither is counted, because an expired session is not cheating.</desc>
+  <defs>
+    <linearGradient id="rejections-are-data-level-to-http-status-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="rejections-are-data-level-to-http-status-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="414" rx="20" fill="url(#rejections-are-data-level-to-http-status-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">THE LEVEL DECIDES THE STATUS AND THE EVIDENCE</text>
+    <text x="64" y="94" fill="#9fb6cc" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL</text>
+    <text x="300" y="94" fill="#9fb6cc" font-size="13" font-weight="700" letter-spacing="1.5">EXAMPLE RULE</text>
+    <text x="640" y="94" fill="#9fb6cc" font-size="13" font-weight="700" letter-spacing="1.5">HTTP STATUS</text>
+    <text x="800" y="94" fill="#9fb6cc" font-size="13" font-weight="700" letter-spacing="1.5">EVIDENCE</text>
+    <rect x="40" y="112" width="880" height="58" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="148" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">FIELD</text>
+    <text x="300" y="148" fill="#d6e2ee" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">SEMVER_FORMAT</text>
+    <rect x="640" y="126" width="100" height="30" rx="15.0" fill="#f89820"/>
+    <text x="690.0" y="146.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">422</text>
+    <text x="800" y="148" fill="#5bd08a" font-size="15" font-weight="700">counted</text>
+    <rect x="40" y="180" width="880" height="58" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="216" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">AGGREGATE</text>
+    <text x="300" y="216" fill="#d6e2ee" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">WEAPON_COOLDOWN</text>
+    <rect x="640" y="194" width="100" height="30" rx="15.0" fill="#f89820"/>
+    <text x="690.0" y="214.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">422</text>
+    <text x="800" y="216" fill="#5bd08a" font-size="15" font-weight="700">counted</text>
+    <rect x="40" y="248" width="880" height="58" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="284" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">LIFECYCLE</text>
+    <text x="300" y="284" fill="#d6e2ee" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">MATCH_SETTLED_ONCE</text>
+    <rect x="640" y="262" width="100" height="30" rx="15.0" fill="#f89820"/>
+    <text x="690.0" y="282.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">409</text>
+    <text x="800" y="284" fill="#9fb6cc" font-size="15">not counted</text>
+    <rect x="40" y="316" width="880" height="58" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="352" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">AUTHORIZATION</text>
+    <text x="300" y="352" fill="#d6e2ee" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">SESSION_EXPIRED</text>
+    <rect x="640" y="330" width="100" height="30" rx="15.0" fill="#f89820"/>
+    <text x="690.0" y="350.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">401 / 403</text>
+    <text x="800" y="352" fill="#9fb6cc" font-size="15">not counted</text>
+  </g>
+</svg>

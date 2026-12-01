@@ -1,0 +1,121 @@
+<h1>Capabilities and the audit log</h1>
+<p class="lead">Two questions decide whether a system can be trusted: who was allowed to make this change, and what exactly happened? This article shows how to answer the first with typed capability values passed into every mutator, and the second with one write path that records every transition. Together they turn permission checks and audit trails from habits into structure.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Represent the right to mutate as a value of a sealed <code>Capability</code> type, built only at the boundary after authentication.</li>
+    <li>Make every mutator take the specific capability it needs, so calling it without one does not compile.</li>
+    <li>Route every write through one gateway that locks, loads, applies, saves and logs.</li>
+    <li>Record each transition as who, which intent, state before, state after and a per-resource version.</li>
+    <li>The log is what makes disputes, moderation, royalties and replay possible; size and durability are the real costs.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem: permission by memory</h2>
+<p>In many services, authorization is a line someone remembers to write: <code>if (!user.isAdmin()) throw ...</code> at the top of a method. The method's signature says nothing about who may call it. Forget the line once, in a new endpoint written on a Friday, and anyone can call it. Audit trails often work the same way: a log statement here, a history table there, and no guarantee they cover every write.</p>
+<p>Keystone's design audit found both problems. Game frames carried a player id chosen by the client, and the intent endpoints never checked the embed token the federation governor issued, so "anyone can move any player". And there was no transition log, so no replay, no evidence trail for verdicts and no audit for partner royalties.</p>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>Picture a bank vault with one door. To change anything inside, you show an ID card that says what you are allowed to do. A guard lets one person in at a time per box, and writes in a ledger who changed what, from what to what, and when. The ID card is a capability, the door is the mutation gateway, and the ledger is the transition log.</p>
+</div>
+
+<h2 id="capabilities">Capabilities as typed values</h2>
+<div class="callout callout-design">
+  <p class="callout-title">Design rule R6</p>
+  <p>Mutations carry capability. The right to perform a mutation is a typed value passed into the mutator (for example PlayerCapability, PartnerCapability, OperatorCapability). No capability, no call.</p>
+</div>
+<p>A <strong>capability</strong> is an object whose existence proves that the holder may do something. In Keystone, it is a sealed interface with one record per kind of actor:</p>
+<pre><code class="language-java">public sealed interface Capability
+    permits PlayerCapability, PartnerCapability, DeveloperCapability, OperatorCapability, SystemCapability {
+    Actor actor();
+}
+
+public record PartnerCapability(TenantId tenantId) implements Capability {
+    public void requireTenant(TenantId expected) {
+        if (!tenantId.equals(expected)) {
+            throw new ConstraintViolation(RuleId.CAPABILITY_SCOPE, "cannot act on another tenant");
+        }
+    }
+}</code></pre>
+<p>This is a simplified version of the real types. A player capability carries the player id, session id, origin, the partner website the session is bound to (if any) and an expiry. A system capability names an internal component, such as the match clock, so even automatic changes have an author.</p>
+<p>The trick is where capabilities come from. Only the boundary creates them, and only after verifying a credential. In Keystone's web layer, a Spring <code>HandlerMethodArgumentResolver</code> looks at a controller parameter's type: a <code>PlayerCapability</code> parameter means "verify the bearer token", a <code>PartnerCapability</code> means "verify the partner key header", and so on. A controller that declares the parameter cannot run without a valid credential; a missing one fails with the named rule <code>CAPABILITY_MISSING</code> and a 401 before the method body starts. For the WebSocket, the token is verified once at the handshake and the capability is bound to the connection, so frames no longer carry identity at all.</p>
+<figure class="figure">
+  <img src="/site/diagrams/capabilities-and-the-audit-log-capability-hierarchy.svg" alt="Sealed Capability interface with five records, each built at the boundary from a bearer token, a key header or an internal component" width="960" height="440" loading="lazy" decoding="async">
+  <figcaption>The set of actors is closed, and each kind of capability has exactly one way to come into existence.</figcaption>
+</figure>
+
+<div class="callout callout-java">
+  <p class="callout-title">The Java idea</p>
+  <p>Sealed interfaces make the set of actor kinds closed and switchable. Bounded generics make the requirement precise: a mutator typed with <code>C extends Capability</code> can be instantiated as "needs an operator", and passing a player capability to it is a compile error rather than a runtime check.</p>
+</div>
+
+<h2 id="one-write-path">One write path: the mutation gateway</h2>
+<p>Claim P3 says a mutation moves a resource from one valid state to the next, and nothing else may change it. Keystone makes that literal with a tiny functional interface and one class that runs every write.</p>
+<pre><code class="language-java">@FunctionalInterface
+public interface Mutator&lt;R, I, C extends Capability&gt; {
+    R apply(R current, I validatedIntent, C capability);
+}</code></pre>
+<p>A mutator is pure: given the current resource, a validated intent and a capability, it returns the next resource or throws a named rule. It does not save, lock or log. Those jobs belong to the gateway, which every governor calls with a description of how to load and save its resource:</p>
+<ol class="steps">
+  <li>Take a lock for this one resource, so two writers to the same match or inventory queue up.</li>
+  <li>Load the current state through the storage port, or fail with "not found".</li>
+  <li>Apply the mutator with the validated intent and the capability.</li>
+  <li>Save the new state through the port.</li>
+  <li>Append a transition record to the log and return a <code>Transition</code> holding before, after, actor, intent, time and version.</li>
+  <li>If any step throws a rule violation, publish it as a rejection fact and rethrow, so the caller gets a precise error.</li>
+</ol>
+<p>Because the gateway is the only way governors save, a governor cannot forget to log or to require a capability: the method that writes takes a capability and logs as a side effect. The <a href="/site/keystone/tutorials/mutation-gateway/">mutation gateway</a> tutorial builds this gateway step by step.</p>
+<p>The gateway's core method is short. A simplified version:</p>
+<pre><code class="language-java">public &lt;R, I, C extends Capability&gt; Transition&lt;R&gt; mutate(
+        ResourceAccess&lt;R&gt; access, String intentName, I validatedIntent, C capability, Mutator&lt;R, I, C&gt; mutator) {
+    return reportingRejections(access.ref(), capability, () -&gt; withLock(access.ref(), () -&gt; {
+        R current = access.loader().get().orElseThrow(() -&gt; new ResourceNotFound(access.ref()));
+        R next = mutator.apply(current, validatedIntent, capability);
+        access.saver().accept(next);
+        return record(access.ref(), intentName, capability, Optional.of(current), next);
+    }));
+}</code></pre>
+<p>Each numbered step above is one line; the lock and the rejection reporting wrap the rest.</p>
+
+<figure class="figure">
+  <img src="/site/diagrams/capabilities-and-the-audit-log-mutation-gateway.svg" alt="Mutation gateway steps lock, load, apply, save and log; a failing step publishes a rejection fact, a success appends a transition record" width="960" height="520" loading="lazy" decoding="async">
+  <figcaption>Governors never save on their own, so every successful write leaves a record and every refused one leaves a fact.</figcaption>
+</figure>
+
+<h2 id="optimistic-versions">Locks and optimistic versions</h2>
+<p>Two concurrent writers are the classic way to lose an update. Keystone uses two techniques. Inside one process, the gateway's per-resource lock serialises writes to the same resource while leaving others free. For the economy, where an inventory might be touched by a settlement and a trade at the same moment, the resource also carries an <strong>optimistic version</strong>: each change increments it, and the store refuses a save whose version is not exactly one more than the stored one. A refused save becomes a 409 response asking the client to retry.</p>
+<p>Optimistic versioning is the pattern that survives scaling out. A lock in one JVM protects nothing once there are two servers; a version check in the database does. If you introduce only one of the two in your own service, choose the version.</p>
+
+<h2 id="transition-log">The transition log</h2>
+<div class="callout callout-design">
+  <p class="callout-title">Design rule R7</p>
+  <p>Every mutation is recorded. A transition log (who, which intent, state before, state after, version) makes resources auditable and replayable. Anti-cheat, dispute resolution and partner royalties all depend on this provenance.</p>
+</div>
+<p>Each record names the resource by kind and id, a version that counts up from 1 for that resource, the intent name (such as <code>approveRuleset</code> or <code>retireRelease</code>), the actor from the capability, a description of the state before and after, and a timestamp. Creations record "(none)" as the prior state. Operators read the log at <code>GET /api/v1/operator/transitions</code>, optionally filtered to one resource.</p>
+<table>
+  <thead><tr><th>Use</th><th>Question the log answers</th></tr></thead>
+  <tbody>
+    <tr><td>Audit</td><td>Who suspended this partner, and when?</td></tr>
+    <tr><td>Disputes</td><td>A player says their coins vanished: which settlements and trades touched the inventory, in what order?</td></tr>
+    <tr><td>Moderation</td><td>What happened to this match before it was quarantined, and which verdict decisions followed?</td></tr>
+    <tr><td>Royalties</td><td>Which settlements involved players who arrived through this partner's site?</td></tr>
+    <tr><td>Replay</td><td>Given the starting state, the seed and the ordered intents, can we reproduce the outcome?</td></tr>
+  </tbody>
+</table>
+<p>Replay works because the simulation is deterministic: players spawn in an order shuffled by a recorded seed, and intents are processed in a fixed order each tick. The log provides the sequence; determinism makes the sequence meaningful.</p>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>Logging every transition is not free. Keystone's match clock advances each match through the gateway at the ruleset's tick rate, 64 ticks per second by default, so a default match writes 64 log entries a second. The in-memory log keeps the most recent 4,096 entries per resource, about a minute of ticks for a busy match, and everything is lost on restart until a durable adapter exists.</p>
+</div>
+<p>Two further limits are worth knowing. The persisted record holds short <em>descriptions</em> of the before and after states, such as a stage name and tick or an inventory version and balance, not full snapshots; the full objects exist only in the in-memory <code>Transition</code> returned to the caller. That is enough for audit and dispute work, but full replay needs the intents themselves stored alongside. And the per-resource lock is process-local, so a multi-node deployment must move to database-level optimistic versions for every resource, not just inventories.</p>
+<p>Capabilities have limits too. They prove who is calling, not whether that caller's request is sensible; a valid player can still try to cheat, which is what the constraint levels catch. And a capability is only as good as the boundary that creates it, so the resolver and token verification deserve the most careful review in the codebase.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>How is a capability different from Spring Security roles?</summary><p>Roles are usually checked by annotations or filters and are invisible in the method signature. A capability is an ordinary parameter, so the requirement shows up in the type, travels into the domain, and names the actor in the audit log. The two can coexist: Spring Security can authenticate, and the boundary can turn the result into a capability.</p></details>
+<details><summary>Is the transition log the same as event sourcing?</summary><p>Not quite. In event sourcing the log is the source of truth and state is rebuilt from it. In Keystone the stored resource is the source of truth and the log is an append-only record beside it. That is simpler to adopt in an existing service, at the cost of needing extra data for full replay.</p></details>
+<details><summary>Should reads also require a capability?</summary><p>Yes, where the data is not public. Keystone's read endpoints take capabilities too, and the projection uses them to decide what to show, such as only the caller's own inventory. Only the mutation path logs, though.</p></details>
+<details><summary>What should go in the intent name?</summary><p>A verb from the domain, such as <code>settleMatchRewards</code> or <code>suspendPartner</code>, stable across releases. Avoid HTTP paths or method names that change with refactoring; the log will outlive both.</p></details>

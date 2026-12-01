@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-labelledby="lifecycles-with-sealed-types-enum-vs-sealed-title lifecycles-with-sealed-types-enum-vs-sealed-desc">
+  <title id="lifecycles-with-sealed-types-enum-vs-sealed-title">Status enum versus sealed state records</title>
+  <desc id="lifecycles-with-sealed-types-enum-vs-sealed-desc">On the left, one Release class with a status enum and nullable fields allows a live release with no signature. On the right, one record per state carries only the data that exists in that state, so a live release always has a signature.</desc>
+  <defs>
+    <linearGradient id="lifecycles-with-sealed-types-enum-vs-sealed-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="lifecycles-with-sealed-types-enum-vs-sealed-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="lifecycles-with-sealed-types-enum-vs-sealed-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="390" rx="20" fill="url(#lifecycles-with-sealed-types-enum-vs-sealed-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">STATUS ENUM VERSUS SEALED STATES</text>
+    <rect x="40" y="80" width="420" height="270" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="114" fill="#ffffff" font-size="17" font-weight="700">Before: one class</text>
+    <text x="64" y="156" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">status = LIVE</text>
+    <text x="64" y="184" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">signature = null</text>
+    <text x="64" y="212" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">liveSince = 2026-12-01</text>
+    <text x="64" y="240" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">replacement = null</text>
+    <text x="64" y="304" fill="#c8d6e4" font-size="14">nothing stops a live release</text>
+    <text x="64" y="326" fill="#c8d6e4" font-size="14">with no signature</text>
+    <line x1="462" y1="215" x2="496" y2="215" stroke="#9fb6cc" stroke-width="2" marker-end="url(#lifecycles-with-sealed-types-enum-vs-sealed-arrow)"/>
+    <rect x="500" y="80" width="420" height="270" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="524" y="114" fill="#ffffff" font-size="17" font-weight="700">After: one record per state</text>
+    <text x="524" y="156" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Staged(stagedAt)</text>
+    <text x="524" y="184" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Published(signature, at)</text>
+    <text x="524" y="212" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">FederatedLive(signature,</text>
+    <text x="524" y="240" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">  partners, since)</text>
+    <text x="524" y="268" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Retired(signature, ...)</text>
+    <text x="524" y="304" fill="#c8d6e4" font-size="14">a live release always has</text>
+    <text x="524" y="326" fill="#c8d6e4" font-size="14">a signature, by construction</text>
+  </g>
+</svg>

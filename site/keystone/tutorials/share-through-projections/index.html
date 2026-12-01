@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java View Records: Share Projections, Not Entities | FedJVM</title>
+  <meta name="description" content="Design one Java view record per consumer, convert domain types to wire-friendly fields, build computed views, and keep domain records out of your JSON entirely.">
+  <meta name="keywords" content="java dto vs entity, view model records java, api projection pattern, do not expose entities json, per consumer api response, subresource integrity manifest">
+  <meta name="author" content="Abhishek Sengar">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2a47">
+  <link rel="canonical" href="https://FedJVM.github.io/site/keystone/tutorials/share-through-projections/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FedJVM">
+  <meta property="og:title" content="Java View Records: Share Projections, Not Entities | FedJVM">
+  <meta property="og:description" content="Design one Java view record per consumer, convert domain types to wire-friendly fields, build computed views, and keep domain records out of your JSON entirely.">
+  <meta property="og:url" content="https://FedJVM.github.io/site/keystone/tutorials/share-through-projections/">
+  <meta property="og:image" content="https://FedJVM.github.io/site/previews/keystone-tutorials-share-through-projections.jpg">
+  <meta property="og:image:secure_url" content="https://FedJVM.github.io/site/previews/keystone-tutorials-share-through-projections.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Share through projections: view records per consumer">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:modified_time" content="2026-12-01">
+  <meta property="article:author" content="Abhishek Sengar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java View Records: Share Projections, Not Entities | FedJVM">
+  <meta name="twitter:description" content="Design one Java view record per consumer, convert domain types to wire-friendly fields, build computed views, and keep domain records out of your JSON entirely.">
+  <meta name="twitter:image" content="https://FedJVM.github.io/site/previews/keystone-tutorials-share-through-projections.jpg">
+  <meta name="twitter:image:alt" content="Share through projections: view records per consumer">
+  <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="search-index" href="/site/search-index.json">
+  <link rel="stylesheet" href="/site/assets/brand.css">
+  <link rel="stylesheet" href="/site/assets/site.css">
+
+  <script src="/site/assets/site.js" defer></script>
+  <script src="/site/assets/code-highlight.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://FedJVM.github.io/#website",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "description": "FedJVM: Federated systems on the Java Virtual Machine",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://FedJVM.github.io/#organization",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "logo": "https://FedJVM.github.io/site/apple-touch-icon.png",
+      "sameAs": [
+        "https://github.com/FedJVM/FedJVM.github.io"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://FedJVM.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Keystone",
+          "item": "https://FedJVM.github.io/site/keystone/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Tutorial",
+          "item": "https://FedJVM.github.io/site/keystone/tutorials/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Share through projections",
+          "item": "https://FedJVM.github.io/site/keystone/tutorials/share-through-projections/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Share through projections",
+      "name": "Java View Records: Share Projections, Not Entities | FedJVM",
+      "description": "Design one Java view record per consumer, convert domain types to wire-friendly fields, build computed views, and keep domain records out of your JSON entirely.",
+      "url": "https://FedJVM.github.io/site/keystone/tutorials/share-through-projections/",
+      "mainEntityOfPage": "https://FedJVM.github.io/site/keystone/tutorials/share-through-projections/",
+      "image": [
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/previews/keystone-tutorials-share-through-projections.jpg",
+          "name": "Share through projections: view records per consumer",
+          "caption": "Design one Java view record per consumer, convert domain types to wire-friendly fields, build computed views, and keep domain records out of your JSON entirely.",
+          "width": 1200,
+          "height": 630
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/share-through-projections-one-release-three-views.svg",
+          "name": "One Release domain record projected into StudioReleaseView, PartnerReleaseView and BootManifestView, each holding only the fields its consumer needs",
+          "caption": "Three consumers, three shapes; the owning studio's ID appears in none of them.",
+          "width": 960,
+          "height": 500
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/share-through-projections-one-way-flow.svg",
+          "name": "JSON in is lifted into typed domain records, projected into view records of strings and numbers, then serialised; views never flow back into the domain",
+          "caption": "Conversion happens twice, at each edge, and always in the same direction.",
+          "width": 960,
+          "height": 360
+        }
+      ],
+      "inLanguage": "en",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "timeRequired": "PT7M",
+      "isPartOf": {
+        "@id": "https://FedJVM.github.io/#website"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Abhishek Sengar",
+        "url": "https://FedJVM.github.io/site/about/",
+        "sameAs": [
+          "https://github.com/monad-one",
+          "https://www.linkedin.com/in/abhishek-sengar"
+        ]
+      },
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      },
+      "keywords": "java dto vs entity, view model records java, api projection pattern, do not expose entities json, per consumer api response, subresource integrity manifest",
+      "about": [
+        {
+          "@type": "ComputerLanguage",
+          "name": "Java",
+          "url": "https://openjdk.org/"
+        }
+      ],
+      "proficiencyLevel": "Intermediate",
+      "learningResourceType": "Tutorial",
+      "citation": [
+        "https://openjdk.org/jeps/395",
+        "https://openjdk.org/jeps/440",
+        "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity",
+        "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a projection the same as a DTO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is a kind of DTO with a stricter rule: one per consumer, built only from domain data, and shaped by what that consumer is entitled to see. A generic DTO that mirrors the domain record field by field gives you none of the protection."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Jackson views or annotations instead of separate records?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They can hide fields, but the decision then lives in annotations on the domain record, and a missing annotation leaks by default. Separate records leak nothing by default, and the compiler shows you every place a projection is built."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where should projection code live?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Next to the governor that owns the resource, because it knows the rules about who may see what. The HTTP layer should only choose which projection to return based on the caller's capability."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do projections hurt performance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Building a small record per response is cheap compared with serialising it to JSON, and records with only the needed fields often make responses smaller. For very hot paths, such as match updates many times a second, a lean view is a performance win."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="layout-doc" data-section="tutorials">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="30" height="30"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+      <nav class="site-nav" aria-label="Main"><a class="is-secondary" href="/site/projects/">Projects</a><a href="/site/keystone/">Keystone</a><a class="is-secondary" href="/site/keystone/tutorials/" aria-current="true">Tutorial</a><a href="/site/keystone/demo/" aria-label="Live demo"><span class="nav-live-dot" aria-hidden="true"></span><span class="nav-label-full">Live demo</span><span class="nav-label-short">Demo</span></a><a class="nav-group-start" href="/site/java/">Java</a><a href="/site/articles/">Articles</a><a class="nav-about" href="/site/about/">About</a></nav>
+      <div class="header-actions">
+        <a class="header-about" href="/site/about/">About</a>
+        <button class="header-button search-button" type="button" aria-haspopup="dialog" aria-label="Search the site" title="Search (/)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+          <span class="search-button-label">Search</span><kbd>/</kbd>
+        </button>
+        <button class="header-button theme-button" type="button" aria-label="Switch between light and dark theme" title="Light or dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+        <a class="header-button header-github" href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener" aria-label="FedJVM on GitHub" title="FedJVM on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="search-dialog" aria-label="Search the site">
+    <form class="search-form" method="dialog" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+      <input class="search-input" type="search" placeholder="Search articles, tutorials and projects" autocomplete="off" spellcheck="false" aria-label="Search articles, tutorials and projects" aria-controls="search-results">
+      <button class="search-close" type="submit" aria-label="Close search">Esc</button>
+    </form>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+    <p class="search-hint">Try <em>sealed</em>, <em>records</em>, <em>virtual threads</em> or <em>projection</em>.</p>
+  </dialog>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Sections"><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/java/">Java concepts</a><span class="nav-group-count">8</span></h2></div><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/articles/">Design articles</a><span class="nav-group-count">11</span></h2></div><div class="nav-group is-current"><h2 class="nav-group-title"><a href="/site/keystone/tutorials/">Keystone tutorial</a><span class="nav-group-count">8</span></h2><ol><li><a href="/site/keystone/tutorials/what-is-keystone/">What Keystone is</a></li><li><a href="/site/keystone/tutorials/run-keystone-locally/">Run Keystone locally</a></li><li><a href="/site/keystone/tutorials/think-in-resources/">Think in resources</a></li><li><a href="/site/keystone/tutorials/constraints-as-types/">Constraints as types</a></li><li><a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">Lifecycles with sealed types</a></li><li><a href="/site/keystone/tutorials/mutation-gateway/">Mutation gateway</a></li><li><a href="/site/keystone/tutorials/share-through-projections/" aria-current="page">Share through projections</a></li><li><a href="/site/keystone/tutorials/follow-a-change-end-to-end/">Follow a change end to end</a></li></ol></div></aside>
+    <main id="main" class="content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/site/keystone/">Keystone</a></li><li><a href="/site/keystone/tutorials/">Tutorial</a></li><li aria-current="page">Share through projections</li></ol></nav>
+      <p class="page-meta"><span>7 min read</span><span>Updated <time datetime="2026-12-01">1 December 2026</time></span></p>
+      <article class="prose">
+<h1>Share through projections: view records per consumer</h1>
+<p class="lead">Processing data is half of a service's job; sharing it is the other half. The easy way to share is to serialise your domain records straight to JSON, and it quietly leaks internal fields, couples clients to your internals and, in a game, can hand out a wallhack. In this lesson you design one small view record per consumer of a Release Desk release and keep domain records off the wire.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>List who consumes a resource and what each consumer is entitled to see.</li>
+    <li>Write a view record per consumer with a static factory that projects from the domain record.</li>
+    <li>Choose wire-friendly field types without weakening the domain types.</li>
+    <li>Return only views from your HTTP layer, so a domain record can never be serialised by accident.</li>
+    <li>See how Keystone projects matches, releases, partners and verdicts for different readers.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem-with-raw-records">The problem with returning domain records</h2>
+<p>Your <code>Release</code> record now holds a typed ID, a version, all files with their hashes and sizes, the owning studio and a sealed state with a signature. If an endpoint returns it directly, every consumer receives all of that. A partner learns the full file list it has no use for. A player sees the studio's internal ID. And every client now depends on the exact shape of your domain, so renaming a field breaks people you have never met.</p>
+<div class="callout callout-design"><p class="callout-title">Design rule R8</p><p>Sharing is by projection only. Each consumer type gets its own view record. A view contains only what that consumer is entitled to see. Domain records are never serialized directly to the outside.</p></div>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>A hospital keeps one patient file, but the pharmacy sees the prescription, the billing office sees the invoice, and the visitor desk sees only the ward number. Nobody photocopies the whole file for everyone who asks.</p></div>
+
+<h2 id="step-list-consumers">Step 1: list the consumers and their entitlements</h2>
+<p>Go back to the projections line in your <a href="/site/keystone/tutorials/think-in-resources/">lesson 3 catalog</a> and make it precise. For each consumer, write the questions they need answered, not the fields you happen to have.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Consumer</th><th>Questions they ask</th><th>Fields they need</th></tr></thead>
+  <tbody>
+    <tr><td>Studio</td><td>What state is my release in? How big is the lite client? Who has it?</td><td>ID, version, state, file counts, lite bytes, signature, partner list</td></tr>
+    <tr><td>Partner</td><td>Which version should my site load, and is it still live?</td><td>version, state, lite file names and hashes</td></tr>
+    <tr><td>Player's browser</td><td>Which files do I download, and how do I check them?</td><td>version, one entry per file for its tier: name, download URL, integrity hash</td></tr>
+  </tbody>
+</table></div>
+<p>Notice that the player's view contains something the domain record does not: a download URL. Projections are not just subsets; they can compute what a consumer needs.</p>
+
+<h2 id="step-view-records">Step 2: one view record per consumer</h2>
+<p>Write each view as a record with a static <code>of</code> factory that takes the domain record. The factory is the single place where the mapping lives.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/share-through-projections-one-release-three-views.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/share-through-projections-one-release-three-views.svg" alt="One Release domain record projected into StudioReleaseView, PartnerReleaseView and BootManifestView, each holding only the fields its consumer needs" width="960" height="500" loading="lazy" decoding="async"></a>
+  <figcaption>Three consumers, three shapes; the owning studio's ID appears in none of them.</figcaption>
+</figure>
+<pre><code class="language-java">public record StudioReleaseView(String releaseId, String version, String state, int fileCount,
+                                long liteBytes, String signature, List&lt;String&gt; partnerIds) {
+    public static StudioReleaseView of(Release release) {
+        return new StudioReleaseView(release.id().value(), release.version().toString(), release.stateName(),
+            release.files().all().size(), release.files().liteBytes(),
+            signatureOf(release.state()).orElse(null), partnersOf(release.state()));
+    }
+}
+
+public record PartnerReleaseView(String version, String state, List&lt;LiteFileView&gt; liteFiles) {
+    public record LiteFileView(String name, String integrity) {}
+
+    public static PartnerReleaseView of(Release release) {
+        var files = release.files().lite().stream().map(file -&gt; new LiteFileView(file.name(), file.hash().value())).toList();
+        return new PartnerReleaseView(release.version().toString(), release.stateName(), files);
+    }
+}</code></pre>
+<p>Add a <code>liteBytes()</code> method to <code>ReleaseFiles</code>, and two small helpers that pattern-match the sealed state from lesson 5: <code>signatureOf</code> returns the signature for any state past Staged, and <code>partnersOf</code> returns the partner list only for <code>FederatedLive</code>. The exhaustive <code>switch</code> keeps working for you here: add a new state and the helpers stop compiling until you decide what each consumer should see.</p>
+<p>The two helpers might look like this, assuming <code>Signature</code> is a single-field record with a <code>value()</code> accessor:</p>
+<pre><code class="language-java">static Optional&lt;String&gt; signatureOf(ReleaseState state) {
+    return switch (state) {
+        case ReleaseState.Staged staged -&gt; Optional.empty();
+        case ReleaseState.Published published -&gt; Optional.of(published.signature().value());
+        case ReleaseState.FederatedLive live -&gt; Optional.of(live.signature().value());
+        case ReleaseState.Retired retired -&gt; Optional.of(retired.signature().value());
+    };
+}
+
+static List&lt;String&gt; partnersOf(ReleaseState state) {
+    return state instanceof ReleaseState.FederatedLive live
+        ? live.partners().stream().map(PartnerId::value).toList()
+        : List.of();
+}</code></pre>
+
+<h2 id="step-wire-types">Step 3: choose wire-friendly field types</h2>
+<p>Inside the domain you worked hard for types like <code>Version</code> and <code>ReleaseId</code>. On the wire, plain strings and numbers are better: every client language understands them and your JSON stays stable when a domain type changes internally. The projection is where you convert, once.</p>
+<ul class="checklist">
+  <li>Typed IDs become their string value.</li>
+  <li>Value types such as <code>Version</code> become their canonical text, <code>"1.4.0"</code>.</li>
+  <li>Sealed states become a state name, plus only the state-specific fields that consumer needs.</li>
+  <li><code>Optional</code> becomes a nullable field or is left out; do not serialise <code>Optional</code> itself.</li>
+  <li>Secrets, internal IDs and anything used only for checks are never copied at all.</li>
+</ul>
+<p>The conversion only goes one way. Incoming data uses request records and the lift step from lesson 4; you never deserialise a view back into a domain record.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/share-through-projections-one-way-flow.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/share-through-projections-one-way-flow.svg" alt="JSON in is lifted into typed domain records, projected into view records of strings and numbers, then serialised; views never flow back into the domain" width="960" height="360" loading="lazy" decoding="async"></a>
+  <figcaption>Conversion happens twice, at each edge, and always in the same direction.</figcaption>
+</figure>
+
+<h2 id="step-a-computed-view">Step 4: a computed view for players</h2>
+<p>The player's browser needs a list of files to fetch for its tier, each with a URL and an integrity hash it can verify. That is a projection that combines the release with a link signer.</p>
+<pre><code class="language-java">public enum Tier { FULL, LITE }
+
+public record BootManifestView(String version, List&lt;Download&gt; files) {
+    public record Download(String name, String url, String integrity) {}
+
+    public static BootManifestView of(ReleaseState.FederatedLive live, Release release, Tier tier, LinkSigner links) {
+        var chosen = tier == Tier.LITE ? release.files().lite() : release.files().all();
+        var downloads = chosen.stream()
+            .map(file -&gt; new Download(file.name(), links.signedUrl(release.id(), file.name()), file.hash().value()))
+            .toList();
+        return new BootManifestView(release.version().toString(), downloads);
+    }
+}</code></pre>
+<p>The first parameter is the state type from lesson 5, so a boot manifest can only be built for a live release. The browser can put the hash in a <code>&lt;script integrity="…"&gt;</code> attribute and will refuse to run a file whose bytes do not match.</p>
+
+<h2 id="step-keep-domain-off-the-wire">Step 5: keep domain records off the wire</h2>
+<p>Make it structurally hard to make the mistake. Have every governor method that answers a request return a view, never a domain record, as the <code>sign</code> method in lesson 6 already does with <code>ReleaseView.of</code>. Keep views in their own package next to the governor, and keep domain records free of JSON annotations, so serialising one by accident produces an obviously wrong result in review rather than a quiet leak. A simple test that reflects over your controllers and fails if any return type lives in the domain package is a cheap guard.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>Projections mean more records and mapping code, and a new field has to be added in two places. That duplication is deliberate: adding a field to the domain should be a decision about who may see it, not an accident of serialisation. Keep views small and close to their consumers so the cost stays low.</p></div>
+
+<h2 id="how-keystone-does-it">How Keystone does it at scale</h2>
+<p>Keystone applies projections everywhere, and the most striking case is the live match. The arena governor builds a <code>PlayerMatchView</code> for each player: their own full state, but opponents only within the ruleset's perception range, 80 units by default. An opponent outside that range is simply not in the data the browser receives, so a wallhack has nothing to reveal. Spectators get a <code>SpectatorMatchView</code> and operators an <code>OperatorMatchView</code> with everything.</p>
+<p>The same idea runs through every resource. A developer sees a <code>ReleaseView</code> with file counts, lite bytes, the signature and the rollout, never the file bytes. A player's browser gets a <code>BootManifestView</code> per tier and per partner, with signed download links and <code>sha384-</code> integrity hashes. A partner reads its own <code>PartnerSettingsView</code> and a royalty statement. For anti-cheat, an operator sees a <code>VerdictCaseView</code> with the full evidence trail, while the player concerned sees only a <code>PlayerVerdictView</code>: the stage, whether an appeal was requested and the review note.</p>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>In chapter 4 of the <a href="/site/keystone/demo/">live demo</a>, walk Priya away from Sam and watch Sam disappear from her view. The article <a href="/site/articles/sharing-by-projection/">Sharing by projection</a> covers the design in depth.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is a projection the same as a DTO?</summary><p>It is a kind of DTO with a stricter rule: one per consumer, built only from domain data, and shaped by what that consumer is entitled to see. A generic DTO that mirrors the domain record field by field gives you none of the protection.</p></details>
+<details><summary>Can I use Jackson views or annotations instead of separate records?</summary><p>They can hide fields, but the decision then lives in annotations on the domain record, and a missing annotation leaks by default. Separate records leak nothing by default, and the compiler shows you every place a projection is built.</p></details>
+<details><summary>Where should projection code live?</summary><p>Next to the governor that owns the resource, because it knows the rules about who may see what. The HTTP layer should only choose which projection to return based on the caller's capability.</p></details>
+<details><summary>Do projections hurt performance?</summary><p>Building a small record per response is cheap compared with serialising it to JSON, and records with only the needed fields often make responses smaller. For very hot paths, such as match updates many times a second, a lean view is a performance win.</p></details>
+
+      </article>
+      <section class="official-links" aria-labelledby="official-title"><h2 id="official-title">Go deeper in the official documentation</h2><ul class="official-grid"><li><a class="official-card" href="https://openjdk.org/jeps/395" rel="noopener external"><small>openjdk.org</small><strong>JEP 395: Records</strong><span>Records as small, immutable view types.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/440" rel="noopener external"><small>openjdk.org</small><strong>JEP 440: Record Patterns</strong><span>Pattern-matching state records while building a projection.</span></a></li><li><a class="official-card" href="https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity" rel="noopener external"><small>developer.mozilla.org</small><strong>MDN: Subresource Integrity</strong><span>How the browser checks the sha384 hashes a boot manifest provides.</span></a></li><li><a class="official-card" href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" rel="noopener external"><small>docs.oracle.com</small><strong>java.util.Optional API</strong><span>Why Optional belongs in code, not in serialised views.</span></a></li></ul></section>
+      <section class="related" aria-labelledby="related-title"><h2 id="related-title">Keep reading</h2><div class="card-grid"><a class="doc-card" href="/site/articles/sharing-by-projection/"><strong>Sharing by projection</strong><span>Why a Java service should return one view record per consumer, not domain objects; how game interest management works; and why views are a security boundary.</span></a><a class="doc-card" href="/site/keystone/tutorials/mutation-gateway/"><strong>Mutation gateway</strong><span>Route every change through one Java gateway: a sealed capability for who may act, a pure mutator, an optimistic version check and a transition log entry.</span></a><a class="doc-card" href="/site/keystone/tutorials/follow-a-change-end-to-end/"><strong>Follow a change end to end</strong><span>Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.</span></a></div></section>
+      <nav class="pager" aria-label="Previous and next"><a class="pager-link is-previous" href="/site/keystone/tutorials/mutation-gateway/" rel="prev"><span class="pager-direction">Previous</span><span class="pager-title">Mutation gateway</span></a><a class="pager-link is-next" href="/site/keystone/tutorials/follow-a-change-end-to-end/" rel="next"><span class="pager-direction">Next</span><span class="pager-title">Follow a change end to end</span></a></nav>
+    </main>
+    <aside class="toc-column"><nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#the-problem-with-raw-records">The problem with returning domain records</a></li><li><a href="#step-list-consumers">Step 1: list the consumers and their entitlements</a></li><li><a href="#step-view-records">Step 2: one view record per consumer</a></li><li><a href="#step-wire-types">Step 3: choose wire-friendly field types</a></li><li><a href="#step-a-computed-view">Step 4: a computed view for players</a></li><li><a href="#step-keep-domain-off-the-wire">Step 5: keep domain records off the wire</a></li><li><a href="#how-keystone-does-it">How Keystone does it at scale</a></li><li><a href="#faq">Questions</a></li></ul></nav></aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-about">
+        <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="28" height="28"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+        <p>Federated systems on the Java Virtual Machine. Open-source Java projects explained through their design: why each choice was made, which Java feature expresses it, and what it costs.</p>
+      </div>
+      <nav class="footer-columns" aria-label="Footer">
+        <div>
+          <h2>Keystone</h2>
+          <ul>
+            <li><a href="/site/keystone/">Overview</a></li>
+            <li><a href="/site/keystone/demo/">Live demo</a></li>
+            <li><a href="/site/keystone/tutorials/">Tutorial</a></li>
+            <li><a href="/site/keystone/api/">API overview</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            <li><a href="/site/java/">Java concepts</a></li>
+            <li><a href="/site/articles/">Design articles</a></li>
+            <li><a href="/site/articles/modern-java-feature-map/">Modern Java map</a></li>
+            <li><a href="/site/java-resources/">Official Java resources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/site/projects/">Projects</a></li>
+            <li><a href="/site/about/">About</a></li>
+            <li><a href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener">Source on GitHub</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">&copy; 2026 Abhishek Sengar. Free software under the <a href="https://github.com/FedJVM/FedJVM.github.io/blob/main/LICENSE" rel="noopener license">GPL-2.0-or-later</a> licence. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates; FedJVM is an independent project.</p>
+    </div>
+  </footer>
+</body>
+</html>

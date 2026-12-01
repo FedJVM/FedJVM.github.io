@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="what-is-keystone-life-of-a-change-title what-is-keystone-life-of-a-change-desc">
+  <title id="what-is-keystone-life-of-a-change-title">The life of a change in Keystone</title>
+  <desc id="what-is-keystone-life-of-a-change-desc">Every write follows four steps: lift raw input into typed values and a capability, let the owning governor check it, record the new state with a transition, and return a projection. A failed check changes nothing and returns a named rule.</desc>
+  <defs>
+    <linearGradient id="what-is-keystone-life-of-a-change-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="what-is-keystone-life-of-a-change-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="what-is-keystone-life-of-a-change-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="20" fill="url(#what-is-keystone-life-of-a-change-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">THE LIFE OF A CHANGE</text>
+    <rect x="40" y="80" width="190" height="140" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="114" fill="#ffffff" font-size="17" font-weight="700">1 Lift</text>
+    <text x="64" y="146" fill="#c8d6e4" font-size="14">raw JSON becomes</text>
+    <text x="64" y="168" fill="#c8d6e4" font-size="14">typed values and</text>
+    <text x="64" y="190" fill="#c8d6e4" font-size="14">a capability</text>
+    <line x1="232" y1="150" x2="266" y2="150" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-life-of-a-change-arrow)"/>
+    <rect x="270" y="80" width="190" height="140" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="294" y="114" fill="#ffffff" font-size="17" font-weight="700">2 Check</text>
+    <text x="294" y="146" fill="#c8d6e4" font-size="14">the owner asks:</text>
+    <text x="294" y="168" fill="#c8d6e4" font-size="14">is this allowed</text>
+    <text x="294" y="190" fill="#c8d6e4" font-size="14">right now?</text>
+    <line x1="462" y1="150" x2="496" y2="150" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-life-of-a-change-arrow)"/>
+    <rect x="500" y="80" width="190" height="140" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="524" y="114" fill="#ffffff" font-size="17" font-weight="700">3 Record</text>
+    <text x="524" y="146" fill="#c8d6e4" font-size="14">save the state,</text>
+    <text x="524" y="168" fill="#c8d6e4" font-size="14">append a</text>
+    <text x="524" y="190" fill="#c8d6e4" font-size="14">transition</text>
+    <line x1="692" y1="150" x2="726" y2="150" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-life-of-a-change-arrow)"/>
+    <rect x="730" y="80" width="190" height="140" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="754" y="114" fill="#ffffff" font-size="17" font-weight="700">4 Project</text>
+    <text x="754" y="146" fill="#c8d6e4" font-size="14">the caller gets</text>
+    <text x="754" y="168" fill="#c8d6e4" font-size="14">a view record</text>
+    <text x="754" y="190" fill="#c8d6e4" font-size="14">shaped for them</text>
+    <line x1="365" y1="222" x2="365" y2="266" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-life-of-a-change-arrow)"/>
+    <rect x="160" y="270" width="520" height="90" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="184" y="304" fill="#ffffff" font-size="17" font-weight="700">Refused: nothing changes</text>
+    <text x="184" y="334" fill="#c8d6e4" font-size="14">named rule and level, HTTP status, filed as evidence</text>
+  </g>
+</svg>

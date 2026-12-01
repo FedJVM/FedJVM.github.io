@@ -1,0 +1,130 @@
+<h1>Model a lifecycle with sealed interfaces and records</h1>
+<p class="lead">Many bugs are not bad values but bad timing: publishing something that was never signed, or paying out a match that was never finished. In this lesson you model the life of a release, Staged, Published, FederatedLive and Retired, as a sealed interface of records, so that each state carries only its own data and an illegal step is either refused by name or impossible to write.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Draw a lifecycle as states and legal transitions before writing code.</li>
+    <li>Express each state as a record inside a sealed interface, carrying only the data that exists in that state.</li>
+    <li>Put each transition on the state it starts from, so the compiler knows what comes next.</li>
+    <li>Write methods that accept only one state's type.</li>
+    <li>Use an exhaustive <code>switch</code> that the compiler checks when you add a state.</li>
+  </ul>
+</div>
+
+<h2 id="the-third-level">The third level of constraints</h2>
+<p>In <a href="/site/keystone/tutorials/constraints-as-types/">lesson 4</a> you handled rules about one value and about several values together. The third level is about time: which state a resource may move to next. A common way to model this is a status enum plus a pile of nullable fields.</p>
+<pre><code class="language-java">public class Release {
+    ReleaseStatus status;
+    String signature;
+    Instant liveSince;
+    ReleaseId replacement;
+}</code></pre>
+<p>Every method on this class must remember which fields are meaningful in which status. Nothing stops <code>status = LIVE</code> with <code>signature = null</code>. Keystone's rule R5 asks for something stronger: lifecycle states are distinct types, and a method that is only legal in one state accepts only that state's type.</p>
+<figure class="figure">
+  <img src="/site/diagrams/lifecycles-with-sealed-types-enum-vs-sealed.svg" alt="A Release class with a status enum and null signature beside sealed state records where a live release always carries a signature" width="960" height="390" loading="lazy" decoding="async">
+  <figcaption>The enum version can hold a live release with no signature; the sealed version cannot express it.</figcaption>
+</figure>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>A parcel at the post office is first weighed, then stamped, then dispatched, then delivered. A clerk cannot dispatch a parcel that has no stamp, because the dispatch desk only accepts parcels from the stamping desk. The desk you are standing at decides what you can do next.</p></div>
+
+<h2 id="step-draw-the-states">Step 1: draw the states and transitions</h2>
+<p>Take the lifecycle line from your Release Desk catalog and write down, for each state, what data exists in it and which step leads out of it.</p>
+<ul class="state-chain"><li>Staged</li><li>Published</li><li>FederatedLive</li><li>Retired</li></ul>
+<table>
+  <thead><tr><th>State</th><th>Data that exists here</th><th>Way out</th></tr></thead>
+  <tbody>
+    <tr><td>Staged</td><td>when it was uploaded</td><td><code>sign</code> to Published</td></tr>
+    <tr><td>Published</td><td>the studio's signature, when it was signed</td><td><code>goLive</code> to FederatedLive</td></tr>
+    <tr><td>FederatedLive</td><td>the signature, which partners receive it, since when</td><td><code>retire</code> to Retired</td></tr>
+    <tr><td>Retired</td><td>the signature, an optional replacement, when</td><td>none: this is a final state</td></tr>
+  </tbody>
+</table>
+<p>The table already shows the payoff: a signature exists from Published onwards, and only a live release has a rollout. Those facts are about to become types.</p>
+<figure class="figure">
+  <img src="/site/diagrams/lifecycles-with-sealed-types-release-states.svg" alt="Release Desk lifecycle Staged, Published, FederatedLive, Retired, with the data each state holds and the illegal jump from Staged to FederatedLive" width="960" height="450" loading="lazy" decoding="async">
+  <figcaption>Each arrow is a method on the state it leaves; the dashed jump has no method, so it cannot be written.</figcaption>
+</figure>
+
+<h2 id="step-sealed-states">Step 2: one record per state, sealed together</h2>
+<p>A <em>sealed interface</em> lists every type allowed to implement it. Records give each state immutable fields. Put each transition on the state it starts from and have it return the next state's type.</p>
+<pre><code class="language-java">public sealed interface ReleaseState
+    permits ReleaseState.Staged, ReleaseState.Published, ReleaseState.FederatedLive, ReleaseState.Retired {
+
+    record Staged(Instant stagedAt) implements ReleaseState {
+        public Published sign(Signature signature, Instant at) { return new Published(signature, at); }
+    }
+    record Published(Signature signature, Instant publishedAt) implements ReleaseState {
+        public FederatedLive goLive(Set&lt;PartnerId&gt; partners, Instant at) { return new FederatedLive(signature, Set.copyOf(partners), at); }
+    }
+    record FederatedLive(Signature signature, Set&lt;PartnerId&gt; partners, Instant liveSince) implements ReleaseState {
+        public Retired retire(Optional&lt;ReleaseId&gt; replacement, Instant at) { return new Retired(signature, replacement, at); }
+    }
+    record Retired(Signature signature, Optional&lt;ReleaseId&gt; replacement, Instant retiredAt) implements ReleaseState {}
+}</code></pre>
+<p>Read it top to bottom and you have read the lifecycle. There is no <code>goLive</code> on <code>Staged</code>, so code holding a staged release cannot even express "go live". The signature is copied forward from <code>Published</code>, so a live release always has one. Add the usual null checks in compact constructors, as you did in lesson 4.</p>
+<p>Try the same shape on your second resource. The PartnerSite standing from your catalog, Pending, Active and Suspended, becomes:</p>
+<pre><code class="language-java">public sealed interface Standing permits Standing.Pending, Standing.Active, Standing.Suspended {
+
+    record Pending(Instant appliedAt) implements Standing {
+        public Active activate(Instant at) { return new Active(at); }
+    }
+    record Active(Instant activeSince) implements Standing {
+        public Suspended suspend(String reason, Instant at) { return new Suspended(reason, at); }
+    }
+    record Suspended(String reason, Instant suspendedAt) implements Standing {}
+}</code></pre>
+<p>A <code>restyle</code> method can now ask for a <code>Standing.Active</code>, so a pending partner has no way to restyle. Keystone refuses the same step with the lifecycle rule <code>PARTNER_STATE</code>, as you will see in lesson 8.</p>
+<div class="callout callout-java"><p class="callout-title">The Java idea</p><p>Sealed classes and interfaces (JEP 409) close a hierarchy: the compiler knows every permitted subtype. Combined with records and pattern matching for <code>switch</code> (JEP 441), they give Java algebraic data types, the same tool functional languages use to make illegal states unrepresentable.</p></div>
+
+<h2 id="step-the-resource">Step 3: the resource holds its state</h2>
+<p>Your <code>Release</code> resource keeps its identity, version and files, plus one <code>ReleaseState</code>. Requests arrive from outside with only an ID, so the resource still needs methods that take "whatever state I am in" and either move forward or refuse by name.</p>
+<pre><code class="language-java">public record Release(ReleaseId id, Version version, ReleaseFiles files, ReleaseState state) {
+    public Release sign(Signature signature, Instant at) {
+        if (state instanceof ReleaseState.Staged staged) return withState(staged.sign(signature, at));
+        throw new RuleViolation(Rule.RELEASE_STATE, "cannot sign a release that is " + stateName());
+    }
+
+    public Release goLive(Set&lt;PartnerId&gt; partners, Instant at) {
+        return switch (state) {
+            case ReleaseState.Published published -&gt; withState(published.goLive(partners, at));
+            default -&gt; throw new RuleViolation(Rule.RELEASE_STATE, "cannot go live from " + stateName());
+        };
+    }
+
+    private Release withState(ReleaseState next) { return new Release(id, version, files, next); }
+    public String stateName() { return state.getClass().getSimpleName(); }
+}</code></pre>
+<p>The refusal names <code>RELEASE_STATE</code>, a LIFECYCLE rule you declared in lesson 4. A caller who tries to publish an unsigned release gets a precise reason, and nothing changes. Add <code>retire</code> yourself in the same style.</p>
+
+<h2 id="step-state-specific-methods">Step 4: methods that accept only one state</h2>
+<p>Inside your service, many operations only make sense for one state. Make the parameter say so. Telling partners about a new version only makes sense for a live release, and it needs the list of partners that only a live release has.</p>
+<pre><code class="language-java">public record PartnerNotice(PartnerId partner, Version version) {}
+
+static List&lt;PartnerNotice&gt; noticesFor(Version version, ReleaseState.FederatedLive live) {
+    return live.partners().stream().map(partner -&gt; new PartnerNotice(partner, version)).toList();
+}</code></pre>
+<p>There is no runtime check inside, because none is needed: the type guarantees a rollout exists. The only way to call <code>noticesFor</code> is to have proved, with a pattern match, that the release is live.</p>
+
+<h2 id="step-exhaustive-switch">Step 5: an exhaustive switch</h2>
+<p>When you need to handle every state, use a <code>switch</code> with record patterns and no <code>default</code>. Here is a small rule that says whether a player may still download a version:</p>
+<pre><code class="language-java">static boolean isDownloadable(ReleaseState state, PartnerId partner) {
+    return switch (state) {
+        case ReleaseState.Staged staged -&gt; false;
+        case ReleaseState.Published published -&gt; false;
+        case ReleaseState.FederatedLive(var signature, var partners, var since) -&gt; partners.contains(partner);
+        case ReleaseState.Retired retired -&gt; false;
+    };
+}</code></pre>
+<p>Because the interface is sealed, the compiler checks that every state is covered. Now add a fifth state, say <code>Recalled</code>, to the <code>permits</code> list. Every exhaustive <code>switch</code> in your project stops compiling until you decide what a recalled release means there. That is the real value: the compiler finds every place a new state matters. If you use Java 22 or newer you can write the unused names as <code>_</code>.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>A <code>default</code> branch silences the exhaustiveness check, so use it only where "every other state" genuinely means the same thing, as in <code>goLive</code> above. Sealed state types also make storage slightly harder: a database row needs a discriminator column and nullable columns, so you map between the two at the storage port rather than letting the database shape your domain.</p></div>
+
+<h2 id="how-keystone-does-it">How Keystone does it at scale</h2>
+<p>Keystone's release lifecycle is the sealed interface <code>PartnerBundleSyncState</code>, with records <code>Staged</code>, <code>Published</code>, <code>FederatedLive</code> and <code>Retired</code> that look much like yours. Its transitions carry domain names: <code>verifyIntegrityAndSign</code>, <code>broadcastDeltaToTenants</code>, <code>widenRollout</code> for adding partners to a live release, and <code>deprecateVersion</code>. The rollout is itself a small sealed type: all partners, or a selected list. An illegal step is refused with <code>RELEASE_STATE</code>, which the web layer returns as HTTP 409.</p>
+<p>The same pattern appears for every resource with a lifecycle. A ruleset is <code>Draft</code>, <code>Approved</code> or <code>Bound</code>, and a bound ruleset can never change. A match is <code>LobbyForming</code>, <code>ActiveSimulation</code>, <code>QuarantinedVoid</code> or <code>Settled</code>, and the economy ledger's settlement method accepts only a <code>Settled</code> match, so a voided match can never pay out. Partners move through <code>Pending</code>, <code>Active</code>, <code>Suspended</code> and <code>Offboarded</code>; verdicts through <code>Watch</code>, <code>Quarantined</code>, <code>Upheld</code> and <code>Overturned</code>.</p>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>In the <a href="/site/keystone/demo/">live demo</a>, chapter 2 lets a partner try to restyle the game while still Pending; the server refuses with a lifecycle rule. The article <a href="/site/articles/make-illegal-states-unrepresentable/">Make illegal states unrepresentable</a> covers all three levels together.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why not a status enum with a transition table?</summary><p>An enum can say which transitions are legal, but it cannot say which data exists in each state, so you are back to nullable fields. Sealed records carry state-specific data and let methods demand a specific state in their signature. An enum is still fine for states that carry no data at all.</p></details>
+<details><summary>Where should transition methods live, on the state or on the resource?</summary><p>Put the real transition on the state it starts from, because that is where the compiler can prove it is legal. Add a thin method on the resource that pattern-matches the current state and either delegates or refuses with a named rule, because requests arrive with only an ID.</p></details>
+<details><summary>Does this work with JPA or other ORMs?</summary><p>Not directly; ORMs expect mutable classes with setters. Keep the sealed types in your domain and map them to and from storage entities in the storage adapter. Keystone keeps storage behind ports for exactly this reason.</p></details>
+<details><summary>Is pattern matching for switch final in current Java?</summary><p>Yes. Sealed classes are final since Java 17, and pattern matching for <code>switch</code> and record patterns are final since Java 21. Unnamed patterns written as <code>_</code> are final since Java 22.</p></details>

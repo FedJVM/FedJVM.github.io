@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="capabilities-and-the-audit-log-mutation-gateway-title capabilities-and-the-audit-log-mutation-gateway-desc">
+  <title id="capabilities-and-the-audit-log-mutation-gateway-title">The mutation gateway</title>
+  <desc id="capabilities-and-the-audit-log-mutation-gateway-desc">Every write passes through one gateway in five steps: lock the resource, load it through its storage port, apply a pure mutator with the validated intent and capability, save the result and append a transition record holding resource, version, intent, actor, state before, state after and time. If any step throws a rule violation, the gateway publishes a rejection fact and rethrows it to the caller.</desc>
+  <defs>
+    <linearGradient id="capabilities-and-the-audit-log-mutation-gateway-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="capabilities-and-the-audit-log-mutation-gateway-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="20" fill="url(#capabilities-and-the-audit-log-mutation-gateway-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONE WRITE PATH FOR EVERY RESOURCE</text>
+    <rect x="40" y="80" width="880" height="64" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="118" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">mutate(resource, intentName, validatedIntent, capability, mutator)</text>
+    <rect x="40" y="184" width="160" height="96" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="210" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">STEP 1</text>
+    <text x="64" y="236" fill="#ffffff" font-size="18" font-weight="700">Lock</text>
+    <text x="64" y="259" fill="#c8d6e4" font-size="14">this resource only</text>
+    <line x1="202" y1="232" x2="218" y2="232" stroke="#9fb6cc" stroke-width="2" marker-end="url(#capabilities-and-the-audit-log-mutation-gateway-arrow)"/>
+    <rect x="220" y="184" width="160" height="96" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="244" y="210" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">STEP 2</text>
+    <text x="244" y="236" fill="#ffffff" font-size="18" font-weight="700">Load</text>
+    <text x="244" y="259" fill="#c8d6e4" font-size="14">through the port</text>
+    <line x1="382" y1="232" x2="398" y2="232" stroke="#9fb6cc" stroke-width="2" marker-end="url(#capabilities-and-the-audit-log-mutation-gateway-arrow)"/>
+    <rect x="400" y="184" width="160" height="96" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="424" y="210" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">STEP 3</text>
+    <text x="424" y="236" fill="#ffffff" font-size="18" font-weight="700">Apply</text>
+    <text x="424" y="259" fill="#c8d6e4" font-size="14">pure mutator</text>
+    <line x1="562" y1="232" x2="578" y2="232" stroke="#9fb6cc" stroke-width="2" marker-end="url(#capabilities-and-the-audit-log-mutation-gateway-arrow)"/>
+    <rect x="580" y="184" width="160" height="96" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="604" y="210" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">STEP 4</text>
+    <text x="604" y="236" fill="#ffffff" font-size="18" font-weight="700">Save</text>
+    <text x="604" y="259" fill="#c8d6e4" font-size="14">through the port</text>
+    <line x1="742" y1="232" x2="758" y2="232" stroke="#9fb6cc" stroke-width="2" marker-end="url(#capabilities-and-the-audit-log-mutation-gateway-arrow)"/>
+    <rect x="760" y="184" width="160" height="96" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="784" y="210" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">STEP 5</text>
+    <text x="784" y="236" fill="#ffffff" font-size="18" font-weight="700">Log</text>
+    <text x="784" y="259" fill="#c8d6e4" font-size="14">append transition</text>
+    <line x1="480" y1="146" x2="480" y2="180" stroke="#9fb6cc" stroke-width="2" marker-end="url(#capabilities-and-the-audit-log-mutation-gateway-arrow)"/>
+    <line x1="840" y1="282" x2="840" y2="326" stroke="#9fb6cc" stroke-width="2" marker-end="url(#capabilities-and-the-audit-log-mutation-gateway-arrow)"/>
+    <rect x="500" y="330" width="420" height="150" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="524" y="356" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">TRANSITION RECORD</text>
+    <text x="524" y="390" fill="#d6e2ee" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">resource · version</text>
+    <text x="524" y="418" fill="#d6e2ee" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">intent · actor</text>
+    <text x="524" y="446" fill="#d6e2ee" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">before · after · time</text>
+    <line x1="120" y1="282" x2="120" y2="298" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+    <line x1="300" y1="282" x2="300" y2="298" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+    <line x1="480" y1="282" x2="480" y2="298" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+    <line x1="660" y1="282" x2="660" y2="298" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+    <line x1="120" y1="298" x2="660" y2="298" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>
+    <line x1="250" y1="298" x2="250" y2="326" stroke="#9fb6cc" stroke-width="2" marker-end="url(#capabilities-and-the-audit-log-mutation-gateway-arrow)"/>
+    <rect x="40" y="330" width="420" height="150" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="356" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">ANY STEP THROWS A RULE</text>
+    <text x="64" y="382" fill="#ffffff" font-size="18" font-weight="700">Rejection fact</text>
+    <text x="64" y="406" fill="#c8d6e4" font-size="15">published as evidence</text>
+    <text x="64" y="430" fill="#c8d6e4" font-size="15">then rethrown to the caller</text>
+  </g>
+</svg>

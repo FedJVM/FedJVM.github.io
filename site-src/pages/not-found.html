@@ -1,0 +1,55 @@
+<section class="not-found">
+  <figure class="not-found-art" aria-hidden="true">
+    <svg viewBox="0 0 360 384" class="not-found-cup">
+      <g class="steam">
+        <path class="steam-line steam-one" d="M138 118c-18-22 18-34 0-58s14-36 0-52"/>
+        <path class="steam-line steam-two" d="M180 112c-18-22 18-34 0-58s14-36 0-52"/>
+        <path class="steam-line steam-three" d="M222 118c-18-22 18-34 0-58s14-36 0-52"/>
+      </g>
+      <ellipse class="cup-saucer" cx="180" cy="300" rx="132" ry="20"/>
+      <path class="cup-handle" d="M268 168h14a34 34 0 0 1 0 68h-20"/>
+      <path class="cup-body" d="M84 140h192v74a74 74 0 0 1-74 74h-44a74 74 0 0 1-74-74z"/>
+      <path class="cup-rim" d="M84 140h192v18H84z"/>
+      <text class="cup-label" x="180" y="232" text-anchor="middle">404</text>
+      <g class="beans">
+        <ellipse class="bean" cx="52" cy="292" rx="12" ry="8" transform="rotate(-25 52 292)"/>
+        <path class="bean-line" d="M44 296c6-2 10-6 16-8"/>
+        <ellipse class="bean" cx="312" cy="288" rx="12" ry="8" transform="rotate(20 312 288)"/>
+        <path class="bean-line" d="M304 284c6 2 10 6 16 8"/>
+      </g>
+      <g class="empty-tag">
+        <rect x="80" y="338" width="200" height="38" rx="19"/>
+        <text x="180" y="363" text-anchor="middle">Optional.empty()</text>
+      </g>
+    </svg>
+  </figure>
+
+  <div class="not-found-copy">
+    <p class="section-kicker">HTTP 404 · Optional.empty()</p>
+    <h1>This page is <code>Optional.empty()</code></h1>
+    <p class="lead">We looked it up, and the result came back empty. Rather than hand you a <code>null</code>, here is what the lookup threw, and a few safe ways to recover.</p>
+<pre class="stack-trace"><code class="language-text">Exception in thread "main" <span class="trace-type">fedjvm.PageNotFoundException</span>: <span class="trace-path" data-requested-path>/this/page</span>
+    at fedjvm.site.Router.resolve(<span class="trace-file">Router.java:404</span>)
+    at fedjvm.site.Router.lambda$route$0(<span class="trace-file">Router.java:42</span>)
+    at java.base/java.util.Optional.orElseThrow(<span class="trace-file">Optional.java:403</span>)
+    at fedjvm.site.Browser.navigate(<span class="trace-file">Browser.java:1</span>)</code></pre>
+    <div class="button-row">
+      <a class="button" href="/">Return to the home page</a>
+      <button class="button button-secondary" type="button" data-open-search>Search the site</button>
+    </div>
+  </div>
+</section>
+
+<section class="recover" aria-labelledby="recover-title">
+  <p class="recover-code"><code><span class="code-keyword">catch</span> (<span class="code-type">PageNotFoundException</span> e) {</code></p>
+  <h2 id="recover-title">Recover with one of these</h2>
+  <ul class="recover-grid">
+    <li><a class="recover-card" href="/site/java/"><code>learn(Java.CONCEPTS)</code><strong>Java concepts</strong><span>Records, sealed classes, pattern matching, virtual threads and more, with official docs.</span></a></li>
+    <li><a class="recover-card" href="/site/articles/"><code>read(Design.ARTICLES)</code><strong>Design articles</strong><span>The philosophy and the ten rules every FedJVM project follows.</span></a></li>
+    <li><a class="recover-card" href="/site/keystone/"><code>open(Project.KEYSTONE)</code><strong>Keystone</strong><span>A Java 27 referee for multiplayer games shared across websites.</span></a></li>
+    <li><a class="recover-card" href="/site/keystone/tutorials/"><code>start(Lesson.FIRST)</code><strong>Tutorial</strong><span>Eight lessons on designing a Java service the Keystone way.</span></a></li>
+    <li><a class="recover-card" href="/site/keystone/demo/"><code>run(Demo.LIVE)</code><strong>Live demo</strong><span>Watch a Java server referee a match from your browser.</span></a></li>
+    <li><a class="recover-card" href="/site/java/optional-and-null/"><code>avoid(null)</code><strong>Optional and null</strong><span>Why we returned an empty Optional instead of a null.</span></a></li>
+  </ul>
+  <p class="recover-code"><code>}</code></p>
+</section>

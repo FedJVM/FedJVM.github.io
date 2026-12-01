@@ -1,0 +1,121 @@
+<h1>Run Keystone on your machine</h1>
+<p class="lead">In this lesson you install JDK 27 and Maven, start the Keystone server on <code>localhost:8080</code>, check that it answers, and connect the live demo on this site to it. It takes about ten minutes, most of which is Maven downloading dependencies the first time.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Install JDK 27 and Maven and check that Maven runs on the right JDK.</li>
+    <li>Start Keystone with Maven, or build a jar and run it with the three JVM flags it needs.</li>
+    <li>Confirm the server is up and find its interactive API documentation.</li>
+    <li>Connect the browser-based live demo to your local server, and know which browsers allow it.</li>
+    <li>Fix the most common start-up problems.</li>
+  </ul>
+</div>
+
+<h2 id="what-you-need">What you need</h2>
+<ul class="checklist">
+  <li><strong>JDK 27.</strong> Early-access and general-availability builds are published at <a href="https://jdk.java.net/">jdk.java.net</a>; any distribution of Java 27 works. Check with <code>java -version</code>.</li>
+  <li><strong>Maven 3.9 or newer.</strong> Check with <code>mvn -v</code>; the line "Java version" must say 27.</li>
+  <li><strong>Git</strong>, to clone the repository.</li>
+  <li><strong>curl</strong>, for a quick health check.</li>
+  <li><strong>Chrome, Edge or Firefox</strong>, for the live demo (Safari is explained below).</li>
+</ul>
+<pre><code class="language-bash">java -version
+mvn -v</code></pre>
+<p>If <code>mvn -v</code> reports an older Java than <code>java -version</code>, Maven is using a different JDK. Point <code>JAVA_HOME</code> at your JDK 27 installation and open a new terminal.</p>
+
+<h2 id="why-jdk-27">Why JDK 27 and three extra flags</h2>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>Java ships a new version every six months. Some features arrive as <em>previews</em> (finished but open to feedback) or <em>incubators</em> (experimental libraries). Using them is like signing a waiver before trying equipment that is still being tested: you must say so explicitly every time Java compiles or runs the program.</p></div>
+<table>
+  <thead><tr><th>Flag</th><th>What it unlocks</th><th>Where Keystone uses it</th></tr></thead>
+  <tbody>
+    <tr><td><code>--enable-preview</code></td><td>Preview language and library features</td><td>Structured concurrency for the partner join checks; a primitive type pattern in the binary match protocol.</td></tr>
+    <tr><td><code>--add-modules jdk.incubator.vector</code></td><td>The Vector API for SIMD arithmetic</td><td>Testing a shot against many hitboxes at once, and comparing behaviour embeddings for anti-cheat.</td></tr>
+    <tr><td><code>-XX:+UseCompactObjectHeaders</code></td><td>Smaller object headers, so many small records take less memory</td><td>Runtime only.</td></tr>
+  </tbody>
+</table>
+<p>You do not need to type these flags when you use Maven. The project's <code>pom.xml</code> already passes them to the compiler, the test runner and the Spring Boot plugin. You only add them yourself when you run the jar directly.</p>
+<figure class="figure">
+  <img src="/site/diagrams/run-keystone-locally-start-paths.svg" alt="Maven, dev.sh and java -jar all start one JDK 27 JVM with three flags, which serves the rules, Swagger UI and OpenAPI on localhost:8080" width="960" height="510" loading="lazy" decoding="async">
+  <figcaption>Three entry points, one JVM: only the jar path makes you type the flags yourself.</figcaption>
+</figure>
+
+<h2 id="start-the-server">Start the server with Maven</h2>
+<p>Keystone lives in the <code>keystone/</code> folder of the <a href="https://github.com/FedJVM/FedJVM.github.io">fedjvm/FedJVM.github.io</a> repository, next to the source of this website.</p>
+<ol class="steps">
+  <li>Clone the repository and move into it.
+<pre><code class="language-bash">git clone https://github.com/FedJVM/FedJVM.github.io.git
+cd FedJVM.github.io</code></pre></li>
+  <li>Start Keystone from its folder.
+<pre><code class="language-bash">cd keystone &amp;&amp; mvn spring-boot:run</code></pre>
+  The first run downloads dependencies and can take a few minutes. Later runs start in seconds.</li>
+  <li>Wait for the log line saying Tomcat started on port 8080.</li>
+  <li>In a second terminal, ask for the rule catalogue to prove the server is alive.
+<pre><code class="language-bash">curl http://localhost:8080/api/v1/rules</code></pre>
+  You should get a JSON array that starts with <code>{"ruleId":"REQUIRED_FIELD","level":"FIELD","description":"A required value is missing"}</code>. That is the catalogue of every rule the server enforces, the same catalogue that refusals refer to.</li>
+</ol>
+<p>If you plan to edit Keystone's code, <code>./dev.sh</code> in the same folder keeps the server running while you work: it polls for changed sources every second, recompiles, and lets Spring Boot DevTools restart the application. <code>PORT=9090 ./dev.sh</code> picks another port.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>All data is in memory. Stopping the server, or a DevTools restart after a recompile, wipes every developer, game, player and match you created. That is fine for learning; keep any setup steps in a script so you can replay them.</p></div>
+
+<h2 id="build-and-run-the-jar">Build and run the jar</h2>
+<p>To run without Maven, for example on another machine, package the application and start the jar yourself. This is the one place where you must pass the three flags by hand.</p>
+<pre><code class="language-bash">cd keystone
+mvn package -DskipTests
+java --enable-preview --add-modules jdk.incubator.vector -XX:+UseCompactObjectHeaders \
+     -jar target/keystone-federated-engine-2.4.1.jar</code></pre>
+<p>Any setting can follow the jar name, for example <code>--server.port=9090</code>. Classes compiled with preview features are marked, so a JVM started without <code>--enable-preview</code> refuses to load them rather than misbehaving later.</p>
+
+<h2 id="api-documentation">Find the API documentation</h2>
+<p>Keystone describes itself. With the server running, open these in a browser:</p>
+<table>
+  <thead><tr><th>Address</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><code>http://localhost:8080/swagger-ui/index.html</code></td><td>Swagger UI: every endpoint, grouped, with a "Try it out" button and an Authorize dialog for the credential headers.</td></tr>
+    <tr><td><code>http://localhost:8080/v3/api-docs</code></td><td>The OpenAPI 3 description as JSON, for code generators and tools such as Postman.</td></tr>
+    <tr><td><code>http://localhost:8080/api/v1/rules</code></td><td>The rule catalogue: rule ID, level and a one-line description for each rule.</td></tr>
+  </tbody>
+</table>
+<p>For a guided tour of the endpoints by user role, read the <a href="/site/keystone/api/">API overview</a>.</p>
+
+<h2 id="connect-the-live-demo">Connect the live demo</h2>
+<p>The <a href="/site/keystone/demo/">live demo</a> is a page on this website that tells a six-chapter story by sending real requests from your browser to the Keystone server on <code>localhost:8080</code>. Nothing runs on a remote server; your browser is the client and your laptop is the platform.</p>
+<figure class="figure">
+  <img src="/site/diagrams/run-keystone-locally-browser-to-localhost.svg" alt="The demo page on fedjvm.github.io sends API calls from the browser to Keystone on localhost:8080, which allows listed origins; Safari blocks the calls" width="960" height="430" loading="lazy" decoding="async">
+  <figcaption>The page and the server never meet on the internet; your browser carries every request between them.</figcaption>
+</figure>
+<p>For that to work, Keystone must allow cross-origin requests from the page's address. The allowed origins come from the <code>keystone.site.allowed-origins</code> property. Its default list is <code>https://FedJVM.github.io</code>, <code>http://localhost:[*]</code> and <code>http://127.0.0.1:[*]</code>, where <code>[*]</code> means any port. If you host a copy of the site elsewhere, override it:</p>
+<pre><code class="language-bash">mvn spring-boot:run -Dspring-boot.run.arguments="--keystone.site.allowed-origins=https://docs.example.org,http://localhost:[*]"</code></pre>
+<p>Setting the property replaces the default list, so include every origin you still need. A bare <code>*</code> is refused at start-up on purpose.</p>
+<div class="callout callout-warning"><p class="callout-title">Browser support</p><p>A public HTTPS page talking to a server on your own machine is something browsers treat with care. <strong>Chrome and Edge</strong> may ask your permission for the site to reach devices on your local network; allow it, and Keystone answers the browser's private-network check. <strong>Firefox</strong> also works; if it shows a similar prompt, allow it in the same way. <strong>Safari</strong> blocks requests to <code>http://localhost</code> from an <code>https</code> page, so the demo cannot reach your server there. Use Chrome, Edge or Firefox.</p></div>
+<p>The demo looks for the server on port 8080, so keep that port for lesson 8.</p>
+<p>When the connection works, the demo's first chapter runs against your server and its activity feed fills with real requests and responses.</p>
+<figure class="figure">
+  <img src="/site/media/demo/demo-studio.jpg" alt="The Keystone live demo connected to a local server, with the studio chapter's approved rulebook and the activity feed of real requests" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>The demo connected to Keystone on localhost:8080, running chapter 1.</figcaption>
+</figure>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+  <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
+  <tbody>
+    <tr><td><code>Port 8080 was already in use</code></td><td>Another program holds the port. Stop it, or start Keystone elsewhere with <code>mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=9090</code> or <code>--server.port=9090</code> after the jar name. Remember the demo expects 8080.</td></tr>
+    <tr><td><code>release version 27 not supported</code></td><td>Maven runs on an older JDK. Set <code>JAVA_HOME</code> to JDK 27 and check <code>mvn -v</code> again.</td></tr>
+    <tr><td><code>UnsupportedClassVersionError</code></td><td>You started the jar with an older <code>java</code>. Use the JDK 27 binary.</td></tr>
+    <tr><td>Preview features are not enabled</td><td>You ran the jar without <code>--enable-preview</code>. Add all three flags before <code>-jar</code>.</td></tr>
+    <tr><td><code>Module jdk.incubator.vector not found</code></td><td>Add <code>--add-modules jdk.incubator.vector</code>.</td></tr>
+    <tr><td>Start-up fails naming a <code>keystone.*</code> setting</td><td>Every setting is validated when the server starts. The message names the setting and the allowed range; fix the value you overrode.</td></tr>
+    <tr><td>The demo says it cannot reach the server</td><td>Check the server is running on 8080, that you allowed local network access in Chrome or Edge, and that you are not using Safari.</td></tr>
+  </tbody>
+</table>
+<p>When the demo cannot reach the server, it says so in a banner at the top of the page instead of failing quietly. If you see it, work through the last row of the table above.</p>
+<figure class="figure">
+  <img src="/site/media/demo/demo-offline.jpg" alt="The Keystone live demo's offline banner, explaining that no Keystone server answered on localhost:8080 and how to start one" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>The banner the demo shows when nothing answers on localhost:8080.</figcaption>
+</figure>
+<div class="callout callout-warning"><p class="callout-title">Before anyone else connects</p><p>The settings file ships with a development signing secret and operator key so the server starts with no setup. Anyone who has read the source knows them. Set <code>KEYSTONE_SIGNING_SECRET</code> (at least 32 characters) and <code>KEYSTONE_OPERATOR_KEY</code> (at least 24) before exposing the server beyond your own machine.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Can I use an IDE instead of the terminal?</summary><p>Yes. Import <code>keystone/pom.xml</code> as a Maven project, set the project SDK to JDK 27 with preview features enabled, and run <code>KeystoneApplication</code> with the three JVM flags in the run configuration. Running the <code>spring-boot:run</code> Maven goal from the IDE adds the flags for you.</p></details>
+<details><summary>Do I need Docker or a database?</summary><p>No. Every storage port has an in-memory implementation and that is the default mode. The price is that all data disappears when the server stops.</p></details>
+<details><summary>Why does the live demo run in my browser instead of on a hosted server?</summary><p>It keeps the demo honest and free to host. The page on this site is only a client; every request it shows in its activity feed really goes to the Keystone process on your laptop, so you can watch the server's log at the same time.</p></details>
+<details><summary>Which JDK distribution should I pick?</summary><p>Any build of Java 27 works, including the OpenJDK builds at jdk.java.net. What matters is the version number, because Keystone compiles with release 27 and uses its preview features.</p></details>

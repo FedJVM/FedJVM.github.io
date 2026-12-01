@@ -1,0 +1,151 @@
+<h1>Optional and null safety in Java</h1>
+<p class="lead">Java's type system does not say whether a reference may be <code>null</code>, so a missing value can travel a long way before it crashes. This page covers why null is a problem, what <code>Optional</code> is for and what it is not for, the <code>Optional</code> API, failing fast with <code>Objects.requireNonNull</code> and record constructors, <code>null</code> in <code>switch</code>, JSpecify nullness annotations, and where Project Valhalla's null-restricted types stand.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Use <code>Optional</code> as a <strong>return type</strong> for "there may be no result". Avoid it in fields, parameters and collections.</li>
+    <li>Prefer <code>map</code>, <code>orElseGet</code> and <code>orElseThrow</code> over <code>isPresent()</code> followed by <code>get()</code>.</li>
+    <li>Reject <code>null</code> at the boundary: <code>Objects.requireNonNull</code> in record compact constructors makes invalid objects impossible to create.</li>
+    <li>A <code>switch</code> throws <code>NullPointerException</code> on <code>null</code> unless it has a <code>case null</code> label (JDK 21 and later).</li>
+    <li>JSpecify annotations let tools check nullness today. Null-restricted types in the language are still a draft proposal.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">Why null is a problem</h2>
+<p>Tony Hoare, who introduced null references in 1965, later called them his "billion-dollar mistake". In Java, every reference type silently includes <code>null</code>. A method declared to return <code>Customer</code> might return a customer or nothing, and the signature does not say which. The compiler accepts <code>customer.name().length()</code> either way.</p>
+<p>The result is a <code>NullPointerException</code> that fires where the value is <em>used</em>, often far from where it went missing. Null is also ambiguous: does a null email mean "not provided", "not loaded yet", "deleted" or "lookup failed"? Each reader has to guess.</p>
+<p>Java has no single fix. Instead it offers several tools, each for a different part of the problem: <code>Optional</code> for return values, fail-fast checks for inputs, patterns that handle <code>null</code> explicitly, and annotations for static analysis.</p>
+
+<h2 id="what-optional-is-for">What Optional is for</h2>
+<p><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html"><code>java.util.Optional&lt;T&gt;</code></a>, added in Java 8, is a container that holds either one non-null value or nothing. Its API note is unusually direct about its purpose:</p>
+<div class="callout callout-java">
+  <p class="callout-title">From the Optional API note</p>
+  <p>"Optional is primarily intended for use as a method return type where there is a clear need to represent 'no result,' and where using null is likely to cause errors. A variable whose type is Optional should never itself be null; it should always point to an Optional instance."</p>
+</div>
+<pre><code class="language-java">Optional&lt;Customer&gt; findCustomer(CustomerId id) {
+    return Optional.ofNullable(customersById.get(id));
+}
+
+Optional&lt;Customer&gt; none = Optional.empty();
+Optional&lt;Customer&gt; some = Optional.of(customer);</code></pre>
+<p>There are three factories. <code>Optional.of(value)</code> throws <code>NullPointerException</code> if the value is null, so use it when null would be a bug. <code>Optional.ofNullable(value)</code> converts a possibly-null reference, which is the usual bridge from maps and older APIs. <code>Optional.empty()</code> is the explicit "no result".</p>
+<p>The return type now documents the possibility of absence, and the caller cannot reach the value without deciding what happens when it is missing. For primitives there are <code>OptionalInt</code>, <code>OptionalLong</code> and <code>OptionalDouble</code>, which streams return from <code>max()</code> or <code>average()</code>.</p>
+
+<h2 id="optional-api">The Optional API</h2>
+<p>The power of <code>Optional</code> is in chaining transformations that run only when a value is present.</p>
+<pre><code class="language-java">String domain = findEmail(customerId)
+        .map(email -&gt; email.substring(email.indexOf('@') + 1))
+        .filter(host -&gt; !host.isBlank())
+        .orElse("unknown");
+
+Customer customer = findCustomer(id)
+        .orElseThrow(() -&gt; new CustomerNotFoundException(id));
+
+findCustomer(id).ifPresentOrElse(
+        this::sendWelcomeBack,
+        () -&gt; System.out.println("no customer " + id));</code></pre>
+<figure class="figure">
+  <img src="/site/diagrams/optional-and-null-map-filter-orelse-pipeline.svg" alt="An Optional pipeline with a present email flowing through map and filter, and an empty or blank value skipping to the orElse default" width="960" height="440" loading="lazy" decoding="async">
+  <figcaption>map and filter only touch a present value; anything that becomes empty slides straight through to orElse.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Method</th><th>Since</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>map(f)</code></td><td>8</td><td>Transforms the value; a null result becomes empty</td></tr>
+    <tr><td><code>flatMap(f)</code></td><td>8</td><td>Chains a function that itself returns an <code>Optional</code></td></tr>
+    <tr><td><code>filter(p)</code></td><td>8</td><td>Keeps the value only if it matches</td></tr>
+    <tr><td><code>orElse(v)</code></td><td>8</td><td>Value or a default that is always evaluated</td></tr>
+    <tr><td><code>orElseGet(supplier)</code></td><td>8</td><td>Value or a default computed only when empty</td></tr>
+    <tr><td><code>orElseThrow(supplier)</code></td><td>8</td><td>Value or your exception</td></tr>
+    <tr><td><code>orElseThrow()</code></td><td>10</td><td>Value or <code>NoSuchElementException</code>; the clearer name for <code>get()</code></td></tr>
+    <tr><td><code>ifPresentOrElse(action, emptyAction)</code></td><td>9</td><td>Runs one of two actions</td></tr>
+    <tr><td><code>or(supplier)</code></td><td>9</td><td>Falls back to another <code>Optional</code></td></tr>
+    <tr><td><code>stream()</code></td><td>9</td><td>A stream of zero or one element</td></tr>
+    <tr><td><code>isEmpty()</code></td><td>11</td><td>The opposite of <code>isPresent()</code></td></tr>
+  </tbody>
+</table>
+<p>Two distinctions catch people out. <code>orElse(createDefault())</code> calls <code>createDefault()</code> even when a value is present; use <code>orElseGet(this::createDefault)</code> when the default is expensive or has side effects. And <code>map</code> versus <code>flatMap</code>: if your function already returns an <code>Optional</code>, <code>map</code> gives you <code>Optional&lt;Optional&lt;T&gt;&gt;</code>, which is almost never what you want.</p>
+<figure class="figure">
+  <img src="/site/diagrams/optional-and-null-map-vs-flatmap.svg" alt="map with a function returning Optional produces a nested Optional of Optional of String, while flatMap returns a single Optional of String" width="960" height="420" loading="lazy" decoding="async">
+  <figcaption>Choose by what the function returns: a plain value calls for map, an Optional calls for flatMap.</figcaption>
+</figure>
+<p>In code, with a <code>Customer</code> class whose <code>email()</code> method returns <code>Optional&lt;String&gt;</code>:</p>
+<pre><code class="language-java">Optional&lt;String&gt; findEmail(CustomerId id) {
+    return findCustomer(id).flatMap(Customer::email);
+}
+
+Optional&lt;Optional&lt;String&gt;&gt; nested = findCustomer(id).map(Customer::email);</code></pre>
+<p><code>stream()</code> is handy for collecting only the present values from many lookups: <code>ids.stream().map(this::findEmail).flatMap(Optional::stream).toList()</code>.</p>
+
+<h2 id="optional-misuse">How not to use Optional</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Do</h3><ul>
+    <li>Return <code>Optional</code> from lookups that may find nothing.</li>
+    <li>Return an empty collection, not <code>Optional&lt;List&lt;T&gt;&gt;</code> or <code>null</code>.</li>
+    <li>Unwrap once, near where the value is used.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid</h3><ul>
+    <li><code>Optional</code> fields, which are not serializable and add an object per field.</li>
+    <li><code>Optional</code> parameters; use an overload or a nullable parameter documented as such.</li>
+    <li><code>if (opt.isPresent()) { opt.get() ... }</code>, which is null checking with extra steps.</li>
+    <li>Returning <code>null</code> from a method declared to return <code>Optional</code>.</li>
+    <li>Using <code>==</code> or <code>synchronized</code> on an <code>Optional</code>; it is a value-based class.</li>
+  </ul></div>
+</div>
+<p>Parameters are the most debated rule. An <code>Optional</code> parameter forces every caller to wrap arguments, and it can still be passed <code>null</code>, so it does not remove a check. These are guidelines, not compiler rules, and some teams do use <code>Optional</code> parameters where "deliberately absent" is a meaningful input. Be consistent within a codebase.</p>
+
+<h2 id="fail-fast">Failing fast with requireNonNull and records</h2>
+<p>For inputs, the best strategy is to reject <code>null</code> immediately, at the point where it enters your code, so the stack trace points at the culprit rather than at some later use. <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html"><code>java.util.Objects</code></a> provides the tools: <code>requireNonNull(value, message)</code> throws a <code>NullPointerException</code> with your message and returns the value, so it fits inside assignments; <code>requireNonNullElse(value, fallback)</code> (Java 9) substitutes a default.</p>
+<p>Records make this systematic. A <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10">compact constructor</a> runs on every construction path, so a record that checks its components cannot exist in an invalid state:</p>
+<pre><code class="language-java">public record Account(String id, String ownerName, List&lt;String&gt; tags) {
+    public Account {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(ownerName, "ownerName");
+        tags = List.copyOf(tags);
+    }
+}</code></pre>
+<p><code>List.copyOf</code> does double duty: it makes a defensive, unmodifiable copy, and it throws <code>NullPointerException</code> if the list or any element is null. The same is true of <code>List.of</code>, <code>Set.of</code> and <code>Map.of</code>. Everything downstream of this constructor can rely on non-null fields without checking again.</p>
+<p>Where should the checks go? Put them where untrusted values enter: public constructors, public methods of a library, and the code that converts requests, messages or database rows into domain objects. Private helpers called only from already-checked code do not need to repeat them. When building the message is expensive, the overload <code>requireNonNull(value, () -&gt; "...")</code> creates it only on failure, and <code>requireNonNullElseGet</code> does the same for a default. Prefer these explicit checks over <code>assert</code>, which is disabled unless the JVM runs with <code>-ea</code>.</p>
+<figure class="figure">
+  <img src="/site/diagrams/optional-and-null-where-nulls-are-handled.svg" alt="Raw input that may contain nulls is lifted by requireNonNull and compact constructors into a null-free domain whose lookups return Optional" width="960" height="460" loading="lazy" decoding="async">
+  <figcaption>Nulls are allowed only at the edge; the lifting step either removes them or rejects the input before it reaches domain code.</figcaption>
+</figure>
+
+<h2 id="null-in-switch">Null in switch and patterns</h2>
+<p>A <code>switch</code> on a reference has always thrown <code>NullPointerException</code> when the selector is null. Pattern matching for <code>switch</code> (<a href="https://openjdk.org/jeps/441">JEP 441</a>, final in JDK 21) keeps that default, but lets you handle null explicitly with a <code>case null</code> label:</p>
+<pre><code class="language-java">static String describe(Object value) {
+    return switch (value) {
+        case null -&gt; "nothing";
+        case String text when text.isBlank() -&gt; "blank text";
+        case String text -&gt; "text: " + text;
+        case Integer number -&gt; "number: " + number;
+        default -&gt; "something else";
+    };
+}</code></pre>
+<p>You can also combine it as <code>case null, default -&gt;</code>. Without any <code>case null</code>, the switch still throws, which is usually the right behaviour: nulls should not reach a switch unannounced. Type patterns never match null, so <code>value instanceof String text</code> is false for a null <code>value</code>, and the binding is never null. See <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.11.1">JLS 14.11.1</a> for the rules.</p>
+
+<h2 id="nullness-annotations">Nullness annotations and JSpecify</h2>
+<p>For years Java had many competing <code>@Nullable</code> annotations (JSR 305, JetBrains, Checker Framework, Android, Eclipse), each understood by different tools. <a href="https://jspecify.dev/">JSpecify</a> is a joint effort by companies and tool vendors to agree on one set with precise semantics. Version 1.0.0, released in 2024, contains four annotations in <code>org.jspecify.annotations</code>: <code>@NullMarked</code>, <code>@Nullable</code>, <code>@NonNull</code> and <code>@NullUnmarked</code>.</p>
+<pre><code class="language-java">@NullMarked
+package com.example.billing;
+
+import org.jspecify.annotations.NullMarked;</code></pre>
+<pre><code class="language-java">public interface CustomerDirectory {
+    Customer require(CustomerId id);
+    @Nullable Customer findOrNull(CustomerId id);
+}</code></pre>
+<p>Inside a <code>@NullMarked</code> scope, every type is non-null unless annotated <code>@Nullable</code>, so you only mark the exceptions. The annotations do nothing at run time; their value comes from tools that read them, such as NullAway and IntelliJ IDEA, which report possible null dereferences at build time. Spring Framework 7 uses JSpecify annotations throughout its own API. The annotations are a community standard, not part of the JDK.</p>
+
+<h2 id="valhalla">Null-restricted types in Project Valhalla</h2>
+<p><a href="https://openjdk.org/projects/valhalla/">Project Valhalla</a> is exploring nullness in the language itself. A JEP draft, <a href="https://openjdk.org/jeps/8303099">Null-Restricted and Nullable Types (Preview)</a>, proposes nullness markers on types: <code>Foo!</code> would exclude null and <code>Foo?</code> would deliberately include it, with plain <code>Foo</code> keeping today's unspecified meaning. It is a <strong>draft</strong>: it is not targeted to any release, and its syntax and rules may change. Separately, <a href="https://openjdk.org/jeps/401">JEP 401, Value Objects (Preview)</a> is listed as integrated for JDK 28 as a preview feature; it introduces identity-free objects but does not itself add null-restricted types.</p>
+<p>Until a feature like this is final, the practical toolkit is the one above: <code>Optional</code> for return values, fail-fast constructors, explicit <code>case null</code> and JSpecify annotations checked in your build.</p>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the FedJVM case study, follows this split. Storage lookups such as <code>findGame</code> return <code>Optional</code>, and domain records reject null components in compact constructors, so domain logic rarely needs a null check. Incoming HTTP requests are deliberately raw, with fields that may be null, and are "lifted" into validated domain types at the boundary. Keystone also passes <code>Optional</code> as a parameter in a few places where an explicitly absent value is part of the operation. The article <a href="/site/articles/make-illegal-states-unrepresentable/">Make illegal states unrepresentable</a> shows how the lifting works.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is Optional.get() deprecated?</summary><p>No, but it is discouraged. It throws <code>NoSuchElementException</code> when empty, which the name does not suggest. Java 10 added <code>orElseThrow()</code> with identical behaviour and a clearer name, and most style guides prefer it, or better, one of the methods that supplies a default.</p></details>
+<details><summary>Does Optional make my code slower?</summary><p>Each <code>Optional</code> is a small object, so a hot loop that creates millions of them adds allocation, although the JIT can often remove short-lived ones. For return values from lookups the cost is negligible. It matters more for fields, which is one reason not to store <code>Optional</code> in them.</p></details>
+<details><summary>Should a method return null or an empty collection?</summary><p>An empty collection, always. <code>List.of()</code> and <code>Collections.emptyList()</code> cost nothing, and callers can loop over the result without a check. <code>Optional&lt;List&lt;T&gt;&gt;</code> adds a second way to say "nothing" and should be avoided.</p></details>
+<details><summary>Will Java ever have non-nullable types?</summary><p>Project Valhalla has a JEP draft for null-restricted and nullable types, but it is not targeted to any release. Nothing in a released JDK enforces non-null types today, so use fail-fast checks and JSpecify annotations with a checker such as NullAway.</p></details>

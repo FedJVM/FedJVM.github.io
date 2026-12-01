@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java Error Handling with Sealed Result Types | FedJVM</title>
+  <meta name="description" content="Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.">
+  <meta name="keywords" content="java sealed result type, java exceptions vs result types, rfc 9457 problem details spring, spring problemdetail, exhaustive switch sealed interface, java validation error codes">
+  <meta name="author" content="Abhishek Sengar">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2a47">
+  <link rel="canonical" href="https://FedJVM.github.io/site/articles/rejections-are-data/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FedJVM">
+  <meta property="og:title" content="Java Error Handling with Sealed Result Types | FedJVM">
+  <meta property="og:description" content="Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.">
+  <meta property="og:url" content="https://FedJVM.github.io/site/articles/rejections-are-data/">
+  <meta property="og:image" content="https://FedJVM.github.io/site/previews/articles-rejections-are-data.jpg">
+  <meta property="og:image:secure_url" content="https://FedJVM.github.io/site/previews/articles-rejections-are-data.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rejections are data, not crashes">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:modified_time" content="2026-12-01">
+  <meta property="article:author" content="Abhishek Sengar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Java Error Handling with Sealed Result Types | FedJVM">
+  <meta name="twitter:description" content="Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.">
+  <meta name="twitter:image" content="https://FedJVM.github.io/site/previews/articles-rejections-are-data.jpg">
+  <meta name="twitter:image:alt" content="Rejections are data, not crashes">
+  <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="search-index" href="/site/search-index.json">
+  <link rel="stylesheet" href="/site/assets/brand.css">
+  <link rel="stylesheet" href="/site/assets/site.css">
+
+  <script src="/site/assets/site.js" defer></script>
+  <script src="/site/assets/code-highlight.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://FedJVM.github.io/#website",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "description": "FedJVM: Federated systems on the Java Virtual Machine",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://FedJVM.github.io/#organization",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "logo": "https://FedJVM.github.io/site/apple-touch-icon.png",
+      "sameAs": [
+        "https://github.com/FedJVM/FedJVM.github.io"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://FedJVM.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://FedJVM.github.io/site/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Rejections are data",
+          "item": "https://FedJVM.github.io/site/articles/rejections-are-data/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Rejections are data",
+      "name": "Java Error Handling with Sealed Result Types | FedJVM",
+      "description": "Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.",
+      "url": "https://FedJVM.github.io/site/articles/rejections-are-data/",
+      "mainEntityOfPage": "https://FedJVM.github.io/site/articles/rejections-are-data/",
+      "image": [
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/previews/articles-rejections-are-data.jpg",
+          "name": "Rejections are data, not crashes",
+          "caption": "Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.",
+          "width": 1200,
+          "height": 630
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/rejections-are-data-rejection-flow.svg",
+          "name": "A ConstraintViolation is caught by the governor and sent two ways: to the caller as problem details and to anti-cheat as a RejectionFact",
+          "caption": "One failure serves two readers: the caller gets a precise answer, and the evidence trail gets a fact.",
+          "width": 960,
+          "height": 520
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/rejections-are-data-level-to-http-status.svg",
+          "name": "Table of constraint levels with example rules: field and aggregate return 422 and count as evidence; lifecycle 409 and authorization 401 or 403 do not",
+          "caption": "The level alone decides both the HTTP status and whether anti-cheat counts the rejection.",
+          "width": 960,
+          "height": 414
+        }
+      ],
+      "inLanguage": "en",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "timeRequired": "PT8M",
+      "isPartOf": {
+        "@id": "https://FedJVM.github.io/#website"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Abhishek Sengar",
+        "url": "https://FedJVM.github.io/site/about/",
+        "sameAs": [
+          "https://github.com/monad-one",
+          "https://www.linkedin.com/in/abhishek-sengar"
+        ]
+      },
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      },
+      "keywords": "java sealed result type, java exceptions vs result types, rfc 9457 problem details spring, spring problemdetail, exhaustive switch sealed interface, java validation error codes",
+      "about": [
+        {
+          "@type": "ComputerLanguage",
+          "name": "Java",
+          "url": "https://openjdk.org/"
+        }
+      ],
+      "proficiencyLevel": "Intermediate",
+      "citation": [
+        "https://openjdk.org/jeps/409",
+        "https://openjdk.org/jeps/441",
+        "https://openjdk.org/jeps/440",
+        "https://www.rfc-editor.org/rfc/rfc9457"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Should validation errors be checked exceptions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Checked exceptions force every caller to declare or handle them, which spreads through lambdas and streams awkwardly. An unchecked exception inside the domain, converted to a sealed result type at decision points, gives you the compiler's help where it matters without the noise."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why return 422 rather than 400 for a broken rule?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "400 usually means the request could not be parsed. 422 means it was understood but breaks a rule. Keystone uses its encoding rule for unreadable JSON and 422 for well-formed requests that fail a field or aggregate rule, so clients can tell the two apart."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need an event bus to record rejections?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The essential step is to turn each rejection into a record with actor, resource, rule and time, and to send it somewhere durable. An event topic keeps the anti-cheat code decoupled from every governor, but a simple append to a table works too."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many rule ids is too many?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Aim for one per rule a client or moderator would want to distinguish. Keystone has 68 across four levels. If two failures always get the same handling and the same explanation, they can share an id."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="layout-doc" data-section="articles">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="30" height="30"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+      <nav class="site-nav" aria-label="Main"><a class="is-secondary" href="/site/projects/">Projects</a><a href="/site/keystone/">Keystone</a><a class="is-secondary" href="/site/keystone/tutorials/">Tutorial</a><a href="/site/keystone/demo/" aria-label="Live demo"><span class="nav-live-dot" aria-hidden="true"></span><span class="nav-label-full">Live demo</span><span class="nav-label-short">Demo</span></a><a class="nav-group-start" href="/site/java/">Java</a><a href="/site/articles/" aria-current="true">Articles</a><a class="nav-about" href="/site/about/">About</a></nav>
+      <div class="header-actions">
+        <a class="header-about" href="/site/about/">About</a>
+        <button class="header-button search-button" type="button" aria-haspopup="dialog" aria-label="Search the site" title="Search (/)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+          <span class="search-button-label">Search</span><kbd>/</kbd>
+        </button>
+        <button class="header-button theme-button" type="button" aria-label="Switch between light and dark theme" title="Light or dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+        <a class="header-button header-github" href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener" aria-label="FedJVM on GitHub" title="FedJVM on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="search-dialog" aria-label="Search the site">
+    <form class="search-form" method="dialog" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+      <input class="search-input" type="search" placeholder="Search articles, tutorials and projects" autocomplete="off" spellcheck="false" aria-label="Search articles, tutorials and projects" aria-controls="search-results">
+      <button class="search-close" type="submit" aria-label="Close search">Esc</button>
+    </form>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+    <p class="search-hint">Try <em>sealed</em>, <em>records</em>, <em>virtual threads</em> or <em>projection</em>.</p>
+  </dialog>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Sections"><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/java/">Java concepts</a><span class="nav-group-count">8</span></h2></div><div class="nav-group is-current"><h2 class="nav-group-title"><a href="/site/articles/">Design articles</a><span class="nav-group-count">11</span></h2><ol><li><a href="/site/articles/data-is-the-subject/">Data is the subject</a></li><li><a href="/site/articles/make-illegal-states-unrepresentable/">Make illegal states unrepresentable</a></li><li><a href="/site/articles/typed-identity/">Typed identity</a></li><li><a href="/site/articles/rejections-are-data/" aria-current="page">Rejections are data</a></li><li><a href="/site/articles/capabilities-and-the-audit-log/">Capabilities and the audit log</a></li><li><a href="/site/articles/sharing-by-projection/">Sharing by projection</a></li><li><a href="/site/articles/the-server-is-the-referee/">The server is the referee</a></li><li><a href="/site/articles/rules-are-data/">Rules are data</a></li><li><a href="/site/articles/ports-and-in-memory-adapters/">Ports and in-memory adapters</a></li><li><a href="/site/articles/trust-across-websites/">Trust across websites</a></li><li><a href="/site/articles/modern-java-feature-map/">Modern Java feature map</a></li></ol></div><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/keystone/tutorials/">Keystone tutorial</a><span class="nav-group-count">8</span></h2></div></aside>
+    <main id="main" class="content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/site/articles/">Articles</a></li><li aria-current="page">Rejections are data</li></ol></nav>
+      <p class="page-meta"><span>8 min read</span><span>Updated <time datetime="2026-12-01">1 December 2026</time></span></p>
+      <article class="prose">
+<h1>Rejections are data, not crashes</h1>
+<p class="lead">When a request breaks a rule, most Java services throw, log a stack trace and send a vague error. This article argues that a rejected request is a fact worth keeping: which rule, at which level, by whom and when. It covers exceptions versus result types in Java, sealed outcome types with exhaustive <code>switch</code>, mapping to RFC 9457 problem details, and using rejections as evidence.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>A rejection should carry a stable rule id and a constraint level, not just a message.</li>
+    <li>Use exceptions to abort deep inside construction; convert them to a sealed outcome type where a caller has to decide what to do.</li>
+    <li>An exhaustive <code>switch</code> over a sealed outcome makes "forgot to handle the failure" a compile error.</li>
+    <li>Map levels, not individual rules, to HTTP statuses, and return RFC 9457 problem details carrying the rule id.</li>
+    <li>Publish rejections as facts. Repeated rule violations are some of the best evidence of cheating or abuse you will ever get.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem with throwing and forgetting</h2>
+<p>Keystone's design audit describes the old behaviour plainly: constraint violations threw <code>IllegalArgumentException</code>, which reached clients as a generic 500 error and was never recorded. A player who tried to teleport across the map, or fire faster than the weapon allows, got the same response as a server bug, and left no trace. The anti-cheat system that was supposed to count repeated violations had nothing to count.</p>
+<p>That is two failures in one. The client cannot tell what it did wrong, so it cannot fix it or explain it to a user. And the server throws away the most useful signal it has about bad behaviour.</p>
+
+<div class="callout callout-design">
+  <p class="callout-title">Design rule R4</p>
+  <p>Constraint failures are data, not crashes. A rejected intent is itself a typed fact (which rule, which level, by whom, when). It is returned to the caller as a precise error and recorded as evidence.</p>
+</div>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>A good referee does not just blow the whistle. They say which rule was broken, they write it in the match report, and if the same player keeps doing it, the report shows a pattern. A rejection in Keystone works the same way: a named rule for the player, an entry in the report for the officials.</p>
+</div>
+
+<h2 id="shape-of-a-rejection">The shape of a rejection</h2>
+<p>Keystone builds rejections from three small types. A <code>RuleId</code> enum names every rule and knows its level and a one-sentence description. A <code>Rejection</code> record pairs a rule with a detail message for this specific case. A <code>RejectionFact</code> adds the actor, the resource and the time, which turns a refusal into evidence.</p>
+<pre><code class="language-java">public enum ConstraintLevel { FIELD, AGGREGATE, LIFECYCLE, AUTHORIZATION }
+
+public record Rejection(RuleId rule, String detail) {
+    public ConstraintLevel level() {
+        return rule.level();
+    }
+}
+
+public record RejectionFact(Actor actor, ResourceRef resource, Rejection rejection, Instant rejectedAt) {}</code></pre>
+<p>These are simplified from Keystone's rule types. The important decision is the enum. Free-text error codes drift, get misspelt and cannot be enumerated. An enum can be listed (Keystone publishes all 68 rules at <code>GET /api/v1/rules</code>), switched over, and used as a key in tests: "this input must fail with <code>WEAPON_COOLDOWN</code>" is a much stronger assertion than "this input must fail".</p>
+
+<h2 id="exceptions-or-results">Exceptions or result types?</h2>
+<p>Java offers two ways to report failure, and both have a place.</p>
+<p><strong>Exceptions</strong> are the only way to stop a constructor. When a compact constructor finds a speed over the limit, it must throw, or a bad object exists. They also unwind deep call stacks cheaply in code terms: a geometry check six calls down does not need to thread a result back through every frame.</p>
+<p><strong>Result types</strong> make failure part of the method signature. A caller cannot ignore a return value it has to unpack, and the compiler can check that every case is handled. They suit the points where a decision is made: send a socket message or not, count a rejection or not.</p>
+<p>Keystone uses both, with a clear boundary. Inside the domain, checks throw a single <code>ConstraintViolation</code> exception that carries a <code>RuleId</code>. It is created without a stack trace, because it is an expected outcome rather than a bug, which also makes it cheap enough to throw inside the game loop. At the point where an intent is submitted, the governor catches it, publishes the fact and returns a sealed outcome instead.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/rejections-are-data-rejection-flow.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/rejections-are-data-rejection-flow.svg" alt="A ConstraintViolation is caught by the governor and sent two ways: to the caller as problem details and to anti-cheat as a RejectionFact" width="960" height="520" loading="lazy" decoding="async"></a>
+  <figcaption>One failure serves two readers: the caller gets a precise answer, and the evidence trail gets a fact.</figcaption>
+</figure>
+
+<div class="callout callout-java">
+  <p class="callout-title">The Java idea</p>
+  <p>A <code>RuntimeException</code> subclass can call the four-argument constructor with <code>writableStackTrace</code> set to <code>false</code>. Filling in a stack trace is the expensive part of throwing; skipping it makes an exception used for control flow close to free. Do this only for exceptions that represent expected outcomes, never for bugs.</p>
+</div>
+
+<p>In Keystone the exception is a small final class. Simplified:</p>
+<pre><code class="language-java">public final class ConstraintViolation extends RuntimeException {
+    private final RuleId rule;
+    private final String detail;
+
+    public ConstraintViolation(RuleId rule, String detail) {
+        super(rule.name() + ": " + detail, null, false, false);
+        this.rule = rule;
+        this.detail = detail;
+    }
+
+    public Rejection toRejection() {
+        return new Rejection(rule, detail);
+    }
+}</code></pre>
+
+<h2 id="sealed-outcomes">Sealed outcomes and exhaustive switch</h2>
+<p>The outcome type has exactly two cases, and the <code>permits</code> clause says so:</p>
+<pre><code class="language-java">public sealed interface IntentOutcome&lt;T&gt; permits Accepted, Rejected {
+    record Accepted&lt;T&gt;(T result) implements IntentOutcome&lt;T&gt; {}
+    record Rejected&lt;T&gt;(Rejection rejection) implements IntentOutcome&lt;T&gt; {}
+}
+
+switch (arena.submitIntent(matchId, player, frame)) {
+    case Accepted&lt;Integer&gt; accepted -&gt; send(QUEUED, new IntentReceipt(accepted.result()));
+    case Rejected&lt;Integer&gt; rejected -&gt; send(REJECTION, RejectionView.of(rejected.rejection()));
+}</code></pre>
+<p>This mirrors how Keystone's WebSocket handler responds to a game frame. There is no <code>default</code> branch, and none is needed: the compiler knows the two cases are the only ones. If someone later adds a third outcome, say <code>Deferred</code>, every switch like this one stops compiling until it decides what to do. Compare that with a boolean flag plus a nullable error field, where forgetting the failure branch is silent.</p>
+<p>Record patterns can go one step further and destructure in the case label, for example <code>case Rejected(Rejection(var rule, var detail))</code>, when the handler only needs the parts.</p>
+
+<h2 id="problem-details">Mapping to RFC 9457 problem details</h2>
+<p>Over HTTP, a rejection becomes a <code>application/problem+json</code> response as defined by RFC 9457, the standard format for machine-readable HTTP errors. Spring's <code>ProblemDetail</code> class builds it. Keystone sets the <code>type</code> to a stable URN per rule, the <code>title</code> to the rule's description, the <code>detail</code> to the specific message, and adds <code>ruleId</code> and <code>level</code> as extension members.</p>
+<pre><code class="language-json">{
+  "type": "urn:keystone:rule:PARTNER_ORIGIN_FORMAT",
+  "title": "Partner origins are https hosts without wildcard, path, query or credentials",
+  "status": 422,
+  "detail": "partner origin requires the https scheme",
+  "ruleId": "PARTNER_ORIGIN_FORMAT",
+  "level": "FIELD"
+}</code></pre>
+<p>The status code comes from the level, in one switch: field and aggregate failures are 422 Unprocessable Content, lifecycle failures are 409 Conflict, and authorization failures are 401 when credentials are missing, invalid or expired, otherwise 403. Because the switch is over the level enum and has no default, adding a rule never needs new mapping code, and adding a level forces a decision.</p>
+<p>A simplified version of that switch:</p>
+<pre><code class="language-java">static HttpStatus statusFor(RuleId rule) {
+    return switch (rule.level()) {
+        case FIELD, AGGREGATE -&gt; HttpStatus.UNPROCESSABLE_CONTENT;
+        case LIFECYCLE -&gt; HttpStatus.CONFLICT;
+        case AUTHORIZATION -&gt; UNAUTHENTICATED_RULES.contains(rule) ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN;
+    };
+}</code></pre>
+
+<h2 id="rejections-as-evidence">Rejections as anti-cheat evidence</h2>
+<p>Every rejection that passes through Keystone's mutation gateway or intent submission is published as a <code>RejectionFact</code> on an internal event topic. The anti-cheat governor subscribes. It ignores lifecycle and authorization failures (an expired session is not cheating) and counts field and aggregate failures by a player inside a match: speed over the limit, firing during cooldown, hits that do not match the server's raycast, shots through walls.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/rejections-are-data-level-to-http-status.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/rejections-are-data-level-to-http-status.svg" alt="Table of constraint levels with example rules: field and aggregate return 422 and count as evidence; lifecycle 409 and authorization 401 or 403 do not" width="960" height="414" loading="lazy" decoding="async"></a>
+  <figcaption>The level alone decides both the HTTP status and whether anti-cheat counts the rejection.</figcaption>
+</figure>
+<p>Each counted rejection becomes an evidence item with a severity that grows with the count. When the count reaches the policy threshold, five by default and adjustable by operators, the match is quarantined and a verdict case opens for human review. The evidence trail names the rules, so a moderator sees "<code>SHOT_OCCLUDED</code>, rejection #4" rather than "suspicious activity".</p>
+<p>This is where R4 pays for itself. The same data structure serves the player who needs to know why a request failed, the client developer who needs a stable code to handle, the test suite that asserts a specific rule, and the moderator who needs evidence.</p>
+
+<div class="callout callout-try">
+  <p class="callout-title">Try it</p>
+  <p>In the <a href="/site/keystone/demo/">live demo</a>, send a movement that is too fast or fire twice in a row and watch the rejection arrive with its rule id. The <a href="/site/keystone/tutorials/follow-a-change-end-to-end/">follow a change end to end</a> tutorial traces a refused request through each layer.</p>
+</div>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>A public rule catalogue tells attackers exactly which checks exist. Keystone accepts that, because the checks are enforced on the server and knowing them does not help bypass them. If your rules include secret heuristics, keep those out of the public catalogue and report them with a generic id.</p>
+</div>
+<p>Using an exception internally means a careless <code>catch (RuntimeException e)</code> can swallow a rejection; keep catch sites few and specific. Detail messages are written for developers and are not localised; clients should key their own text off the rule id. And counting rejections is only one signal. A careful cheater who stays just inside every limit produces no rejections at all, which is why Keystone also scores behaviour from telemetry.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Should validation errors be checked exceptions?</summary><p>Checked exceptions force every caller to declare or handle them, which spreads through lambdas and streams awkwardly. An unchecked exception inside the domain, converted to a sealed result type at decision points, gives you the compiler's help where it matters without the noise.</p></details>
+<details><summary>Why return 422 rather than 400 for a broken rule?</summary><p>400 usually means the request could not be parsed. 422 means it was understood but breaks a rule. Keystone uses its encoding rule for unreadable JSON and 422 for well-formed requests that fail a field or aggregate rule, so clients can tell the two apart.</p></details>
+<details><summary>Do I need an event bus to record rejections?</summary><p>No. The essential step is to turn each rejection into a record with actor, resource, rule and time, and to send it somewhere durable. An event topic keeps the anti-cheat code decoupled from every governor, but a simple append to a table works too.</p></details>
+<details><summary>How many rule ids is too many?</summary><p>Aim for one per rule a client or moderator would want to distinguish. Keystone has 68 across four levels. If two failures always get the same handling and the same explanation, they can share an id.</p></details>
+
+      </article>
+      <section class="official-links" aria-labelledby="official-title"><h2 id="official-title">Go deeper in the official documentation</h2><ul class="official-grid"><li><a class="official-card" href="https://openjdk.org/jeps/409" rel="noopener external"><small>openjdk.org</small><strong>JEP 409: Sealed Classes</strong><span>The basis for closed outcome types such as Accepted and Rejected.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/441" rel="noopener external"><small>openjdk.org</small><strong>JEP 441: Pattern Matching for switch</strong><span>Exhaustive switches that make a forgotten failure branch a compile error.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/440" rel="noopener external"><small>openjdk.org</small><strong>JEP 440: Record Patterns</strong><span>Destructuring an outcome directly in a case label.</span></a></li><li><a class="official-card" href="https://www.rfc-editor.org/rfc/rfc9457" rel="noopener external"><small>rfc-editor.org</small><strong>RFC 9457: Problem Details for HTTP APIs</strong><span>The standard JSON shape for machine-readable HTTP errors.</span></a></li></ul></section>
+      <section class="related" aria-labelledby="related-title"><h2 id="related-title">Keep reading</h2><div class="card-grid"><a class="doc-card" href="/site/articles/make-illegal-states-unrepresentable/"><strong>Make illegal states unrepresentable</strong><span>Enforce Java constraints at field, aggregate and lifecycle level with records, compact constructors and sealed types, and lift raw input into them at the edge.</span></a><a class="doc-card" href="/site/articles/capabilities-and-the-audit-log/"><strong>Capabilities and the audit log</strong><span>Pass the right to mutate as a typed Java capability, route every write through one gateway with optimistic versions, and log who changed what, before and after.</span></a><a class="doc-card" href="/site/keystone/tutorials/follow-a-change-end-to-end/"><strong>Follow a change end to end</strong><span>Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.</span></a></div></section>
+      <nav class="pager" aria-label="Previous and next"><a class="pager-link is-previous" href="/site/articles/typed-identity/" rel="prev"><span class="pager-direction">Previous</span><span class="pager-title">Typed identity</span></a><a class="pager-link is-next" href="/site/articles/capabilities-and-the-audit-log/" rel="next"><span class="pager-direction">Next</span><span class="pager-title">Capabilities and the audit log</span></a></nav>
+    </main>
+    <aside class="toc-column"><nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#the-problem">The problem with throwing and forgetting</a></li><li><a href="#shape-of-a-rejection">The shape of a rejection</a></li><li><a href="#exceptions-or-results">Exceptions or result types?</a></li><li><a href="#sealed-outcomes">Sealed outcomes and exhaustive switch</a></li><li><a href="#problem-details">Mapping to RFC 9457 problem details</a></li><li><a href="#rejections-as-evidence">Rejections as anti-cheat evidence</a></li><li><a href="#trade-offs">Trade-offs and limits</a></li><li><a href="#faq">Questions</a></li></ul></nav></aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-about">
+        <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="28" height="28"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+        <p>Federated systems on the Java Virtual Machine. Open-source Java projects explained through their design: why each choice was made, which Java feature expresses it, and what it costs.</p>
+      </div>
+      <nav class="footer-columns" aria-label="Footer">
+        <div>
+          <h2>Keystone</h2>
+          <ul>
+            <li><a href="/site/keystone/">Overview</a></li>
+            <li><a href="/site/keystone/demo/">Live demo</a></li>
+            <li><a href="/site/keystone/tutorials/">Tutorial</a></li>
+            <li><a href="/site/keystone/api/">API overview</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            <li><a href="/site/java/">Java concepts</a></li>
+            <li><a href="/site/articles/">Design articles</a></li>
+            <li><a href="/site/articles/modern-java-feature-map/">Modern Java map</a></li>
+            <li><a href="/site/java-resources/">Official Java resources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/site/projects/">Projects</a></li>
+            <li><a href="/site/about/">About</a></li>
+            <li><a href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener">Source on GitHub</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">&copy; 2026 Abhishek Sengar. Free software under the <a href="https://github.com/FedJVM/FedJVM.github.io/blob/main/LICENSE" rel="noopener license">GPL-2.0-or-later</a> licence. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates; FedJVM is an independent project.</p>
+    </div>
+  </footer>
+</body>
+</html>

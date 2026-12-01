@@ -1,0 +1,126 @@
+<h1>Typed identity: a PlayerId is not a String</h1>
+<p class="lead">Identifiers are the most passed-around values in any service and the least protected. This article explains why each kind of identifier deserves its own Java type, how to build one with a single-field record, where to parse it, and how to keep the cost of the extra types low.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>When every identifier is a <code>String</code>, swapping two of them compiles, runs and corrupts data quietly.</li>
+    <li>A single-field record per identifier kind makes the swap a compile error and validates the format once.</li>
+    <li>Parse identifiers at the edge (path variables, JSON, socket frames) and keep them typed everywhere inside.</li>
+    <li>Flatten them back to strings only in view records, so the wire format stays plain JSON.</li>
+    <li>The cost is a little boilerplate and an object per identifier; a shared format helper and static factories keep it small.</li>
+  </ul>
+</div>
+
+<h2 id="the-bug">The bug that compiles</h2>
+<p>Consider a method that records a player joining a match:</p>
+<pre><code class="language-java">void join(String matchId, String playerId, String tenantId) { ... }
+
+join(playerId, matchId, tenantId);</code></pre>
+<p>The call has the first two arguments swapped. It compiles, the tests that use the same string for both may pass, and in production a player is looked up as a match. Depending on the storage layer, the result is a confusing "not found", or worse, a write against the wrong record. Code review rarely catches it, because three strings in a row all look alike.</p>
+<p>Keystone's design audit listed exactly this as a gap: player, match, tenant, session, game and bundle identifiers were all plain strings and "can be swapped silently". The fix became design rule R2.</p>
+
+<div class="callout callout-design">
+  <p class="callout-title">Design rule R2</p>
+  <p>Identity is typed. A PlayerId is not a MatchId is not a TenantId, even though all three are strings on the wire. Passing one where another is expected must not compile.</p>
+</div>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>A passport number and a phone number are both strings of digits, but no border guard would accept one in place of the other. The form has a separate box for each, with its own label and format. Typed identifiers give your code those labelled boxes.</p>
+</div>
+
+<h2 id="value-records">Value records for identifiers</h2>
+<p>Java records make an identifier type almost free to declare. A record with one component gets a constructor, an accessor, <code>equals</code>, <code>hashCode</code> and <code>toString</code> for nothing, and its compact constructor is the natural place for the format check.</p>
+<pre><code class="language-java">public record PlayerId(String value) {
+    public PlayerId {
+        IdentifierFormat.requireWellFormed(value, "PlayerId");
+    }
+
+    public static PlayerId of(String value) {
+        return new PlayerId(value);
+    }
+
+    public static PlayerId generate() {
+        return new PlayerId(IdentifierFormat.generate("player"));
+    }
+}</code></pre>
+<p>This is close to Keystone's real type. Every identifier in its identity package follows the same pattern: matches, tenants, sessions, games, bundles, rulesets, trades, verdicts, tickets and more. They share one package-private helper that enforces a single format (one to 96 characters of letters, digits, dot, underscore, colon or hyphen) and generates new values as a readable prefix plus a random UUID, such as <code>player-…</code> or <code>match-…</code>. A malformed identifier fails with the named rule <code>IDENTIFIER_FORMAT</code>, which the HTTP layer turns into a 422 response.</p>
+<p>The shared helper is tiny. A simplified version:</p>
+<pre><code class="language-java">final class IdentifierFormat {
+    private static final Pattern WELL_FORMED = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._:-]{0,95}");
+
+    static String requireWellFormed(String value, String identifierKind) {
+        if (value == null || !WELL_FORMED.matcher(value).matches()) {
+            throw new ConstraintViolation(RuleId.IDENTIFIER_FORMAT, identifierKind + " is not a safe identifier");
+        }
+        return value;
+    }
+
+    static String generate(String prefix) {
+        return prefix + "-" + UUID.randomUUID();
+    }
+}</code></pre>
+<p>Because the class is package-private, only the identifier records can call it, so the format has exactly one home.</p>
+<p>Now the earlier call cannot compile:</p>
+<pre><code class="language-java">void join(MatchId matchId, PlayerId playerId, TenantId tenantId) { ... }</code></pre>
+<p>Swap two arguments and the compiler names the mismatch. Maps become self-documenting too: <code>Map&lt;PlayerId, PlayerOrigin&gt;</code> says what its keys are without a comment.</p>
+<figure class="figure">
+  <img src="/site/diagrams/typed-identity-swapped-arguments.svg" alt="Side by side: swapped String identifiers compile and corrupt data, while swapped MatchId and PlayerId records fail to compile" width="960" height="380" loading="lazy" decoding="async">
+  <figcaption>The mistake is identical on both sides; only the types decide whether it reaches production.</figcaption>
+</figure>
+
+<div class="callout callout-java">
+  <p class="callout-title">The Java idea</p>
+  <p>Java has no type aliases, so <code>String</code> under another name is still <code>String</code>. A record is the lightest way to create a genuinely distinct nominal type with value semantics: two <code>PlayerId</code> records with the same string are equal, and a <code>PlayerId</code> is never equal to a <code>MatchId</code> with the same string.</p>
+</div>
+
+<h2 id="parse-at-the-edge">Parse at the edge, stay typed inside</h2>
+<p>An identifier arrives as text: a URL path segment, a JSON field, a header, a binary socket frame. The rule is simple: convert it to its type the moment it enters, and never let the raw string travel further. In Keystone's controllers, path variables are received as strings and lifted immediately, as in <code>MatchId.of(matchId)</code>, before the governor is called. Governor methods accept only typed identifiers, so there is no way to pass the raw string inward by accident.</p>
+<p>The most important identifier, the caller's own, never comes from the payload at all. Early versions let a game client put any <code>playerId</code> in its intent frame, which meant anyone could move any player. Now the player's identity comes from a verified session token and arrives as part of a capability; the frame carries only movement and aim. This is the strongest form of typed identity: the type says not just "this is a player id" but "this is the player who proved who they are".</p>
+<figure class="figure">
+  <img src="/site/diagrams/typed-identity-parse-at-the-edge.svg" alt="Identifiers arrive as text, are lifted into MatchId and PlayerId inside the domain and flattened back to strings in view records" width="960" height="470" loading="lazy" decoding="async">
+  <figcaption>Strong types live where the mistakes would happen; the caller's own identity arrives through a capability, never the payload.</figcaption>
+</figure>
+<p>On the way out, identifiers flatten back to strings. Keystone's view records hold <code>String playerId</code>, not <code>PlayerId</code>, so JSON stays plain and any client language can read it. The strong types live inside the domain, where the mistakes would happen; the wire format stays simple. The <a href="/site/articles/sharing-by-projection/">sharing by projection</a> article explains why views are separate records in the first place.</p>
+
+<h2 id="keystone-in-practice">How Keystone uses it</h2>
+<p>Beyond preventing swaps, typed identifiers carry meaning that strings cannot.</p>
+<div class="feature-grid">
+  <div class="feature"><h3>Ownership checks</h3><p>A partner capability carries a <code>TenantId</code>; asking it to act on another tenant compares two typed values and fails with <code>CAPABILITY_SCOPE</code>.</p></div>
+  <div class="feature"><h3>Sealed origins</h3><p>A player's origin is either the direct portal or a partner site carrying a <code>TenantId</code>, modelled as a sealed type rather than a nullable string.</p></div>
+  <div class="feature"><h3>Audit references</h3><p>The transition log keys entries by a resource kind plus id, so "match/abc" and "player/abc" can never collide.</p></div>
+  <div class="feature"><h3>Deterministic order</h3><p>The simulation sorts players by their id's value each tick, so replays with the same inputs and seed process intents in the same order.</p></div>
+</div>
+
+<h2 id="the-cost">What it costs</h2>
+<p>Typed identity is not free, and it is worth being exact about the bill.</p>
+<h3>Boilerplate</h3>
+<p>Each identifier is a small file. Keystone has about sixteen. Without a shared helper, each would repeat the same regular expression and error message. The fix is a single package-private format class, plus a consistent pair of factories (<code>of</code> to parse, <code>generate</code> to mint). Once the pattern exists, a new identifier takes a minute.</p>
+<h3>Serialization</h3>
+<p>A record with one component serialises by default as a JSON object, <code>{"value":"player-…"}</code>, which is rarely what you want. There are three common answers. Keep identifiers out of serialised types entirely and convert in view records, which is what Keystone does. Or annotate the accessor with Jackson's <code>@JsonValue</code> and a factory with <code>@JsonCreator</code>, which ties the domain to a library. Or register a module of custom serializers at the edge. The first option has the extra benefit that domain types never shape your public API by accident.</p>
+<h3>Persistence</h3>
+<p>Database layers need converters from the record to a column and back. Most mapping libraries support this with one small converter per type, or one generic converter for records with a single <code>String</code> component.</p>
+<h3>Memory</h3>
+<p>Each identifier is an object with a header and a reference to its string. In most services this is noise compared with everything else. Where it is not, measure first; compact object headers (an opt-in JVM option since JDK 25) shrink every object's header, and the long-running Project Valhalla work on value classes aims to make wrappers like this cost no more than their contents.</p>
+
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>A typed identifier proves the format, not existence. A well-formed <code>MatchId</code> may still name no match. Existence is checked by the owning governor when it loads the resource, which returns 404 if it is missing. Do not try to make identifier types query storage in their constructors; that hides I/O inside what looks like a value.</p>
+</div>
+
+<h2 id="apply-it">Applying it to your code</h2>
+<ol class="steps">
+  <li>Pick the two identifiers most often passed side by side in your service, usually a user id and an account or order id.</li>
+  <li>Create a single-field record for each with a format check, an <code>of</code> factory and a <code>toString</code> that returns the raw value for logs.</li>
+  <li>Change one method signature at a time; the compiler will show every caller that needs converting.</li>
+  <li>Convert at controllers and message consumers; convert back only in response records.</li>
+  <li>Add a test that the format rejects empty, overlong and unsafe values.</li>
+</ol>
+<p>The <a href="/site/keystone/tutorials/constraints-as-types/">constraints as types</a> tutorial builds identifiers alongside other field-level types if you want a guided path.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why not use UUID instead of a custom type?</summary><p>A <code>UUID</code> is better than a <code>String</code> for format, but a player's UUID and a match's UUID are still the same type and can still be swapped. A record per kind gives you both: a typed wrapper whose value may well be generated from a UUID.</p></details>
+<details><summary>Should identifier records override toString?</summary><p>Keystone's do, returning the raw value, so log lines and error messages read naturally. The exception is anything secret, such as an API key or token, which should redact itself in <code>toString</code> instead.</p></details>
+<details><summary>Can I share one generic Id&lt;T&gt; type instead of many records?</summary><p>A phantom type like <code>Id&lt;Player&gt;</code> works and reduces files, but erasure means the distinction disappears at runtime, error messages are less specific, and per-kind formats are harder to express. Separate records are more verbose but clearer.</p></details>
+<details><summary>What about identifiers inside JSON request bodies?</summary><p>Keep the request record's field as a <code>String</code> and lift it with a method such as <code>liftPlayerId()</code> before calling domain code. That keeps JSON binding forgiving and puts the format failure under a named rule rather than a parser error.</p></details>

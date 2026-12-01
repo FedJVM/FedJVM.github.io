@@ -1,0 +1,158 @@
+<h1>Java generics</h1>
+<p class="lead">Generics let one class or method work with many types while the compiler still checks that you use them consistently. This page explains type parameters, bounds, wildcards and the PECS rule, type erasure and the limits it imposes, raw types and heap pollution, and how generic records and sealed interfaces combine into a type-safe <code>Result&lt;T&gt;</code>.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Generics move type errors from run time (<code>ClassCastException</code>) to compile time. They arrived in Java 5.</li>
+    <li>Generic types are invariant: a <code>List&lt;Integer&gt;</code> is not a <code>List&lt;Number&gt;</code>. Wildcards restore flexibility.</li>
+    <li>PECS: a parameter that <strong>p</strong>roduces values is <code>? extends T</code>; one that <strong>c</strong>onsumes values is <code>? super T</code>.</li>
+    <li>Type arguments are erased at compile time, so you cannot write <code>new T()</code>, create a <code>T[]</code>, or test <code>instanceof List&lt;String&gt;</code> on an arbitrary object.</li>
+    <li>Treat every unchecked warning as a potential bug. Never use raw types in new code.</li>
+  </ul>
+</div>
+
+<h2 id="why-generics">The problem generics solve</h2>
+<p>Before Java 5, collections held <code>Object</code>. You could add anything and had to cast on the way out:</p>
+<pre><code class="language-java">List names = new ArrayList();
+names.add("Ada");
+names.add(42);
+String first = (String) names.get(0);
+String second = (String) names.get(1);</code></pre>
+<p>This compiles, and the last line fails at run time with a <code>ClassCastException</code>, possibly far from the line that added the wrong value. With <code>List&lt;String&gt;</code>, the compiler rejects <code>names.add(42)</code> and the cast disappears. Generics are a compile-time contract: you tell the compiler what a container holds, and it checks every use.</p>
+
+<h2 id="type-parameters">Type parameters, generic methods and inference</h2>
+<p>A class, interface or record declares <strong>type parameters</strong> in angle brackets after its name. By convention they are single capital letters: <code>T</code> for a type, <code>E</code> for an element, <code>K</code> and <code>V</code> for keys and values, <code>R</code> for a result. Supplying a concrete type, as in <code>Box&lt;String&gt;</code>, creates a <strong>parameterized type</strong>.</p>
+<p>A method can declare its own type parameters, placed before the return type. They are independent of the class's parameters, and static methods can only use their own:</p>
+<pre><code class="language-java">static &lt;T&gt; List&lt;T&gt; fill(int count, Supplier&lt;? extends T&gt; factory) {
+    List&lt;T&gt; result = new ArrayList&lt;&gt;(count);
+    for (int i = 0; i &lt; count; i++) {
+        result.add(factory.get());
+    }
+    return result;
+}
+
+List&lt;StringBuilder&gt; buffers = fill(3, StringBuilder::new);</code></pre>
+<p>You rarely write type arguments for a generic method. The compiler <strong>infers</strong> <code>T</code> from the arguments and from the target type of the assignment. The diamond <code>new ArrayList&lt;&gt;()</code> (Java 7) does the same for constructors, and <code>var</code> works with it too, although <code>var list = new ArrayList&lt;&gt;()</code> infers <code>ArrayList&lt;Object&gt;</code>, which is rarely what you want. When inference fails, you can be explicit: <code>Collections.&lt;String&gt;emptyList()</code>.</p>
+
+<h2 id="bounded-types">Bounded type parameters</h2>
+<p>An unbounded <code>T</code> only offers the methods of <code>Object</code>. An <strong>upper bound</strong> narrows what <code>T</code> can be and, in return, lets you call that bound's methods. A type parameter can have several bounds joined with <code>&amp;</code>, as in <code>&lt;T extends Number &amp; Comparable&lt;T&gt;&gt;</code>; a class bound must come first.</p>
+<pre><code class="language-java">static &lt;T extends Comparable&lt;? super T&gt;&gt; T largest(Collection&lt;? extends T&gt; items) {
+    T best = null;
+    for (T item : items) {
+        if (best == null || item.compareTo(best) &gt; 0) {
+            best = item;
+        }
+    }
+    return best;
+}</code></pre>
+<p>The bound <code>Comparable&lt;? super T&gt;</code> looks fussy but matters. <code>LocalDate</code> implements <code>Comparable&lt;ChronoLocalDate&gt;</code>, not <code>Comparable&lt;LocalDate&gt;</code>. With the simpler bound <code>T extends Comparable&lt;T&gt;</code>, <code>largest(List.of(date1, date2))</code> would not compile. This is the same shape the JDK uses for <code>Collections.max</code>.</p>
+
+<h2 id="wildcards-and-pecs">Wildcards and the PECS rule</h2>
+<p>Generic types are <strong>invariant</strong>. Even though <code>Integer</code> is a subtype of <code>Number</code>, <code>List&lt;Integer&gt;</code> is not a subtype of <code>List&lt;Number&gt;</code>. If it were, you could add a <code>Double</code> to a list of integers through the wider reference. Arrays made exactly that mistake: <code>Object[] objects = new String[1]; objects[0] = 1;</code> compiles and then throws <code>ArrayStoreException</code>.</p>
+<p>Wildcards express the flexibility you actually need:</p>
+<pre><code class="language-java">static double sum(List&lt;? extends Number&gt; numbers) {
+    double total = 0;
+    for (Number number : numbers) {
+        total += number.doubleValue();
+    }
+    return total;
+}
+
+static void addZeros(List&lt;? super Integer&gt; target, int count) {
+    for (int i = 0; i &lt; count; i++) {
+        target.add(0);
+    }
+}</code></pre>
+<p><code>sum</code> accepts a <code>List&lt;Integer&gt;</code>, <code>List&lt;Double&gt;</code> or <code>List&lt;Number&gt;</code> because it only reads from the list. <code>addZeros</code> accepts a <code>List&lt;Integer&gt;</code>, <code>List&lt;Number&gt;</code> or <code>List&lt;Object&gt;</code> because it only writes integers into it. Joshua Bloch's mnemonic is <strong>PECS: producer extends, consumer super</strong>. The JDK's <code>Collections.copy(List&lt;? super T&gt; dest, List&lt;? extends T&gt; src)</code> uses both at once.</p>
+<figure class="figure">
+  <img src="/site/diagrams/generics-pecs-producer-extends-consumer-super.svg" alt="Which list types a List of ? extends Number producer and a List of ? super Integer consumer accept, and what each lets you read or add" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>extends widens what you can read from, super widens what you can write to, and Collections.copy uses one of each.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Declaration</th><th>Can read as</th><th>Can add</th><th>Use for</th></tr></thead>
+  <tbody>
+    <tr><td><code>List&lt;T&gt;</code></td><td><code>T</code></td><td><code>T</code></td><td>Reading and writing</td></tr>
+    <tr><td><code>List&lt;? extends T&gt;</code></td><td><code>T</code></td><td>Nothing except <code>null</code></td><td>Producers you read from</td></tr>
+    <tr><td><code>List&lt;? super T&gt;</code></td><td><code>Object</code></td><td><code>T</code></td><td>Consumers you write to</td></tr>
+    <tr><td><code>List&lt;?&gt;</code></td><td><code>Object</code></td><td>Nothing except <code>null</code></td><td>Code that does not care about the type</td></tr>
+  </tbody>
+</table>
+<p>Use wildcards in method parameters, not in return types. A return type of <code>List&lt;? extends Number&gt;</code> forces every caller to deal with the wildcard.</p>
+<p>Writing your own method with both wildcards takes only a few lines, and one call site then serves many argument types:</p>
+<pre><code class="language-java">static &lt;T&gt; void copyAll(Collection&lt;? extends T&gt; source, Collection&lt;? super T&gt; target) {
+    for (T item : source) {
+        target.add(item);
+    }
+}
+
+List&lt;Integer&gt; counts = List.of(1, 2, 3);
+List&lt;Number&gt; numbers = new ArrayList&lt;&gt;();
+List&lt;Object&gt; anything = new ArrayList&lt;&gt;();
+copyAll(counts, numbers);
+copyAll(counts, anything);</code></pre>
+<p>Both calls compile with the same method: <code>T</code> is inferred as <code>Integer</code>, the source produces integers and each target is wide enough to consume them.</p>
+
+<h2 id="type-erasure">Type erasure and its consequences</h2>
+<p>Java implements generics by <strong>erasure</strong> (<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.6">JLS 4.6</a>). The compiler checks type arguments, inserts casts where needed and then removes them: in the class file, <code>List&lt;String&gt;</code> and <code>List&lt;Integer&gt;</code> are both just <code>List</code>, and a type variable becomes its leftmost bound (<code>Object</code> if unbounded). This kept Java 5 binary-compatible with all the code that existed before it, at the price of some restrictions. At run time, <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> is <code>true</code>.</p>
+<figure class="figure">
+  <img src="/site/diagrams/generics-type-erasure-before-and-after.svg" alt="Generic source beside its erased class-file form: type arguments removed, casts inserted, T replaced by its bound and a bridge method added" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>Type arguments exist only for the compiler; the class file keeps raw types plus the casts and bridges that make them safe.</figcaption>
+</figure>
+<p>Each of these lines in a class <code>Holder&lt;T&gt;</code> is rejected by <code>javac</code>:</p>
+<pre><code class="language-text">T make() { return new T(); }                      error: unexpected type
+T[] array() { return new T[10]; }                 error: generic array creation
+static T shared;                                  error: non-static type variable T cannot be referenced from a static context
+o instanceof List&lt;String&gt;                         error: Object cannot be safely cast to List&lt;String&gt;
+void f(List&lt;String&gt; a) {} void f(List&lt;Integer&gt; a) {}   error: name clash: ... have the same erasure</code></pre>
+<p>The usual workarounds: pass a <code>Supplier&lt;T&gt;</code> (as <code>fill</code> does above) or a <code>Class&lt;T&gt;</code> token instead of calling <code>new T()</code>; use a <code>List&lt;T&gt;</code> instead of a <code>T[]</code>; and give overloads different names.</p>
+<p>The <code>instanceof</code> rule is subtler than it looks. Since pattern matching for <code>instanceof</code> (Java 16), a generic type is allowed when the compiler can prove the cast is safe, so <code>collection instanceof List&lt;String&gt; list</code> compiles if <code>collection</code> is a <code>Collection&lt;String&gt;</code>. From <code>Object</code>, only <code>List&lt;?&gt;</code> is allowed (<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html#jls-15.20.2">JLS 15.20.2</a>).</p>
+<h3>Bridge methods</h3>
+<p>Erasure can break overriding. If <code>Version implements Comparable&lt;Version&gt;</code>, its <code>compareTo(Version)</code> erases to a different signature from the interface's <code>compareTo(Object)</code>. The compiler quietly generates a <strong>bridge method</strong>, <code>compareTo(Object)</code>, that casts and delegates. Reflection shows both, and <code>Method.isBridge()</code> returns <code>true</code> for the synthetic one. You notice bridges mainly in stack traces and reflection code.</p>
+
+<h2 id="raw-types-and-heap-pollution">Raw types, unchecked warnings and heap pollution</h2>
+<p>A <strong>raw type</strong> is a generic type used without type arguments, such as plain <code>List</code>. Raw types exist only for compatibility with pre-generics code (<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.8">JLS 4.8</a>), and they switch off type checking for everything they touch. Compile with <code>-Xlint:rawtypes,unchecked</code> (or <code>-Xlint:all</code>) and treat the warnings as errors in new code.</p>
+<p>When an unchecked operation lets a variable of a parameterized type point to an object of the wrong type, the JLS calls it <strong>heap pollution</strong> (<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.2">JLS 4.12.2</a>). The failure appears later, as a <code>ClassCastException</code> on a line with no visible cast.</p>
+<p>Generic varargs are the classic source. A varargs parameter is an array, and arrays of a type variable are created as arrays of its erasure:</p>
+<pre><code class="language-java">static &lt;T&gt; T[] toArray(T... items) {
+    return items;
+}
+
+static &lt;T&gt; T[] pair(T first, T second) {
+    return toArray(first, second);
+}
+
+String[] names = pair("Ada", "Grace");</code></pre>
+<p>Inside <code>pair</code>, <code>T</code> is erased, so <code>toArray</code> receives an <code>Object[]</code>. The last line throws <code>ClassCastException: [Ljava.lang.Object; cannot be cast to [Ljava.lang.String;</code>. The compiler warned about it: "possible heap pollution from parameterized vararg type T".</p>
+<p>If a varargs method only reads its array and never stores into it or lets it escape, annotate it with <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/SafeVarargs.html"><code>@SafeVarargs</code></a> to suppress the warning at every call site. It is allowed only on methods that cannot be overridden: static, final and (since Java 9) private methods, and constructors. <code>List.of</code> and <code>Arrays.asList</code> carry it. The annotation is a promise you make; the compiler does not verify it.</p>
+
+<h2 id="generic-records-and-sealed">Generic records and sealed interfaces: a Result type</h2>
+<p>Records (<a href="https://openjdk.org/jeps/395">JEP 395</a>, final in JDK 16) and sealed interfaces (<a href="https://openjdk.org/jeps/409">JEP 409</a>, JDK 17) can both be generic. Together with record patterns (<a href="https://openjdk.org/jeps/440">JEP 440</a>, JDK 21) they give Java a compact, type-safe way to return either a value or an error:</p>
+<pre><code class="language-java">sealed interface Result&lt;T&gt; permits Ok, Err {
+    default &lt;U&gt; Result&lt;U&gt; map(Function&lt;? super T, ? extends U&gt; mapper) {
+        return switch (this) {
+            case Ok&lt;T&gt;(var value) -&gt; new Ok&lt;&gt;(mapper.apply(value));
+            case Err&lt;T&gt;(var message) -&gt; new Err&lt;&gt;(message);
+        };
+    }
+}
+
+record Ok&lt;T&gt;(T value) implements Result&lt;T&gt; {}
+record Err&lt;T&gt;(String message) implements Result&lt;T&gt; {}
+
+Result&lt;Integer&gt; port = new Ok&lt;&gt;("8080").map(Integer::parseInt);</code></pre>
+<p>A few details are worth noticing. <code>Err</code> declares a <code>T</code> it never stores, so an <code>Err&lt;Integer&gt;</code> can stand in for a failed <code>Result&lt;Integer&gt;</code>. The <code>map</code> parameter follows PECS: the function consumes a <code>T</code> (<code>? super T</code>) and produces a <code>U</code> (<code>? extends U</code>). The <code>switch</code> needs no <code>default</code> because the interface is sealed, and record patterns with <code>var</code> infer the component types.</p>
+
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>Generic signatures can become hard to read. If a method needs three wildcards and a recursive bound, consider whether a simpler, more specific signature would serve your actual callers. Library code benefits most from maximal flexibility; application code usually does not need it.</p>
+</div>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the FedJVM case study, uses generics at its core write path. Every state change is a <code>Mutator&lt;R, I, C extends Capability&gt;</code>: a function from the current resource <code>R</code>, a validated intent <code>I</code> and a capability <code>C</code> to the next resource. The bound on <code>C</code> means no mutator can be called without proof of permission. Game intents return a sealed <code>IntentOutcome&lt;T&gt;</code> much like the <code>Result</code> above. The lesson <a href="/site/keystone/tutorials/mutation-gateway/">Mutation gateway</a> builds the mutator and its gateway step by step.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Why can't I use primitive types as type arguments?</summary><p>Because type arguments are erased to <code>Object</code> or a bound, and primitives are not objects. You write <code>List&lt;Integer&gt;</code> and rely on autoboxing. Project Valhalla is working on allowing value types in generics, but that is not part of any released JDK.</p></details>
+<details><summary>What is the difference between List&lt;Object&gt; and List&lt;?&gt;?</summary><p><code>List&lt;Object&gt;</code> is a list that may hold anything, and you can add any object to it, but a <code>List&lt;String&gt;</code> cannot be passed where it is expected. <code>List&lt;?&gt;</code> is a list of some unknown type: any parameterized list can be passed in, but you cannot add to it except <code>null</code>.</p></details>
+<details><summary>How do I get the class of T at run time?</summary><p>You cannot from inside generic code, because <code>T</code> is erased. Ask the caller to pass a <code>Class&lt;T&gt;</code> token, as <code>EnumSet.noneOf(Class)</code> does. Frameworks such as Jackson recover full generic types by having you create an anonymous subclass of a type reference class, since generic supertypes are recorded in class files.</p></details>
+<details><summary>Should I suppress unchecked warnings?</summary><p>Only after proving the operation is safe, and on the smallest scope possible, ideally a single local variable declaration with <code>@SuppressWarnings("unchecked")</code>. Never suppress them for a whole class; a warning you hide today is the <code>ClassCastException</code> you debug next month.</p></details>

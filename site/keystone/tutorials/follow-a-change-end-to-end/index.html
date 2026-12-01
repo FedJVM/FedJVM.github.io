@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow a Change End to End in the Keystone Live Demo | FedJVM</title>
+  <meta name="description" content="Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.">
+  <meta name="keywords" content="keystone live demo, end to end api walkthrough, spring boot demo localhost, anti-cheat server side validation, server-sent events partner updates, audit trail example">
+  <meta name="author" content="Abhishek Sengar">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2a47">
+  <link rel="canonical" href="https://FedJVM.github.io/site/keystone/tutorials/follow-a-change-end-to-end/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FedJVM">
+  <meta property="og:title" content="Follow a Change End to End in the Keystone Live Demo | FedJVM">
+  <meta property="og:description" content="Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.">
+  <meta property="og:url" content="https://FedJVM.github.io/site/keystone/tutorials/follow-a-change-end-to-end/">
+  <meta property="og:image" content="https://FedJVM.github.io/site/previews/keystone-tutorials-follow-a-change-end-to-end.jpg">
+  <meta property="og:image:secure_url" content="https://FedJVM.github.io/site/previews/keystone-tutorials-follow-a-change-end-to-end.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Follow a change end to end with the live demo">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:modified_time" content="2026-12-01">
+  <meta property="article:author" content="Abhishek Sengar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Follow a Change End to End in the Keystone Live Demo | FedJVM">
+  <meta name="twitter:description" content="Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.">
+  <meta name="twitter:image" content="https://FedJVM.github.io/site/previews/keystone-tutorials-follow-a-change-end-to-end.jpg">
+  <meta name="twitter:image:alt" content="Follow a change end to end with the live demo">
+  <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="search-index" href="/site/search-index.json">
+  <link rel="stylesheet" href="/site/assets/brand.css">
+  <link rel="stylesheet" href="/site/assets/site.css">
+
+  <script src="/site/assets/site.js" defer></script>
+  <script src="/site/assets/code-highlight.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://FedJVM.github.io/#website",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "description": "FedJVM: Federated systems on the Java Virtual Machine",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://FedJVM.github.io/#organization",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "logo": "https://FedJVM.github.io/site/apple-touch-icon.png",
+      "sameAs": [
+        "https://github.com/FedJVM/FedJVM.github.io"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://FedJVM.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Keystone",
+          "item": "https://FedJVM.github.io/site/keystone/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Tutorial",
+          "item": "https://FedJVM.github.io/site/keystone/tutorials/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Follow a change end to end",
+          "item": "https://FedJVM.github.io/site/keystone/tutorials/follow-a-change-end-to-end/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Follow a change end to end",
+      "name": "Follow a Change End to End in the Keystone Live Demo | FedJVM",
+      "description": "Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.",
+      "url": "https://FedJVM.github.io/site/keystone/tutorials/follow-a-change-end-to-end/",
+      "mainEntityOfPage": "https://FedJVM.github.io/site/keystone/tutorials/follow-a-change-end-to-end/",
+      "image": [
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/previews/keystone-tutorials-follow-a-change-end-to-end.jpg",
+          "name": "Follow a change end to end with the live demo",
+          "caption": "Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.",
+          "width": 1200,
+          "height": 630
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/follow-a-change-end-to-end-six-chapters.svg",
+          "name": "The six chapters of the Keystone live demo, from Nebula Studio shipping a release to Morgan's verdict, with the cast, states and concept of each",
+          "caption": "One story, six chapters: each one exercises a different lesson of this series.",
+          "width": 960,
+          "height": 520
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/media/demo/demo-studio.jpg",
+          "name": "Chapter 1 of the Keystone live demo: Nebula Studio's approved rulebook with speed, health, magazine and rewards, beside the feed of real requests",
+          "caption": "Chapter 1: the approved rulebook the server will enforce, with each step backed by a request in the activity feed.",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/media/demo/demo-partner.jpg",
+          "name": "Chapter 2 of the Keystone live demo: the partner website Arcade Hub joins the platform and brands the game in its own style",
+          "caption": "Chapter 2: Arcade Hub brands the game within the limits the platform and the studio allow.",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/media/demo/demo-match.jpg",
+          "name": "Chapter 4 of the Keystone live demo: the live arena match between Priya and Sam, played against the local Keystone server",
+          "caption": "Chapter 4: the arena as Priya's projection shows it, drawn from what the server allows her to see.",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/media/demo/demo-cheat.jpg",
+          "name": "Chapter 5 of the Keystone live demo: Priya's teleport and stale shot refused, each logged as a strike naming the rule it broke",
+          "caption": "Chapter 5: each cheat button gets a refusal that names the rule it broke.",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/follow-a-change-end-to-end-cheat-to-verdict.svg",
+          "name": "A hacked intent refused with a named rule, published as a rejection fact, counted to five strikes, quarantining the match until Morgan upholds or overturns",
+          "caption": "Chapters 5 and 6 as one pipeline: the server stops the match automatically, a person decides the verdict.",
+          "width": 960,
+          "height": 500
+        }
+      ],
+      "inLanguage": "en",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "timeRequired": "PT9M",
+      "isPartOf": {
+        "@id": "https://FedJVM.github.io/#website"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Abhishek Sengar",
+        "url": "https://FedJVM.github.io/site/about/",
+        "sameAs": [
+          "https://github.com/monad-one",
+          "https://www.linkedin.com/in/abhishek-sengar"
+        ]
+      },
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      },
+      "keywords": "keystone live demo, end to end api walkthrough, spring boot demo localhost, anti-cheat server side validation, server-sent events partner updates, audit trail example",
+      "about": [
+        {
+          "@type": "ComputerLanguage",
+          "name": "Java",
+          "url": "https://openjdk.org/"
+        }
+      ],
+      "proficiencyLevel": "Intermediate",
+      "learningResourceType": "Tutorial",
+      "citation": [
+        "https://www.rfc-editor.org/rfc/rfc9457",
+        "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+        "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity",
+        "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "The demo says it cannot reach the server. What should I check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Make sure Keystone is running on port 8080 and that curl http://localhost:8080/api/v1/rules answers. Use Chrome, Edge or Firefox rather than Safari, and allow local network access if the browser asks. If you serve the site from your own address, add it to keystone.site.allowed-origins ."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the match use WebSockets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Keystone offers a token-bound WebSocket at /ws/arena/{matchId} for real clients. The demo sends intents over plain HTTP so every request appears in the activity feed; both paths lift frames into the same validated intents and go through the same server clock."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why are permission and lifecycle refusals not counted as cheating?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because they are not evidence of a tampered client. A partner restyling too early or a player using an old version is a normal mistake. Anti-cheat counts field and aggregate rejections during a match, the ones a fair client cannot produce."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I replay the story without restarting the server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Reload the demo page and it starts a fresh run with new names and IDs, so earlier data does not collide. Restart the server when you want a completely clean state."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="layout-doc" data-section="tutorials">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="30" height="30"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+      <nav class="site-nav" aria-label="Main"><a class="is-secondary" href="/site/projects/">Projects</a><a href="/site/keystone/">Keystone</a><a class="is-secondary" href="/site/keystone/tutorials/" aria-current="true">Tutorial</a><a href="/site/keystone/demo/" aria-label="Live demo"><span class="nav-live-dot" aria-hidden="true"></span><span class="nav-label-full">Live demo</span><span class="nav-label-short">Demo</span></a><a class="nav-group-start" href="/site/java/">Java</a><a href="/site/articles/">Articles</a><a class="nav-about" href="/site/about/">About</a></nav>
+      <div class="header-actions">
+        <a class="header-about" href="/site/about/">About</a>
+        <button class="header-button search-button" type="button" aria-haspopup="dialog" aria-label="Search the site" title="Search (/)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+          <span class="search-button-label">Search</span><kbd>/</kbd>
+        </button>
+        <button class="header-button theme-button" type="button" aria-label="Switch between light and dark theme" title="Light or dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+        <a class="header-button header-github" href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener" aria-label="FedJVM on GitHub" title="FedJVM on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="search-dialog" aria-label="Search the site">
+    <form class="search-form" method="dialog" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+      <input class="search-input" type="search" placeholder="Search articles, tutorials and projects" autocomplete="off" spellcheck="false" aria-label="Search articles, tutorials and projects" aria-controls="search-results">
+      <button class="search-close" type="submit" aria-label="Close search">Esc</button>
+    </form>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+    <p class="search-hint">Try <em>sealed</em>, <em>records</em>, <em>virtual threads</em> or <em>projection</em>.</p>
+  </dialog>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Sections"><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/java/">Java concepts</a><span class="nav-group-count">8</span></h2></div><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/articles/">Design articles</a><span class="nav-group-count">11</span></h2></div><div class="nav-group is-current"><h2 class="nav-group-title"><a href="/site/keystone/tutorials/">Keystone tutorial</a><span class="nav-group-count">8</span></h2><ol><li><a href="/site/keystone/tutorials/what-is-keystone/">What Keystone is</a></li><li><a href="/site/keystone/tutorials/run-keystone-locally/">Run Keystone locally</a></li><li><a href="/site/keystone/tutorials/think-in-resources/">Think in resources</a></li><li><a href="/site/keystone/tutorials/constraints-as-types/">Constraints as types</a></li><li><a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">Lifecycles with sealed types</a></li><li><a href="/site/keystone/tutorials/mutation-gateway/">Mutation gateway</a></li><li><a href="/site/keystone/tutorials/share-through-projections/">Share through projections</a></li><li><a href="/site/keystone/tutorials/follow-a-change-end-to-end/" aria-current="page">Follow a change end to end</a></li></ol></div></aside>
+    <main id="main" class="content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/site/keystone/">Keystone</a></li><li><a href="/site/keystone/tutorials/">Tutorial</a></li><li aria-current="page">Follow a change end to end</li></ol></nav>
+      <p class="page-meta"><span>9 min read</span><span>Updated <time datetime="2026-12-01">1 December 2026</time></span></p>
+      <article class="prose">
+<h1>Follow a change end to end with the live demo</h1>
+<p class="lead">You have designed resources, typed constraints, sealed lifecycles, a single write path and per-consumer projections. In this final lesson you watch all five ideas work together inside Keystone, by playing through the six chapters of the live demo against your own local server and mapping each step to the concept behind it and the endpoint that carries it.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Connect the browser-based live demo to the Keystone server on your machine.</li>
+    <li>Follow one story through six chapters: a release, a partner, two players, a match, a cheat and a verdict.</li>
+    <li>Recognise lifting, named rules, sealed lifecycles, capabilities, transitions and projections in real requests.</li>
+    <li>Map every step to the endpoints in the API overview.</li>
+  </ul>
+</div>
+
+<h2 id="before-you-start">Before you start</h2>
+<ol class="steps">
+  <li>Start Keystone as in <a href="/site/keystone/tutorials/run-keystone-locally/">lesson 2</a> and check that <code>curl http://localhost:8080/api/v1/rules</code> answers. Keep it on port 8080.</li>
+  <li>Open the <a href="/site/keystone/demo/">live demo</a> in Chrome, Edge or Firefox. If the browser asks whether this site may reach devices on your local network, allow it. Safari blocks requests from an <code>https</code> page to <code>http://localhost</code>, so it cannot run the demo.</li>
+  <li>Keep the demo's activity feed in view. Every button sends real HTTP requests, and the feed shows the method, path, credential, status code and response for each one. That feed is what this lesson reads.</li>
+</ol>
+<p>The cast is fixed: <strong>Nebula Studio</strong> (U1, game developer), <strong>Arcade Hub</strong> (U4, partner website), <strong>Priya</strong> (U2, plays on the studio's own site), <strong>Sam</strong> (U3, plays on Arcade Hub) and <strong>Morgan</strong> (U5, Keystone moderator). Everything lives in memory, so restarting the server gives you a clean stage.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/follow-a-change-end-to-end-six-chapters.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/follow-a-change-end-to-end-six-chapters.svg" alt="The six chapters of the Keystone live demo, from Nebula Studio shipping a release to Morgan's verdict, with the cast, states and concept of each" width="960" height="520" loading="lazy" decoding="async"></a>
+  <figcaption>One story, six chapters: each one exercises a different lesson of this series.</figcaption>
+</figure>
+
+<h2 id="chapter-1-studio">Chapter 1: a studio ships a game</h2>
+<p>Nebula Studio signs up, registers its game <em>Cyber Arena</em>, and drafts and approves a ruleset: top speed, health, damage, cooldown, magazine size, perception range and rewards. Then it uploads version 2.4.1 with three files, two of them in the lite tier, and moves the release through <strong>staged</strong>, <strong>signed</strong> and <strong>live</strong>.</p>
+<ul class="state-chain"><li>Staged</li><li>Published</li><li>FederatedLive</li></ul>
+<p>What to notice:</p>
+<ul>
+  <li><strong>Rules are resources.</strong> The ruleset is data with its own lifecycle, Draft then Approved, and becomes Bound once a release uses it. That is rule R9 and the catalog thinking from <a href="/site/keystone/tutorials/think-in-resources/">lesson 3</a>.</li>
+  <li><strong>Constraints as types.</strong> The version is lifted into a semantic version; each file gets a SHA-256 digest and a <code>sha384-</code> integrity hash; the lite set must be a dependency-complete subset under 2 MB. Those are the field and aggregate rules of <a href="/site/keystone/tutorials/constraints-as-types/">lesson 4</a>.</li>
+  <li><strong>A sealed lifecycle.</strong> Sign and go-live are separate calls because they are separate transitions, exactly the <code>ReleaseState</code> you built in <a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">lesson 5</a>.</li>
+  <li><strong>A capability.</strong> Every call carries the studio's <code>X-Developer-Key</code>, which becomes a developer capability that must own the game.</li>
+</ul>
+<figure class="figure"><a class="figure-frame" href="/site/media/demo/demo-studio.jpg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/media/demo/demo-studio.jpg" alt="Chapter 1 of the Keystone live demo: Nebula Studio's approved rulebook with speed, health, magazine and rewards, beside the feed of real requests" width="1440" height="900" loading="lazy" decoding="async"></a>
+  <figcaption>Chapter 1: the approved rulebook the server will enforce, with each step backed by a request in the activity feed.</figcaption>
+</figure>
+
+<h2 id="chapter-2-partner">Chapter 2: a partner website joins</h2>
+<p>Arcade Hub applies with its web address, <code>https://arcade-hub.example</code>. Keystone returns a partner key once and stores only its fingerprint. The partner starts in <strong>Pending</strong>, and the demo invites you to restyle the game anyway: the server refuses with <code>PARTNER_STATE</code>, a lifecycle rule, as HTTP 409. Nothing changes.</p>
+<p>Morgan approves the application with the operator key, moving the partner to <strong>Active</strong>, and Arcade Hub opens a live update stream (server-sent events). Now the restyle succeeds: a colour and a gravity multiplier. The platform accepts gravity between 0.25 and 4; drag past 4 and <code>RULE_MODIFIER_RANGE</code> refuses it. When a match starts, the value is clamped again into the studio's own range of 0.5 to 2, so the studio keeps the last word. Finally the studio ships the next patch, and the notice arrives on Arcade Hub's stream with no polling.</p>
+<figure class="figure"><a class="figure-frame" href="/site/media/demo/demo-partner.jpg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/media/demo/demo-partner.jpg" alt="Chapter 2 of the Keystone live demo: the partner website Arcade Hub joins the platform and brands the game in its own style" width="1440" height="900" loading="lazy" decoding="async"></a>
+  <figcaption>Chapter 2: Arcade Hub brands the game within the limits the platform and the studio allow.</figcaption>
+</figure>
+<p>What to notice: one owner per resource. The release governor never writes to the partner's record; it announces the release, and the federation governor updates its own data and pushes the notice. That is the event-based boundary you drew in lesson 3.</p>
+
+<h2 id="chapter-3-players">Chapter 3: two players get ready</h2>
+<p>Priya creates an account on the studio's site and receives a session token. Sam is already logged in on Arcade Hub, so Arcade Hub asks Keystone for an embed session on Sam's behalf: a guest pass bound to Arcade Hub's origin. Copy it to another website and Keystone refuses it with <code>ORIGIN_MISMATCH</code>.</p>
+<p>Both browsers then fetch a boot manifest, Priya the FULL tier and Sam the LITE tier with Arcade Hub's theme merged in, download each file through a signed link and compare its SHA-384 hash with the manifest. Finally both press Find match; each gets a matchmaking ticket, and Keystone pairs tickets for the same game, version and region with similar skill ratings.</p>
+<p>What to notice: <strong>projections</strong> from <a href="/site/keystone/tutorials/share-through-projections/">lesson 7</a>. The boot manifest is a computed view, different per tier and per partner, built only for a live release. Neither player ever sees the release record itself.</p>
+
+<h2 id="chapter-4-match">Chapter 4: play the match</h2>
+<p>You play as Priya; a small autopilot plays Sam. Your browser does not send "I moved" or "I hit", only wishes: a movement delta, an aim, whether to fire and the tick you were looking at. The server lifts each frame into a validated intent, queues it, and applies it on its own clock at 64 ticks per second. With the default ruleset each hit does 25 damage against 100 health, so four hits win.</p>
+<p>Walk Priya away from Sam and Sam disappears from her screen. That is the player's projection: opponents beyond the 80-unit perception range are not in the data the browser receives. When one player is left, the match moves from <strong>ActiveSimulation</strong> to <strong>Settled</strong>, and the economy ledger pays the ruleset's rewards, 50 for playing, 100 per knockout and 150 for winning, exactly once (<code>MATCH_SETTLED_ONCE</code>). Arcade Hub is credited a 15% royalty on what Sam earned.</p>
+<figure class="figure"><a class="figure-frame" href="/site/media/demo/demo-match.jpg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/media/demo/demo-match.jpg" alt="Chapter 4 of the Keystone live demo: the live arena match between Priya and Sam, played against the local Keystone server" width="1440" height="900" loading="lazy" decoding="async"></a>
+  <figcaption>Chapter 4: the arena as Priya's projection shows it, drawn from what the server allows her to see.</figcaption>
+</figure>
+<p>What to notice: the server computes the rewards from the recorded outcome. No caller chooses an amount, and a settlement method that accepts only a <code>Settled</code> match means a voided match can never pay.</p>
+
+<h2 id="chapter-5-cheat">Chapter 5: try to cheat</h2>
+<p>A fresh match starts, and four buttons send what a hacked client might send:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Cheat</th><th>Rule that refuses it</th><th>Level</th></tr></thead>
+  <tbody>
+    <tr><td>Teleport 950 units in one move</td><td><code>MOVEMENT_SPEED_LIMIT</code></td><td>FIELD</td></tr>
+    <tr><td>Shoot from about two seconds ago</td><td><code>REWIND_WINDOW</code> (the window is 16 ticks, a quarter of a second)</td><td>AGGREGATE</td></tr>
+    <tr><td>Claim a hit while aiming away</td><td><code>SHOT_GEOMETRY</code>, checked against the target's historical hitbox</td><td>AGGREGATE</td></tr>
+    <tr><td>Fire six shots at once</td><td><code>WEAPON_COOLDOWN</code></td><td>AGGREGATE</td></tr>
+  </tbody>
+</table></div>
+<p>Each refusal names its rule and leaves the match untouched. It is also published as a rejection fact that the anti-cheat governor counts. At five strikes, the default, the match moves to <strong>QuarantinedVoid</strong>: frozen, unpaid and kept as evidence, and a verdict case opens in the <strong>Quarantined</strong> stage. This is rule R4, rejections are data, working at full scale.</p>
+<figure class="figure"><a class="figure-frame" href="/site/media/demo/demo-cheat.jpg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/media/demo/demo-cheat.jpg" alt="Chapter 5 of the Keystone live demo: Priya's teleport and stale shot refused, each logged as a strike naming the rule it broke" width="1440" height="900" loading="lazy" decoding="async"></a>
+  <figcaption>Chapter 5: each cheat button gets a refusal that names the rule it broke.</figcaption>
+</figure>
+<p>Open one of those refusals in the activity feed. The teleport, for example, comes back as HTTP 422 with a problem-details body; the detail line gives the distance moved and the per-tick limit:</p>
+<pre><code class="language-json">{
+  "type": "urn:keystone:rule:MOVEMENT_SPEED_LIMIT",
+  "title": "Movement per tick must not exceed the ruleset speed limit",
+  "status": 422,
+  "detail": "moved 950.000 units in one tick, limit is 19.531",
+  "ruleId": "MOVEMENT_SPEED_LIMIT",
+  "level": "FIELD"
+}</code></pre>
+
+<h2 id="chapter-6-moderator">Chapter 6: the moderator decides</h2>
+<p>Morgan lists quarantined cases and opens Priya's, seeing every piece of evidence with its tick, rule and anomaly score. Priya can appeal from her own account, but her view of the case shows only the stage, the appeal flag and the review note. Morgan then upholds or overturns the verdict. Upholding restricts Priya's account, and when she tries to queue again the server refuses with <code>PLAYER_STANDING</code>. Either way, the demo finishes by showing the audit trail for the verdict and for Priya: each transition with its actor, intent, state before and after, version and time.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/follow-a-change-end-to-end-cheat-to-verdict.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/follow-a-change-end-to-end-cheat-to-verdict.svg" alt="A hacked intent refused with a named rule, published as a rejection fact, counted to five strikes, quarantining the match until Morgan upholds or overturns" width="960" height="500" loading="lazy" decoding="async"></a>
+  <figcaption>Chapters 5 and 6 as one pipeline: the server stops the match automatically, a person decides the verdict.</figcaption>
+</figure>
+<p>What to notice: the mutation gateway from <a href="/site/keystone/tutorials/mutation-gateway/">lesson 6</a>. Every change in the whole story, by every actor, went through the mutation gateway and left a transition, and the operator capability is the only one that can read the log.</p>
+
+<h2 id="concept-map">The whole story on one map</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Chapter</th><th>Main endpoints</th><th>Concepts</th></tr></thead>
+  <tbody>
+    <tr><td>1 Studio</td><td><code>POST /api/v1/developers</code>, <code>/games</code>, <code>/games/{gameId}/rulesets</code>, <code>…/approve</code>, <code>…/releases</code>, <code>…/sign</code>, <code>…/go-live</code></td><td>Resources, field and aggregate types, sealed lifecycle, developer capability</td></tr>
+    <tr><td>2 Partner</td><td><code>POST /api/v1/partners</code>, <code>POST /api/v1/operator/partners/{tenantId}/activate</code>, <code>PUT /api/v1/partners/{tenantId}/customization</code>, <code>GET …/stream-updates</code></td><td>Lifecycle refusal, single owner, events between governors</td></tr>
+    <tr><td>3 Players</td><td><code>POST /api/v1/players</code>, <code>POST /api/v1/federation/embed-sessions</code>, <code>GET /api/v1/games/{gameId}/manifest</code>, <code>POST /api/v1/matchmaking/tickets</code></td><td>Capabilities bound to origin, computed projections</td></tr>
+    <tr><td>4 Match</td><td><code>POST /api/v1/matches/{matchId}/intents</code>, <code>GET /api/v1/matches/{matchId}/view</code>, <code>GET /api/v1/players/me/inventory</code></td><td>Lifting, server clock, per-player projection, state-specific settlement</td></tr>
+    <tr><td>5 Cheat</td><td>The same intent endpoint</td><td>Named rules, rejections as evidence, quarantine</td></tr>
+    <tr><td>6 Moderator</td><td><code>GET /api/v1/operator/quarantines</code>, <code>POST /api/v1/operator/verdicts/{verdictId}/uphold</code>, <code>GET /api/v1/operator/transitions</code></td><td>Operator capability, per-consumer views, transition log</td></tr>
+  </tbody>
+</table></div>
+<p>The <a href="/site/keystone/api/">API overview</a> groups these endpoints by user role, and Swagger UI on your server at <code>/swagger-ui/index.html</code> lets you call any of them by hand.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>The demo is honest about Keystone's limits. Everything is in memory, so a restart erases the story and its audit trail. The game is one family of arena shooter. And the server stops a cheating match automatically, but a human still decides the verdict, by design.</p></div>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Run the story twice: once fairly, once uphold and once overturn. Then pick one endpoint from the table and call it with curl, reading the problem-details body of a refusal. For the arena side in depth, read <a href="/site/articles/the-server-is-the-referee/">The server is the referee</a>.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>The demo says it cannot reach the server. What should I check?</summary><p>Make sure Keystone is running on port 8080 and that <code>curl http://localhost:8080/api/v1/rules</code> answers. Use Chrome, Edge or Firefox rather than Safari, and allow local network access if the browser asks. If you serve the site from your own address, add it to <code>keystone.site.allowed-origins</code>.</p></details>
+<details><summary>Does the match use WebSockets?</summary><p>Keystone offers a token-bound WebSocket at <code>/ws/arena/{matchId}</code> for real clients. The demo sends intents over plain HTTP so every request appears in the activity feed; both paths lift frames into the same validated intents and go through the same server clock.</p></details>
+<details><summary>Why are permission and lifecycle refusals not counted as cheating?</summary><p>Because they are not evidence of a tampered client. A partner restyling too early or a player using an old version is a normal mistake. Anti-cheat counts field and aggregate rejections during a match, the ones a fair client cannot produce.</p></details>
+<details><summary>Can I replay the story without restarting the server?</summary><p>Yes. Reload the demo page and it starts a fresh run with new names and IDs, so earlier data does not collide. Restart the server when you want a completely clean state.</p></details>
+
+      </article>
+      <section class="official-links" aria-labelledby="official-title"><h2 id="official-title">Go deeper in the official documentation</h2><ul class="official-grid"><li><a class="official-card" href="https://www.rfc-editor.org/rfc/rfc9457" rel="noopener external"><small>rfc-editor.org</small><strong>RFC 9457: Problem Details for HTTP APIs</strong><span>The error body you see for each refusal in the activity feed.</span></a></li><li><a class="official-card" href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events" rel="noopener external"><small>developer.mozilla.org</small><strong>MDN: Server-sent events</strong><span>The stream Arcade Hub uses to hear about new releases.</span></a></li><li><a class="official-card" href="https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity" rel="noopener external"><small>developer.mozilla.org</small><strong>MDN: Subresource Integrity</strong><span>How the players&#x27; browsers verify downloaded files.</span></a></li><li><a class="official-card" href="https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html" rel="noopener external"><small>docs.spring.io</small><strong>Spring Framework CORS reference</strong><span>Why the demo page may call your local server.</span></a></li></ul></section>
+      <section class="related" aria-labelledby="related-title"><h2 id="related-title">Keep reading</h2><div class="card-grid"><a class="doc-card" href="/site/keystone/tutorials/run-keystone-locally/"><strong>Run Keystone locally</strong><span>Install JDK 27 and Maven, start Keystone with mvn spring-boot:run or the jar and its preview flags, open Swagger UI and connect the live demo to localhost:8080.</span></a><a class="doc-card" href="/site/articles/the-server-is-the-referee/"><strong>The server is the referee</strong><span>How an authoritative Java game server works: intents not results, a 64 Hz server clock on virtual threads, bounded queues, rewind windows and conserved rewards.</span></a><a class="doc-card" href="/site/articles/rejections-are-data/"><strong>Rejections are data</strong><span>Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.</span></a></div></section>
+      <nav class="pager" aria-label="Previous and next"><a class="pager-link is-previous" href="/site/keystone/tutorials/share-through-projections/" rel="prev"><span class="pager-direction">Previous</span><span class="pager-title">Share through projections</span></a></nav>
+    </main>
+    <aside class="toc-column"><nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#chapter-1-studio">Chapter 1: a studio ships a game</a></li><li><a href="#chapter-2-partner">Chapter 2: a partner website joins</a></li><li><a href="#chapter-3-players">Chapter 3: two players get ready</a></li><li><a href="#chapter-4-match">Chapter 4: play the match</a></li><li><a href="#chapter-5-cheat">Chapter 5: try to cheat</a></li><li><a href="#chapter-6-moderator">Chapter 6: the moderator decides</a></li><li><a href="#concept-map">The whole story on one map</a></li><li><a href="#faq">Questions</a></li></ul></nav></aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-about">
+        <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="28" height="28"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+        <p>Federated systems on the Java Virtual Machine. Open-source Java projects explained through their design: why each choice was made, which Java feature expresses it, and what it costs.</p>
+      </div>
+      <nav class="footer-columns" aria-label="Footer">
+        <div>
+          <h2>Keystone</h2>
+          <ul>
+            <li><a href="/site/keystone/">Overview</a></li>
+            <li><a href="/site/keystone/demo/">Live demo</a></li>
+            <li><a href="/site/keystone/tutorials/">Tutorial</a></li>
+            <li><a href="/site/keystone/api/">API overview</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            <li><a href="/site/java/">Java concepts</a></li>
+            <li><a href="/site/articles/">Design articles</a></li>
+            <li><a href="/site/articles/modern-java-feature-map/">Modern Java map</a></li>
+            <li><a href="/site/java-resources/">Official Java resources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/site/projects/">Projects</a></li>
+            <li><a href="/site/about/">About</a></li>
+            <li><a href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener">Source on GitHub</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">&copy; 2026 Abhishek Sengar. Free software under the <a href="https://github.com/FedJVM/FedJVM.github.io/blob/main/LICENSE" rel="noopener license">GPL-2.0-or-later</a> licence. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates; FedJVM is an independent project.</p>
+    </div>
+  </footer>
+</body>
+</html>

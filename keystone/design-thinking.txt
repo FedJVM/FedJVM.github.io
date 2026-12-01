@@ -1,0 +1,599 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Abhishek Sengar
+
+KEYSTONE — DESIGN THINKING
+Structured reasoning from the project philosophy to a useful multiplayer-hosting system
+
+======================================================================
+0. HOW TO READ THIS DOCUMENT
+======================================================================
+
+Section 1 restates the philosophy precisely enough to judge code against it.
+Section 2 derives design rules from it.
+Section 3 names the people the system serves and what they need.
+Section 4 catalogs every data resource with its constraints, mutators and projections.
+Section 5 audits the current codebase against sections 1-4.
+Section 6 lists proposed changes, ordered by priority.
+Section 7 sketches the target architecture.
+Section 8 proposes the API surface per user.
+Section 9 is a phased roadmap.
+Section 10 lists open decisions that need an owner.
+
+Each proposed change traces back to either a philosophy rule (R1..R10 in
+section 2) or a user need (U1..U5 in section 3). A change that traces to
+neither does not belong in the project.
+
+
+======================================================================
+1. THE PHILOSOPHY, STATED PRECISELY
+======================================================================
+
+The original statement:
+
+  "A Java project is a software system that facilitates processing and
+   sharing resources (data, not hardware) of the system on which it is
+   installed. While processing the resources, because of the type system
+   of Java, the project maintains various constraints over various parts
+   and at different levels over the resources' fields. The APIs are
+   methods to modify those resources which are present on the system
+   where the Java project is installed."
+
+Broken into four claims:
+
+  P1. RESOURCES. The project exists to govern data that lives on its host.
+      Data is the subject; code is the governor. Hardware is the OS's job.
+
+  P2. CONSTRAINTS. The Java type system is the enforcement mechanism.
+      Constraints exist at several levels:
+        Level 1 - a single field        (a speed, an amount, a hash)
+        Level 2 - several fields at once (an aggregate invariant)
+        Level 3 - the resource over time (legal lifecycle transitions)
+      A value that violates a constraint must be unrepresentable, not
+      merely rejected later.
+
+  P3. MUTATION. An API is a method that moves a resource from one valid
+      state to the next:
+          Resource(t+1) = Mutator(Resource(t), ValidatedIntent)
+      Nothing else may change a resource.
+
+  P4. SHARING. Processing is half the job; the other half is sharing.
+      Sharing means projecting a resource into a view shaped for a
+      specific consumer, never handing out the resource itself.
+
+The domain applies this to multiplayer games: games, their assets, live
+matches, player inventories, behavior telemetry and partner-site settings
+are the resources; cheating is an attempt to force an illegal transition;
+partner websites are consumers of projections.
+
+
+======================================================================
+2. DESIGN RULES DERIVED FROM THE PHILOSOPHY
+======================================================================
+
+These rules are the test every class and endpoint must pass.
+
+  R1. Every resource has exactly one owning governor. Only the owner's
+      mutators may write it. Other governors ask the owner.
+
+  R2. Identity is typed. A PlayerId is not a MatchId is not a TenantId,
+      even though all three are strings on the wire. Passing one where
+      another is expected must not compile.
+
+  R3. Raw input never reaches a mutator. Every external payload is first
+      lifted into a validated domain type at the boundary (socket, HTTP,
+      event consumer). If the lift fails, the payload never existed.
+
+  R4. Constraint failures are data, not crashes. A rejected intent is
+      itself a typed fact (which rule, which level, by whom, when). It is
+      returned to the caller as a precise error and recorded as evidence.
+
+  R5. Lifecycle states are distinct types (sealed hierarchies). A method
+      that is only legal in one state accepts only that state's type.
+
+  R6. Mutations carry capability. The right to perform a mutation is a
+      typed value passed into the mutator (for example PlayerCapability,
+      PartnerCapability, OperatorCapability). No capability, no call.
+
+  R7. Every mutation is recorded. A transition log (who, which intent,
+      state before, state after, version) makes resources auditable and
+      replayable. Anti-cheat, dispute resolution and partner royalties all
+      depend on this provenance.
+
+  R8. Sharing is by projection only. Each consumer type gets its own view
+      record. A view contains only what that consumer is entitled to see.
+      Domain records are never serialized directly to the outside.
+
+  R9. Rules are resources too. Physics limits, cooldowns, damage, quotas
+      and royalty rates are data with their own constraints and versions,
+      not compile-time constants scattered through code.
+
+  R10. Storage is a detail behind a port. Domain and governors never know
+      which engine stores a resource. Every port has an in-memory
+      implementation that behaves correctly, and production adapters can
+      replace it through configuration alone.
+
+
+======================================================================
+3. WHO THE SYSTEM SERVES
+======================================================================
+
+A design is useful only if each of these people can do their job end to
+end through the API, without the demo runner.
+
+  U1. GAME DEVELOPER (publisher)
+      Wants to: upload a game release, declare which files form the full
+      and lightweight clients, declare the game's rules, see which partner
+      sites are running which version, retire old versions.
+      Needs from us: integrity hashes, a release lifecycle, a rules model
+      the server can enforce, a staged rollout.
+
+  U2. DIRECT PLAYER (plays on the Keystone portal)
+      Wants to: download the full client quickly and safely, join a match
+      fairly, keep inventory and currency, trust that cheaters are caught.
+      Needs from us: verified downloads, authoritative simulation, low
+      latency, an account and inventory that persist.
+
+  U3. FEDERATED PLAYER (plays on a partner website)
+      Wants to: play the same game with the partner's look, against the
+      same opponents, with the same inventory, without a second account.
+      Needs from us: a lightweight client, an embed session bound to the
+      partner's origin, hot updates without a page reload.
+
+  U4. PARTNER SITE OPERATOR (tenant)
+      Wants to: register their site, brand the game within allowed limits,
+      receive update notifications, earn royalties for players they bring.
+      Needs from us: credentials, a customization API with clear limits,
+      signed webhooks and an SSE stream, a royalty statement.
+
+  U5. PLATFORM OPERATOR / MODERATOR
+      Wants to: see quarantined matches and their evidence, review or
+      overturn verdicts, ban players, suspend partners, tune thresholds.
+      Needs from us: evidence trails, an operator API, typed configuration.
+
+
+======================================================================
+4. RESOURCE CATALOG
+======================================================================
+
+Format for each resource:
+  Owner      - the governor allowed to mutate it
+  Storage    - the engine behind the port
+  Fields     - what the resource holds
+  L1/L2/L3   - constraints by level
+  Mutators   - legal transitions
+  Projections- who may see what
+
+----------------------------------------------------------------------
+4.1 GameRuleset   (new — see R9)
+----------------------------------------------------------------------
+  Owner      Asset & Bundle Governor
+  Storage    Relational (PostgreSQL)
+  Fields     rulesetId, gameId, version, maxUnitsPerMs, weaponCooldownTicks,
+             hitDamagePoints, maxHealthPoints, hitboxHalfExtents,
+             maxRewindTicks, tickRateHz, matchDurationBounds, gravityBounds,
+             ammoCapacity, reloadTicks
+  L1         each limit positive and within platform ceilings
+             (for example maxUnitsPerMs <= PLATFORM_MAX_UNITS_PER_MS)
+  L2         partner gravity bounds within platform bounds; damage <= max
+             health; rewind window <= tickRate * MAX_REWIND_SECONDS
+  L3         Draft -> Approved -> Bound (attached to a release; immutable)
+  Mutators   draftRuleset, approveRuleset, bindToRelease
+  Projection Developer: full. Client manifest: the subset a client needs
+             to predict movement. Partner: the tweakable bounds only.
+
+----------------------------------------------------------------------
+4.2 GameBundleResource + ClientScriptAsset
+----------------------------------------------------------------------
+  Owner      Asset & Bundle Governor
+  Storage    Blob (MinIO/S3) for bytes, Relational for metadata
+  Fields     bundleId, gameId, SemVer, tier, sha256, SRI sha384, blobUri,
+             sizeBytes, dependencies, bound ruleset
+  L1         SubresourceIntegrityHash format, positive size, SemVer
+  L2         lite set is a dependency-complete subset under 2 MB;
+             SemVer strictly greater than the previous live release
+  L3         Staged -> Published (signed) -> FederatedLive -> Retired
+  Mutators   stageRelease, signRelease, goLive, retireRelease
+  Projection Boot manifest (per tier, per tenant), asset download,
+             BundleUpdatedEvent for partners
+
+----------------------------------------------------------------------
+4.3 MatchSessionResource + EntityPhysicsState
+----------------------------------------------------------------------
+  Owner      Authoritative Arena Governor
+  Storage    In-memory cache (Redis)
+  Fields     matchId, ruleset, roster, serverTick, entities (position,
+             velocity, aim, health, ammo, cooldowns), origin tenant per player
+  L1         MovementDelta speed bound, finite floats, ServerTick >= 0
+  L2         fire only when tick >= nextAllowedFireTick and ammo > 0;
+             hit claims inside the rewind window and geometrically valid
+             against historical hitboxes and level geometry
+  L3         LobbyForming -> ActiveSimulation -> (QuarantinedVoid | Settled)
+  Mutators   createLobby, joinLobby, lockRosterAndSeed, enqueueIntent,
+             advanceTick (clock-driven), flagIntegrityBreach, concludeMatch
+  Projection Per-player view with interest management (only what that
+             player may legitimately perceive); spectator view; operator view
+
+----------------------------------------------------------------------
+4.4 InputTelemetryResource + TrustScoreVector + Verdict
+----------------------------------------------------------------------
+  Owner      Anti-Cheat & Behavioral Governor
+  Storage    Time-series (ClickHouse) + vector index (Qdrant)
+  Fields     session, tick delta, aim delta, speed, rejection facts,
+             embedding, anomaly score, verdict
+  L1         embedding dimension fixed, scores in [0,1]
+  L2         verdict consistent with score and thresholds
+  L3         Clean -> Watch -> Quarantined -> (Upheld | Overturned)
+  Mutators   appendTelemetry, recordRejection, evaluateWindow,
+             reviewVerdict (operator)
+  Projection Operator: full evidence. Player: own verdict and appeal status.
+
+----------------------------------------------------------------------
+4.5 PartnerSiteResource + ThemeOverlayDoc
+----------------------------------------------------------------------
+  Owner      Federation & Tenant Customization Governor
+  Storage    Document (MongoDB)
+  Fields     tenantId, origin, api-key fingerprint, webhook URI + secret,
+             CSS variables, sprite overrides, rule modifiers, synced version
+  L1         HTTPS origin without wildcard or path, safe external URIs
+  L2         no override of protected slots; overlay under quota; rule
+             modifiers within the bound ruleset's partner bounds
+  L3         Pending -> Active -> Suspended -> Offboarded
+  Mutators   registerPartner, rotateApiKey, applyCustomization,
+             suspendPartner, offboardPartner
+  Projection Partner: own settings and royalty statement. Client manifest:
+             merged theme. Public: nothing.
+
+----------------------------------------------------------------------
+4.6 InventoryResource + CrossSiteWallet
+----------------------------------------------------------------------
+  Owner      Economy & Progression Ledger
+  Storage    Relational (PostgreSQL), ACID
+  Fields     playerId, item ledger (with quantities), currency, origin
+             tenant, escrow state, optimistic version
+  L1         LedgerUnits >= 0, item quantities >= 0
+  L2         total currency change in a settlement equals the rewards the
+             ruleset grants for the recorded outcome (conservation)
+  L3         Unlocked -> InEscrow -> (Settled | Cancelled)
+  Mutators   settleMatchRewards(Settled), openTrade, lockEscrow,
+             completeTrade, cancelTrade
+  Projection Player: own inventory. Partner: aggregated royalty only.
+
+----------------------------------------------------------------------
+4.7 PlayerGraphResource + TrustEdge
+----------------------------------------------------------------------
+  Owner      Social & Matchmaking Graph Governor
+  Storage    Graph (Neo4j)
+  Fields     playerId, MMR, region, party links, collusion weights, ban
+  L1         MMR range, weights in [0,1]
+  L2         party members share a region and are within an MMR spread
+  L3         Active -> Restricted -> Banned (operator-reviewed)
+  Mutators   registerPlayer, formParty, recordCollusion, restrict, ban
+  Projection Matchmaker: candidates. Player: own party and rating.
+
+
+======================================================================
+5. AUDIT OF THE CURRENT PROJECT
+======================================================================
+
+5.1 What already follows the philosophy
+  - Level 1 value records reject bad values at construction
+    (MovementDelta, LedgerUnits, SubresourceIntegrityHash, PartnerOriginDomain).
+  - Level 2 aggregate invariants exist (HitRegistrationClaim,
+    TenantCustomizationSpec, GameBundleManifest).
+  - Level 3 sealed state machines exist (MatchSessionResource,
+    PartnerBundleSyncState); settlement accepts only Settled.
+  - Storage sits behind ports with in-memory implementations (R10).
+  - One governor per partition, matching the specification table (R1).
+
+5.2 Gaps against the philosophy (rule violated in brackets)
+
+  G1. Time is driven by the client, not the server.  [P3, L2 constraints]
+      AuthoritativeArenaGovernor.submitPlayerIntent advances the server tick
+      once per incoming message. A client that sends four movement frames and
+      then fires has advanced time by four ticks, which bypasses the weapon
+      cooldown. Ticks must advance on a server clock (tickRateHz) and process
+      all queued intents for that tick together.
+
+  G2. Nobody proves who they are.  [R6]
+      RawIntentFrame carries playerId and sessionId chosen by the client. The
+      WebSocket and REST intent endpoints never check the embed token that
+      FederationGovernor issues. Anyone can move any player.
+
+  G3. Identifiers are bare strings.  [R2]
+      playerId, matchId, tenantId, sessionId, gameId and bundleId are all
+      String, so they can be swapped silently.
+
+  G4. Constraint failures become crashes and vanish.  [R4]
+      Violations throw IllegalArgumentException, which reaches clients as a
+      generic 500 error and is never recorded. The specification says
+      repeated violations must feed the Anti-Cheat Governor; today the
+      teleport and rapid-fire rejections in the demo leave no trace.
+
+  G5. Domain records are serialized straight to clients.  [R8]
+      The intent endpoint returns the whole MatchSessionResource, including
+      every opponent's position and health. That is a built-in wallhack.
+      ThemeOverlayDoc and GameBundleResource are also returned raw.
+
+  G6. Rules are global constants.  [R9]
+      MAX_UNITS_PER_MS, cooldown ticks, damage and hitbox sizes are compiled
+      in, so every hosted game shares one physics. Partner RuleModifiers
+      (gravity, match duration) are validated and stored but never used by
+      the simulation.
+
+  G7. Callers choose the rewards.  [L2 conservation]
+      concludeMatch takes an arbitrary rewards map. Whoever calls it decides
+      how much currency is minted. Rewards must be computed from the match
+      outcome and the ruleset.
+
+  G8. Mutations leave no history.  [R7]
+      There is no transition log, so no replay, no evidence trail for
+      verdicts, and no audit for partner royalties.
+
+  G9. Lifecycle stages are collapsed.  [R5]
+      publishGameRelease runs Staged -> Published -> FederatedLive in one
+      call. Retired is never reachable. The join handshake only compares
+      against the latest version instead of rejecting Retired versions.
+
+  G10. Arrays inside records.  [immutability]
+      TrustScoreVector.actionSequenceEmbedding (float[]) and
+      BundleUploadArtifact.content (byte[]) are mutable and break record
+      equality. They need defensive copies or wrapper value types.
+
+  G11. Configuration is untyped and partly ignored.  [R9, R10]
+      tick-rate-hz, max-units-per-ms, max-rewind-ticks,
+      max-lightweight-bundle-bytes and redact-sensitive-tokens are declared
+      but never read. Setting keystone.infra.mode=external starts an
+      application with no storage beans at all.
+
+5.3 Gaps against usefulness
+
+  N1. Most actions exist only in the demo runner. There is no API to
+      register a partner, register a player, create or join a match, or
+      conclude a match. (U2, U3, U4)
+  N2. Players cannot download assets. Pre-signed URLs point at
+      cdn.keystone.internal, which nothing serves. (U2, U3)
+  N3. Webhooks are not sent; they are appended to an in-memory list and are
+      not signed. (U4)
+  N4. There is no operator surface: quarantines cannot be reviewed,
+      verdicts cannot be overturned, partners cannot be suspended. (U5)
+  N5. There is no matchmaking even though the social graph exists. (U2, U3)
+  N6. Trades and escrow are modeled but unreachable. (U2)
+  N7. The level geometry needed for "hits behind walls" does not exist, so
+      the wall check in the specification cannot be enforced. (U2)
+  N8. Ammo, mentioned in the specification's aggregate invariants, is not
+      modeled. (U2)
+
+
+======================================================================
+6. PROPOSED CHANGES (priority order)
+======================================================================
+
+P0 — Correctness and security (the system is not trustworthy without these)
+
+  C1. Server-clocked tick loop.  [fixes G1]
+      A per-match scheduler on virtual threads ticks at the ruleset's
+      tickRateHz. Intents are enqueued with their client view tick; each
+      tick drains the queue and calls advanceTick(List<ValidatedPlayerIntent>)
+      once. Cooldowns become real time, not message counts.
+
+  C2. Capability-checked sessions.  [fixes G2]
+      Introduce PlayerSession (playerId, matchId, origin, expiry) obtained by
+      verifying the embed token or portal login. The WebSocket handshake
+      validates the token and binds the session; frames no longer carry
+      identity at all. Mutators take a PlayerCapability parameter.
+
+  C3. Typed rejections fed to anti-cheat.  [fixes G4]
+      sealed interface IntentOutcome permits Accepted, Rejected
+      Rejected(ConstraintLevel level, RuleId rule, String detail)
+      Boundary code returns Rejected to the client as a 4xx/close frame with
+      the rule ID, and publishes a RejectionFact to the Anti-Cheat Governor,
+      which counts repeated violations toward quarantine.
+
+  C4. Per-viewer projections.  [fixes G5]
+      PlayerMatchView, SpectatorMatchView, OperatorMatchView. The player
+      view applies interest management: opponents outside perception range
+      or line of sight are omitted.
+
+  C5. Server-computed rewards.  [fixes G7]
+      concludeMatch derives a MatchOutcome (placements, eliminations) from
+      the final state; a RewardPolicy in the ruleset turns it into rewards.
+      No caller-supplied amounts.
+
+P1 — Make it useful end to end
+
+  C6. Full public API for every user (see section 8). [N1]
+  C7. Asset download endpoint that serves blobs, checks the pre-signed
+      signature and expiry, and sets SRI-compatible headers. [N2]
+  C8. Real webhook delivery: HTTP client behind the SSRF filter, HMAC
+      signature header, retries with backoff, delivery log per partner. [N3]
+  C9. Operator API: list quarantines with evidence, uphold or overturn a
+      verdict, ban/restrict players, suspend partners, tune thresholds. [N4]
+  C10. Matchmaking queue using MMR, region and collusion weights. [N5]
+  C11. Release lifecycle as separate steps (stage, sign, go live, retire)
+      with staged rollout to selected tenants. Join handshake rejects
+      Retired client versions with a "hot-swap required" outcome. [G9]
+
+P2 — Formalize the philosophy in code
+
+  C12. Typed identifiers: PlayerId, MatchId, TenantId, SessionId, GameId,
+       BundleId as single-field records with format validation. [G3]
+  C13. GameRuleset resource bound to each release; all limits read from
+       it; partner RuleModifiers clamped to its bounds and applied in the
+       simulation. [G6]
+  C14. Generic mutation contract and transition log. [G8]
+         interface Mutator<R, I, C extends Capability> {
+             Transition<R> apply(R current, I validatedIntent, C capability);
+         }
+         record Transition<R>(R before, R after, IntentId cause,
+                              Actor actor, long version, Instant at) {}
+       Every governor routes writes through this contract; a
+       TransitionLog port stores the records.
+  C15. Typed configuration: @ConfigurationProperties records with compact
+       constructor validation, so a bad config fails at startup. [G11]
+  C16. Immutable byte and float payloads (BlobContent, Embedding value
+       types with defensive copies). [G10]
+  C17. Constraint catalog: an enum or registry of every rule (RuleId, level,
+       description) used by rejections, documentation and tests.
+
+P3 — Performance and platform features from the specification
+
+  C18. Binary WebSocket frames with an opcode switch using primitive
+       patterns (JEP 532); JSON stays for debugging.
+  C19. StructuredTaskScope (JEP 533) for the join handshake instead of the
+       executor-and-futures approach.
+  C20. SIMD batch hit checks per tick across all shots (the batch method
+       exists but is unused).
+  C21. gRPC for arena-to-anticheat telemetry when the services split.
+  C22. JFR event redaction: mark token fields so they never appear in
+       recordings.
+  C23. External adapters (PostgreSQL, Redis, MongoDB, ...) per port,
+       selected by keystone.infra.mode, plus a contract test suite that
+       every adapter (in-memory and external) must pass.
+
+P4 — Engineering quality
+
+  C24. Tests per constraint level: property-based tests for Level 1,
+       scenario tests for Level 2, state-machine tests for Level 3 that
+       try every illegal transition.
+  C25. Contract tests for the HTTP and WebSocket API.
+  C26. Error model: a single problem-details response format carrying
+       RuleId and level.
+
+
+======================================================================
+7. TARGET ARCHITECTURE
+======================================================================
+
+7.1 Layers (dependencies point downward only)
+
+  web / socket / events     boundary: parse raw input, authenticate,
+                            lift into validated types, render projections
+  governor                  owners of resources: mutators and projections
+  domain                    resources, value types, invariants, lifecycles,
+                            rulesets, capabilities — no framework imports
+  storage (ports)           interfaces per storage shape
+  storage.inmemory          working stand-ins
+  storage.external          production adapters (later)
+
+7.2 Core abstractions
+
+  Resource identity     PlayerId, MatchId, TenantId, ...
+  Capability            sealed: PlayerCapability, PartnerCapability,
+                        OperatorCapability, SystemCapability
+  Intent                validated input per mutator
+  IntentOutcome         Accepted(Transition) | Rejected(RuleId, level, detail)
+  Transition            before/after/cause/actor/version
+  Projection            one record per consumer per resource
+  Ruleset               versioned limits bound to a release
+  TransitionLog         append-only port
+
+7.3 Request flow (any mutation)
+
+  1. Boundary receives raw payload.
+  2. Boundary authenticates and builds a Capability.
+  3. Boundary lifts payload into a validated Intent (Level 1).
+     Failure -> Rejected outcome, RejectionFact published.
+  4. Governor loads the resource through its port.
+  5. Mutator checks Level 2 and Level 3 constraints and produces a
+     Transition. Failure -> Rejected outcome, RejectionFact published.
+  6. Governor saves the new state with optimistic versioning and appends
+     the Transition to the log.
+  7. Governor emits domain events (telemetry, bundle updates, settlements).
+  8. Boundary renders the consumer's projection.
+
+7.4 Arena tick flow
+
+  socket frame -> lift -> enqueue(MatchId, PlayerSession, Intent)
+  tick clock   -> drain queue -> advanceTick(intents)
+               -> SIMD batch hit resolution
+               -> snapshot hitboxes for rewind
+               -> publish telemetry batch
+               -> push PlayerMatchView to each connected player
+
+
+======================================================================
+8. PROPOSED API SURFACE
+======================================================================
+
+Game developer (U1)
+  POST   /api/v1/games                                   register game
+  POST   /api/v1/games/{gameId}/rulesets                 draft ruleset
+  POST   /api/v1/games/{gameId}/releases                 stage release
+  POST   /api/v1/games/{gameId}/releases/{bundleId}/sign
+  POST   /api/v1/games/{gameId}/releases/{bundleId}/go-live
+  POST   /api/v1/games/{gameId}/releases/{bundleId}/retire
+  GET    /api/v1/games/{gameId}/releases/{bundleId}/adoption  tenants per version
+
+Players (U2, U3)
+  POST   /api/v1/players                                 register / login
+  GET    /api/v1/games/{gameId}/manifest?mode=FULL|LITE&tenant=
+  GET    /api/v1/assets/{bundleId}/{assetId}?expires=&signature=
+  POST   /api/v1/matchmaking/tickets                     queue for a match
+  WS     /ws/arena/{matchId}                             token-bound intents
+  GET    /api/v1/players/me/inventory
+  POST   /api/v1/trades, /api/v1/trades/{id}/accept|cancel
+
+Partner operator (U4)
+  POST   /api/v1/partners                                register (pending)
+  POST   /api/v1/partners/{tenantId}/api-keys/rotate
+  PUT    /api/v1/partners/{tenantId}/customization
+  GET    /api/v1/partners/{tenantId}/stream-updates      SSE
+  POST   /api/v1/federation/embed-sessions
+  GET    /api/v1/partners/{tenantId}/royalties
+
+Operator (U5)
+  GET    /api/v1/operator/quarantines
+  POST   /api/v1/operator/verdicts/{id}/uphold|overturn
+  POST   /api/v1/operator/players/{id}/ban
+  POST   /api/v1/operator/partners/{tenantId}/suspend
+  GET    /api/v1/operator/transitions?resource=&id=      audit trail
+
+
+======================================================================
+9. ROADMAP
+======================================================================
+
+Phase 1 — Trustworthy core
+  C1, C2, C3, C4, C5, C12, C26
+  Done when: a scripted client cannot bypass cooldowns by spamming frames,
+  cannot act as another player, receives a typed rejection for each
+  violation, cannot see opponents outside its view, and cannot choose its
+  own rewards. Repeated violations quarantine the match.
+
+Phase 2 — Usable by every user
+  C6, C7, C8, C9, C10, C11
+  Done when: each user in section 3 completes their main journey through
+  the API alone, and the demo runner becomes an API-driven smoke test.
+
+Phase 3 — Philosophy as structure
+  C13, C14, C15, C16, C17, C24
+  Done when: every write goes through the Mutator contract, every
+  transition is logged, every limit comes from a versioned ruleset or
+  typed config, and each rule has a test at its level.
+
+Phase 4 — Scale and production
+  C18, C19, C20, C21, C22, C23, C25
+  Done when: the in-memory and external adapters pass the same contract
+  suite, and a match sustains its tick rate under load.
+
+
+======================================================================
+10. OPEN DECISIONS
+======================================================================
+
+  D1. What is a "game" to the server? Either Keystone supports one
+      family of games (arena shooters) with a rich ruleset, or developers
+      supply rules in a restricted declarative format. The authoritative
+      simulation can only validate rules it understands.
+  D2. Player identity: Keystone-owned accounts, partner-asserted
+      identities (signed external user tokens), or both linked.
+  D3. Interest management depth: distance-only, or distance plus line of
+      sight against level geometry (requires a geometry resource).
+  D4. Reward economics: who funds partner royalties (platform margin or
+      deducted from player rewards), and whether they are paid per match
+      or per period.
+  D5. Verdict policy: automatic quarantine only, or automatic plus
+      mandatory operator review before bans.
+  D6. Monolith first, or split into the six services from the start. The
+      current in-process ports make a later split cheap, so starting as a
+      modular monolith is the lower-risk default.

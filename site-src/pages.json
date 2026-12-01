@@ -1,0 +1,1888 @@
+{
+  "navigation": [
+    {
+      "title": "Java concepts",
+      "section": "java",
+      "landing": "site/java/",
+      "summary": "The language features underneath everything else, each with its JEP, specification and API docs.",
+      "items": [
+        [
+          "site/java/records/",
+          "Records"
+        ],
+        [
+          "site/java/sealed-classes/",
+          "Sealed classes"
+        ],
+        [
+          "site/java/pattern-matching/",
+          "Pattern matching"
+        ],
+        [
+          "site/java/immutability/",
+          "Immutability"
+        ],
+        [
+          "site/java/generics/",
+          "Generics"
+        ],
+        [
+          "site/java/optional-and-null/",
+          "Optional and null"
+        ],
+        [
+          "site/java/exceptions/",
+          "Exceptions"
+        ],
+        [
+          "site/java/virtual-threads/",
+          "Virtual threads"
+        ]
+      ]
+    },
+    {
+      "title": "Design articles",
+      "section": "articles",
+      "landing": "site/articles/",
+      "summary": "The philosophy and the ten rules every FedJVM project follows, with Keystone as the case study.",
+      "items": [
+        [
+          "site/articles/data-is-the-subject/",
+          "Data is the subject"
+        ],
+        [
+          "site/articles/make-illegal-states-unrepresentable/",
+          "Make illegal states unrepresentable"
+        ],
+        [
+          "site/articles/typed-identity/",
+          "Typed identity"
+        ],
+        [
+          "site/articles/rejections-are-data/",
+          "Rejections are data"
+        ],
+        [
+          "site/articles/capabilities-and-the-audit-log/",
+          "Capabilities and the audit log"
+        ],
+        [
+          "site/articles/sharing-by-projection/",
+          "Sharing by projection"
+        ],
+        [
+          "site/articles/the-server-is-the-referee/",
+          "The server is the referee"
+        ],
+        [
+          "site/articles/rules-are-data/",
+          "Rules are data"
+        ],
+        [
+          "site/articles/ports-and-in-memory-adapters/",
+          "Ports and in-memory adapters"
+        ],
+        [
+          "site/articles/trust-across-websites/",
+          "Trust across websites"
+        ],
+        [
+          "site/articles/modern-java-feature-map/",
+          "Modern Java feature map"
+        ]
+      ]
+    },
+    {
+      "title": "Keystone tutorial",
+      "section": "tutorials",
+      "landing": "site/keystone/tutorials/",
+      "summary": "Eight lessons that turn the rules into Java code you write yourself, ending in the live demo.",
+      "items": [
+        [
+          "site/keystone/tutorials/what-is-keystone/",
+          "What Keystone is"
+        ],
+        [
+          "site/keystone/tutorials/run-keystone-locally/",
+          "Run Keystone locally"
+        ],
+        [
+          "site/keystone/tutorials/think-in-resources/",
+          "Think in resources"
+        ],
+        [
+          "site/keystone/tutorials/constraints-as-types/",
+          "Constraints as types"
+        ],
+        [
+          "site/keystone/tutorials/lifecycles-with-sealed-types/",
+          "Lifecycles with sealed types"
+        ],
+        [
+          "site/keystone/tutorials/mutation-gateway/",
+          "Mutation gateway"
+        ],
+        [
+          "site/keystone/tutorials/share-through-projections/",
+          "Share through projections"
+        ],
+        [
+          "site/keystone/tutorials/follow-a-change-end-to-end/",
+          "Follow a change end to end"
+        ]
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Keystone",
+      "kind": "Java 27 server · Spring Boot",
+      "page": "site/keystone/",
+      "source_directory": "keystone",
+      "tagline": "One multiplayer game, many websites, one fair referee.",
+      "description": "A typed data-governance engine for federated multiplayer games: signed releases shared with partner websites, authoritative 64 Hz matches, anti-cheat with evidence, an audited economy, and every change routed through a mutation gateway.",
+      "tags": [
+        "Java 27",
+        "Records & sealed types",
+        "Virtual threads",
+        "Spring Boot 4"
+      ],
+      "links": [
+        [
+          "Live demo",
+          "site/keystone/demo/"
+        ],
+        [
+          "Tutorial",
+          "site/keystone/tutorials/"
+        ],
+        [
+          "API overview",
+          "site/keystone/api/"
+        ]
+      ],
+      "schema": {
+        "programmingLanguage": {
+          "@type": "ComputerLanguage",
+          "name": "Java",
+          "url": "https://openjdk.org/"
+        },
+        "runtimePlatform": "Java 27 (OpenJDK) with preview features",
+        "keywords": "federated multiplayer, authoritative game server, anti-cheat, Java records, sealed interfaces, Spring Boot",
+        "license": "https://spdx.org/licenses/GPL-2.0-or-later.html"
+      }
+    }
+  ],
+  "resource_groups": [
+    {
+      "id": "language",
+      "title": "The Java language and its specification",
+      "lead": "The definitive rules of the language and the virtual machine, plus the official learning path.",
+      "links": [
+        [
+          "Java Language and VM Specifications",
+          "https://docs.oracle.com/javase/specs/",
+          "The Java Language Specification and JVM Specification for every Java SE release."
+        ],
+        [
+          "JLS: Record classes",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10",
+          "The exact rules for record components, canonical and compact constructors."
+        ],
+        [
+          "dev.java: Learn Java",
+          "https://dev.java/learn/",
+          "Oracle's official tutorials, from first steps to records, sealed classes and pattern matching."
+        ],
+        [
+          "Inside Java",
+          "https://inside.java/",
+          "News, articles and podcasts from the people who build Java at Oracle."
+        ]
+      ]
+    },
+    {
+      "id": "jeps",
+      "title": "JDK Enhancement Proposals behind FedJVM",
+      "lead": "Each JEP explains a feature's motivation, design and trade-offs. These are the ones FedJVM's projects rely on.",
+      "links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Transparent carriers for immutable data, with compact constructors for validation."
+        ],
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "Restrict which classes may extend a type, so lifecycles become closed sets of states."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Exhaustive switches over sealed hierarchies, checked by the compiler."
+        ],
+        [
+          "JEP 440: Record Patterns",
+          "https://openjdk.org/jeps/440",
+          "Deconstruct records directly inside patterns."
+        ],
+        [
+          "JEP 444: Virtual Threads",
+          "https://openjdk.org/jeps/444",
+          "Lightweight threads that make one thread per task affordable again."
+        ],
+        [
+          "JEP 338: Vector API (Incubator)",
+          "https://openjdk.org/jeps/338",
+          "The first incubation of the API for SIMD computations on the JVM."
+        ],
+        [
+          "JEP 519: Compact Object Headers",
+          "https://openjdk.org/jeps/519",
+          "Smaller object headers that cut heap use for programs with many small objects."
+        ],
+        [
+          "JEP 12: Preview Features",
+          "https://openjdk.org/jeps/12",
+          "How preview language and VM features work and why they need --enable-preview."
+        ],
+        [
+          "JEP index",
+          "https://openjdk.org/jeps/0",
+          "Every JDK Enhancement Proposal, with its status and target release."
+        ]
+      ]
+    },
+    {
+      "id": "api-docs",
+      "title": "Java SE API documentation",
+      "lead": "Reference pages for the core classes the articles mention.",
+      "links": [
+        [
+          "java.lang.Record",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html",
+          "The base class of every record, with the contract for equals, hashCode and toString."
+        ],
+        [
+          "java.util.concurrent",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html",
+          "Executors, concurrent collections and locks used by game clocks and queues."
+        ],
+        [
+          "java.time.Duration",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html",
+          "Typed amounts of time, used for every timeout and time-to-live in configuration."
+        ],
+        [
+          "Virtual threads guide",
+          "https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html",
+          "Oracle's guide to using, scheduling and observing virtual threads."
+        ]
+      ]
+    },
+    {
+      "id": "jdk",
+      "title": "Getting a JDK",
+      "lead": "Where to download OpenJDK builds and follow the project.",
+      "links": [
+        [
+          "jdk.java.net",
+          "https://jdk.java.net/",
+          "Official OpenJDK early-access and general-availability builds."
+        ],
+        [
+          "OpenJDK",
+          "https://openjdk.org/",
+          "The home of the open-source Java platform: projects, mailing lists and source."
+        ]
+      ]
+    },
+    {
+      "id": "standards",
+      "title": "Web standards used by Keystone",
+      "lead": "The non-Java standards that Keystone's API and file delivery follow.",
+      "links": [
+        [
+          "RFC 9457: Problem Details for HTTP APIs",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "The format Keystone uses to explain every refused request."
+        ],
+        [
+          "MDN: Subresource Integrity",
+          "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity",
+          "How browsers verify downloaded files against a published hash."
+        ],
+        [
+          "MDN: Server-sent events",
+          "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+          "The one-way streaming protocol partner sites use to hear about new releases."
+        ],
+        [
+          "Semantic Versioning",
+          "https://semver.org/",
+          "The version numbering rules every Keystone release follows."
+        ],
+        [
+          "Spring Framework: CORS",
+          "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+          "How Spring decides which browser origins may call an API."
+        ]
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "path": "",
+      "source": "home",
+      "layout": "home",
+      "section": "home",
+      "nav_label": "Home",
+      "priority": "1.0",
+      "title": "FedJVM: Federated Systems and Design Thinking in Modern Java",
+      "description": "Open-source Java projects explained through their design: typed constraints, sealed lifecycles, projections and modern JDK features, with live demos and tutorials.",
+      "keywords": [
+        "java design",
+        "modern java",
+        "records and sealed interfaces",
+        "federated systems java",
+        "java tutorial",
+        "spring boot game server"
+      ]
+    },
+    {
+      "path": "404.html",
+      "source": "not-found",
+      "layout": "page",
+      "nav_label": "Page not found",
+      "noindex": true,
+      "title": "Page not found | FedJVM",
+      "description": "This FedJVM page is Optional.empty(). Find Java concepts, design articles, the Keystone tutorial and the live demo instead.",
+      "modules": [
+        "site/assets/not-found.js"
+      ]
+    },
+    {
+      "path": "site/projects/",
+      "source": "projects",
+      "layout": "page",
+      "section": "projects",
+      "nav_label": "Projects",
+      "priority": "0.8",
+      "title": "Projects: Open-Source Federated Java Systems | FedJVM",
+      "description": "Every FedJVM project: open-source Java systems with a live demo, a design-first tutorial and articles on the Java features behind them.",
+      "keywords": [
+        "open source java projects",
+        "java server projects",
+        "federated systems"
+      ]
+    },
+    {
+      "path": "site/about/",
+      "source": "about",
+      "layout": "page",
+      "section": "about",
+      "nav_label": "About",
+      "priority": "0.5",
+      "title": "About FedJVM and Its Author | FedJVM",
+      "description": "Why FedJVM exists, how the static site is built, and who writes it: Java projects explained through design thinking rather than API walkthroughs.",
+      "keywords": [
+        "about FedJVM",
+        "abhishek sengar"
+      ]
+    },
+    {
+      "path": "site/java-resources/",
+      "source": "java-resources",
+      "layout": "page",
+      "section": "java",
+      "nav_label": "Java resources",
+      "priority": "0.8",
+      "title": "Official Java Resources: JEPs, JLS and API Docs | FedJVM",
+      "description": "Curated official Java resources: the Java Language Specification, the JEPs for records, sealed classes, pattern matching and virtual threads, and Java SE API docs.",
+      "keywords": [
+        "java language specification",
+        "jep records",
+        "jep sealed classes",
+        "virtual threads jep",
+        "java se api documentation",
+        "openjdk"
+      ]
+    },
+    {
+      "path": "site/keystone/",
+      "source": "keystone",
+      "layout": "page",
+      "section": "keystone",
+      "nav_label": "Keystone",
+      "priority": "0.9",
+      "title": "Keystone: Java 27 Server for Federated Multiplayer Games | FedJVM",
+      "description": "Keystone lets one multiplayer game be shared safely across many websites, with authoritative matches, anti-cheat, signed releases and an audit log, in Java 27.",
+      "keywords": [
+        "authoritative game server java",
+        "federated multiplayer",
+        "spring boot game server",
+        "anti-cheat server",
+        "java 27"
+      ],
+      "related": [
+        "site/keystone/tutorials/what-is-keystone/",
+        "site/articles/data-is-the-subject/",
+        "site/articles/modern-java-feature-map/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "The feature behind every validated value in Keystone."
+        ],
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "How each lifecycle becomes a closed set of states."
+        ],
+        [
+          "JEP 444: Virtual Threads",
+          "https://openjdk.org/jeps/444",
+          "Why every match can afford its own clock thread."
+        ],
+        [
+          "Spring Boot reference",
+          "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "How Keystone's typed configuration is bound and validated."
+        ]
+      ]
+    },
+    {
+      "path": "site/keystone/demo/",
+      "source": "keystone/demo",
+      "layout": "app",
+      "section": "demo",
+      "nav_label": "Live demo",
+      "priority": "0.9",
+      "title": "Keystone Live Demo: a Java Game Server Referees a Match | FedJVM",
+      "description": "Drive a real Keystone server from your browser: a studio ships a game, a partner site joins, two players fight, one cheats and a moderator decides.",
+      "keywords": [
+        "java game server demo",
+        "anti-cheat demo",
+        "authoritative server demo",
+        "keystone demo"
+      ],
+      "stylesheets": [
+        "site/keystone/demo/demo.css"
+      ],
+      "modules": [
+        "site/keystone/demo/app/server-status.js",
+        "site/keystone/demo/app/components/ks-demo.js"
+      ]
+    },
+    {
+      "path": "site/keystone/api/",
+      "source": "keystone/api",
+      "layout": "page",
+      "section": "keystone",
+      "nav_label": "API overview",
+      "priority": "0.7",
+      "title": "Keystone REST API Overview: Endpoints by Caller | FedJVM",
+      "description": "A map of Keystone's REST API by caller: developers, partner websites, players and operators, with credentials, refusal format and browser access rules.",
+      "keywords": [
+        "keystone api",
+        "rest api design java",
+        "problem details rfc 9457",
+        "spring boot cors"
+      ],
+      "related": [
+        "site/articles/capabilities-and-the-audit-log/",
+        "site/articles/rejections-are-data/"
+      ],
+      "official_links": [
+        [
+          "RFC 9457: Problem Details",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "The standard behind every Keystone refusal."
+        ],
+        [
+          "Spring Framework: CORS",
+          "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+          "How allowed origins are matched for browser calls."
+        ],
+        [
+          "MDN: Server-sent events",
+          "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+          "The protocol behind the partner update stream."
+        ]
+      ]
+    },
+    {
+      "path": "site/keystone/tutorials/",
+      "source": "keystone/tutorials",
+      "layout": "page",
+      "section": "tutorials",
+      "nav_label": "Tutorial",
+      "priority": "0.9",
+      "title": "Keystone Tutorial: Design a Java Service | FedJVM",
+      "description": "Eight lessons on designing Java services the Keystone way: resources, constraints as types, sealed lifecycles, a mutation gateway and projections.",
+      "keywords": [
+        "java design tutorial",
+        "records tutorial",
+        "sealed interfaces tutorial",
+        "domain modelling java"
+      ]
+    },
+    {
+      "path": "site/articles/",
+      "source": "articles",
+      "layout": "page",
+      "section": "articles",
+      "nav_label": "Articles",
+      "priority": "0.9",
+      "title": "Articles: Design Thinking for Modern Java Services | FedJVM",
+      "description": "Concept-first articles on Java design: illegal states, typed identity, rejections as data, capabilities, projections, virtual threads and more.",
+      "keywords": [
+        "java design articles",
+        "make illegal states unrepresentable java",
+        "java architecture",
+        "modern java features"
+      ]
+    },
+    {
+      "path": "site/java/",
+      "source": "java",
+      "layout": "page",
+      "section": "java",
+      "nav_label": "Java concepts",
+      "priority": "0.9",
+      "title": "Java Concepts Explained: Records to Virtual Threads | FedJVM",
+      "description": "Clear guides to core Java concepts: records, sealed classes, pattern matching, immutability, generics, Optional, exceptions and virtual threads, with official docs.",
+      "keywords": [
+        "java concepts",
+        "java records explained",
+        "sealed classes java",
+        "java pattern matching",
+        "virtual threads java",
+        "java generics",
+        "java optional"
+      ]
+    },
+    {
+      "path": "site/java/records/",
+      "source": "java/records",
+      "nav_label": "Records",
+      "title": "Java Records: Compact Constructors and Pitfalls | FedJVM",
+      "description": "Learn what a Java record generates, how to validate in compact constructors, why records are only shallowly immutable, how they serialize, and when to avoid them.",
+      "keywords": [
+        "java records tutorial",
+        "java record compact constructor",
+        "java record validation",
+        "are java records immutable",
+        "java record vs lombok",
+        "java record equals hashcode",
+        "local records java"
+      ],
+      "related": [
+        "site/java/immutability/",
+        "site/java/sealed-classes/",
+        "site/keystone/tutorials/constraints-as-types/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "The proposal that made records final in JDK 16, with the design goals and the full list of restrictions."
+        ],
+        [
+          "JLS 8.10: Record Classes",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10",
+          "The exact rules for record headers, canonical and compact constructors, and accessor methods."
+        ],
+        [
+          "java.lang.Record API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html",
+          "How the generated equals, hashCode and toString are specified, including primitive and array components."
+        ],
+        [
+          "Record Classes (Oracle language guide)",
+          "https://docs.oracle.com/en/java/javase/25/language/records.html",
+          "Oracle's guided introduction to records with worked examples."
+        ],
+        [
+          "Using Records on dev.java",
+          "https://dev.java/learn/records/",
+          "The official tutorial on declaring records, constructors and static members."
+        ],
+        [
+          "Serialization of records",
+          "https://docs.oracle.com/en/java/javase/25/docs/specs/records-serialization.html",
+          "Why record deserialization always goes through the canonical constructor."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/java/sealed-classes/",
+      "source": "java/sealed-classes",
+      "nav_label": "Sealed classes",
+      "title": "Sealed Classes and Interfaces in Java | FedJVM",
+      "description": "How Java sealed classes and interfaces work: permits, final, sealed and non-sealed subtypes, package and module rules, exhaustive switch, state machines and enums.",
+      "keywords": [
+        "sealed classes java",
+        "java sealed interface",
+        "java permits keyword",
+        "non-sealed java",
+        "sealed interface vs enum",
+        "java exhaustive switch sealed",
+        "java 17 sealed classes"
+      ],
+      "related": [
+        "site/java/pattern-matching/",
+        "site/java/records/",
+        "site/keystone/tutorials/lifecycles-with-sealed-types/"
+      ],
+      "official_links": [
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "The proposal that made sealed classes final in JDK 17, with motivation and every compiler rule."
+        ],
+        [
+          "JLS 8.1.1.2: sealed, non-sealed and final classes",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.1.1.2",
+          "The specification text for permitted subclasses and where they may be declared."
+        ],
+        [
+          "Sealed Classes and Interfaces (Oracle language guide)",
+          "https://docs.oracle.com/en/java/javase/25/language/sealed-classes-and-interfaces.html",
+          "Oracle's walkthrough of sealed hierarchies with examples."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "How switch checks exhaustiveness over sealed types and when it throws MatchException."
+        ],
+        [
+          "Class.getPermittedSubclasses()",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html#getPermittedSubclasses()",
+          "The reflection API for reading a sealed type's permitted list at run time."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/java/pattern-matching/",
+      "source": "java/pattern-matching",
+      "nav_label": "Pattern matching",
+      "title": "Java Pattern Matching: Switch and Record Patterns | FedJVM",
+      "description": "A guide to Java pattern matching: instanceof and switch patterns, when guards, nested record patterns, dominance, exhaustiveness, null, _ and preview status.",
+      "keywords": [
+        "java pattern matching",
+        "java switch pattern matching",
+        "java record patterns",
+        "java instanceof pattern",
+        "java switch when guard",
+        "java matchexception",
+        "java unnamed pattern underscore"
+      ],
+      "related": [
+        "site/java/sealed-classes/",
+        "site/java/records/",
+        "site/articles/rejections-are-data/"
+      ],
+      "official_links": [
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "The JDK 21 proposal for type patterns, guards, case null and exhaustive switches."
+        ],
+        [
+          "JEP 440: Record Patterns",
+          "https://openjdk.org/jeps/440",
+          "How record deconstruction and nested patterns work, including generic inference."
+        ],
+        [
+          "JEP 456: Unnamed Variables & Patterns",
+          "https://openjdk.org/jeps/456",
+          "The JDK 22 feature that added the _ pattern and unnamed variables."
+        ],
+        [
+          "JLS 14.30: Patterns",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.30",
+          "The specification of pattern kinds, matching and the null rules for nested patterns."
+        ],
+        [
+          "Pattern Matching (Oracle language guide)",
+          "https://docs.oracle.com/en/java/javase/25/language/pattern-matching.html",
+          "Oracle's guided examples for instanceof, switch and record patterns."
+        ],
+        [
+          "java.lang.MatchException API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/MatchException.html",
+          "When an exhaustive pattern match fails at run time and what it wraps."
+        ],
+        [
+          "JEP 532: Primitive Types in Patterns (Fifth Preview)",
+          "https://openjdk.org/jeps/532",
+          "The current preview status of primitive type patterns in JDK 27."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/java/immutability/",
+      "source": "java/immutability",
+      "nav_label": "Immutability",
+      "title": "Immutable Objects and Value Objects in Java | FedJVM",
+      "description": "Write immutable classes and value objects in Java: final fields, records, List.of vs unmodifiableList, defensive copies, JLS 17.5 final field safety and withers.",
+      "keywords": [
+        "immutable objects java",
+        "java value object",
+        "list.of vs collections.unmodifiablelist",
+        "java defensive copy",
+        "final field semantics java memory model",
+        "java immutable class thread safe",
+        "java wither methods records"
+      ],
+      "related": [
+        "site/java/records/",
+        "site/java/virtual-threads/",
+        "site/keystone/tutorials/mutation-gateway/"
+      ],
+      "official_links": [
+        [
+          "JLS 17.5: final Field Semantics",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5",
+          "The Java Memory Model guarantee that makes properly constructed immutable objects thread-safe."
+        ],
+        [
+          "Unmodifiable lists (List API)",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#unmodifiable",
+          "The exact contract of List.of and List.copyOf, including null handling."
+        ],
+        [
+          "Collections.unmodifiableList",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Collections.html#unmodifiableList(java.util.List)",
+          "Why an unmodifiable view still reflects changes to the list it wraps."
+        ],
+        [
+          "Creating Immutable Lists, Sets and Maps (Oracle guide)",
+          "https://docs.oracle.com/en/java/javase/25/core/creating-immutable-lists-sets-and-maps.html",
+          "Oracle's core-libraries guide to the collection factory methods."
+        ],
+        [
+          "Immutable collections on dev.java",
+          "https://dev.java/learn/api/collections-framework/immutable-collections/",
+          "The official tutorial on unmodifiable collections and their trade-offs."
+        ],
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Records as shallowly immutable carriers, the simplest way to write a value object."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/java/generics/",
+      "source": "java/generics",
+      "nav_label": "Generics",
+      "title": "Java Generics: Wildcards, PECS and Type Erasure | FedJVM",
+      "description": "Java generics from first principles: type parameters, bounds, wildcards and PECS, type erasure, bridge methods, raw types, heap pollution and a sealed Result type.",
+      "keywords": [
+        "java generics tutorial",
+        "java wildcards pecs",
+        "type erasure java",
+        "bounded type parameters java",
+        "java raw types",
+        "safevarargs heap pollution",
+        "generic records java"
+      ],
+      "related": [
+        "site/java/records/",
+        "site/java/sealed-classes/",
+        "site/keystone/tutorials/mutation-gateway/"
+      ],
+      "official_links": [
+        [
+          "JLS 4.5: Parameterized Types",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.5",
+          "The specification of type arguments and wildcards; neighbouring sections cover erasure, raw types and heap pollution."
+        ],
+        [
+          "Introducing Generics on dev.java",
+          "https://dev.java/learn/language/fp/generics/intro/",
+          "The official tutorial introduction to generic types and methods."
+        ],
+        [
+          "Wildcards on dev.java",
+          "https://dev.java/learn/language/fp/generics/wildcards/",
+          "Upper-bounded, lower-bounded and unbounded wildcards with guidelines for choosing between them."
+        ],
+        [
+          "Type Erasure on dev.java",
+          "https://dev.java/learn/language/fp/generics/type-erasure/",
+          "What the compiler erases, bridge methods and non-reifiable types."
+        ],
+        [
+          "java.lang.SafeVarargs API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/SafeVarargs.html",
+          "Where the annotation is allowed and the promise it makes about varargs methods."
+        ],
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "The sealed types that make a generic Result type exhaustive in a switch."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/java/optional-and-null/",
+      "source": "java/optional-and-null",
+      "nav_label": "Optional and null",
+      "title": "Java Optional and Null Safety Best Practices | FedJVM",
+      "description": "Null safety in Java: what Optional is for, its API, requireNonNull and record constructors, case null in switch, JSpecify and Valhalla null-restricted types.",
+      "keywords": [
+        "java optional best practices",
+        "java null safety",
+        "optional orElse vs orElseGet",
+        "objects requirenonnull",
+        "switch case null java",
+        "jspecify nullable",
+        "java null-restricted types valhalla"
+      ],
+      "related": [
+        "site/java/records/",
+        "site/java/pattern-matching/",
+        "site/articles/make-illegal-states-unrepresentable/"
+      ],
+      "official_links": [
+        [
+          "java.util.Optional API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html",
+          "The full Optional API and its note on intended use as a return type."
+        ],
+        [
+          "java.util.Objects API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Objects.html",
+          "requireNonNull and its variants for failing fast on null inputs."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Pattern switch in JDK 21, including the case null label."
+        ],
+        [
+          "JLS 8.10: Record Classes",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10",
+          "The rules for compact constructors that validate record components."
+        ],
+        [
+          "Using Optionals on dev.java",
+          "https://dev.java/learn/api/collections-and-streams/streams/optionals/",
+          "The official tutorial on creating, transforming and consuming Optional values."
+        ],
+        [
+          "JEP draft: Null-Restricted and Nullable Types (Preview)",
+          "https://openjdk.org/jeps/8303099",
+          "The Project Valhalla draft proposing Foo! and Foo? nullness markers; not targeted to a release."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/java/exceptions/",
+      "source": "java/exceptions",
+      "nav_label": "Exceptions",
+      "title": "Java Exceptions: Checked vs Unchecked | FedJVM",
+      "description": "Java exceptions in depth: the Throwable hierarchy, checked vs unchecked, try-with-resources, custom exceptions, result types, stack trace cost and RFC 9457 errors.",
+      "keywords": [
+        "java exceptions tutorial",
+        "checked vs unchecked exceptions java",
+        "try with resources suppressed exceptions",
+        "java custom exception best practices",
+        "exception translation java",
+        "spring problemdetail rfc 9457",
+        "java exception performance stack trace"
+      ],
+      "related": [
+        "site/articles/rejections-are-data/",
+        "site/java/sealed-classes/",
+        "site/java/optional-and-null/"
+      ],
+      "official_links": [
+        [
+          "JLS Chapter 11: Exceptions",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-11.html",
+          "The language rules for exception kinds, checking and throws clauses."
+        ],
+        [
+          "JLS 14.20.3: try-with-resources",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html#jls-14.20.3",
+          "The exact semantics of resource closing order and suppressed exceptions."
+        ],
+        [
+          "java.lang.Throwable API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Throwable.html",
+          "Causes, suppressed exceptions and the constructor that disables stack traces."
+        ],
+        [
+          "Exceptions on dev.java",
+          "https://dev.java/learn/language/annotations-exceptions/exceptions/",
+          "The official dev.java tutorial on throwing, catching and declaring exceptions."
+        ],
+        [
+          "JEP 358: Helpful NullPointerExceptions",
+          "https://openjdk.org/jeps/358",
+          "How the JVM describes exactly which expression was null."
+        ],
+        [
+          "RFC 9457: Problem Details for HTTP APIs",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "The standard JSON format for machine-readable HTTP error responses."
+        ],
+        [
+          "Spring reference: Error Responses",
+          "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html",
+          "How Spring MVC renders ProblemDetail and maps exceptions to RFC 9457 responses."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/java/virtual-threads/",
+      "source": "java/virtual-threads",
+      "nav_label": "Virtual threads",
+      "title": "Java Virtual Threads: Carriers and Pinning | FedJVM",
+      "description": "How Java virtual threads work: carrier threads, Thread.ofVirtual, per-task executors, pinning after JEP 491, semaphores, scoped values and when they do not help.",
+      "keywords": [
+        "java virtual threads",
+        "virtual threads explained",
+        "newVirtualThreadPerTaskExecutor",
+        "virtual thread pinning synchronized",
+        "project loom java 21",
+        "structured concurrency java",
+        "scoped values java"
+      ],
+      "related": [
+        "site/articles/the-server-is-the-referee/",
+        "site/articles/modern-java-feature-map/",
+        "site/java/exceptions/"
+      ],
+      "official_links": [
+        [
+          "JEP 444: Virtual Threads",
+          "https://openjdk.org/jeps/444",
+          "The final specification of virtual threads in JDK 21, including scheduling, pinning and the advice not to pool them."
+        ],
+        [
+          "JEP 491: Synchronize Virtual Threads without Pinning",
+          "https://openjdk.org/jeps/491",
+          "How JDK 24 stopped synchronized from pinning virtual threads, and which rare cases still pin."
+        ],
+        [
+          "Oracle guide: Virtual Threads",
+          "https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html",
+          "Oracle's practical guide to adopting virtual threads, with semaphores, thread-locals and debugging."
+        ],
+        [
+          "java.lang.Thread API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html",
+          "The Thread and Thread.Builder API reference for creating platform and virtual threads."
+        ],
+        [
+          "JEP 506: Scoped Values",
+          "https://openjdk.org/jeps/506",
+          "The final scoped values feature in JDK 25, a lighter alternative to thread-locals for request context."
+        ],
+        [
+          "JEP 533: Structured Concurrency (Seventh Preview)",
+          "https://openjdk.org/jeps/533",
+          "The current preview of StructuredTaskScope in JDK 27 and what changed from earlier previews."
+        ],
+        [
+          "Virtual Threads on dev.java",
+          "https://dev.java/learn/api/virtual-threads/",
+          "The official dev.java tutorial on creating and using virtual threads."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/data-is-the-subject/",
+      "source": "articles/data-is-the-subject",
+      "nav_label": "Data is the subject",
+      "title": "Java Service Design: Data Is the Subject | FedJVM",
+      "description": "A design philosophy for Java services: four claims about data, ten rules derived from them, one owner per resource, and a review checklist for any codebase.",
+      "keywords": [
+        "java service design principles",
+        "domain driven design java",
+        "single owner per resource",
+        "java code review checklist",
+        "java records sealed interfaces design",
+        "data oriented programming java"
+      ],
+      "related": [
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/articles/capabilities-and-the-audit-log/",
+        "site/keystone/tutorials/think-in-resources/"
+      ],
+      "official_links": [
+        [
+          "Data-oriented programming on dev.java",
+          "https://dev.java/learn/",
+          "Official Java learning paths covering records, sealed classes and pattern matching together."
+        ],
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "The specification and motivation for records, the building block of every rule here."
+        ],
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "How sealed hierarchies close a type to a known set of cases."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Exhaustive switches over sealed types, which keep lifecycles and projections complete."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/make-illegal-states-unrepresentable/",
+      "source": "articles/make-illegal-states-unrepresentable",
+      "nav_label": "Make illegal states unrepresentable",
+      "title": "Make Illegal States Unrepresentable in Java | FedJVM",
+      "description": "Enforce Java constraints at field, aggregate and lifecycle level with records, compact constructors and sealed types, and lift raw input into them at the edge.",
+      "keywords": [
+        "make illegal states unrepresentable java",
+        "java records validation",
+        "compact constructor validation",
+        "sealed interfaces state machine",
+        "parse don't validate java",
+        "java domain invariants"
+      ],
+      "related": [
+        "site/articles/typed-identity/",
+        "site/articles/rejections-are-data/",
+        "site/keystone/tutorials/constraints-as-types/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Defines records and compact canonical constructors used for field-level checks."
+        ],
+        [
+          "JLS 8.10: Record Classes",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10",
+          "The exact language rules for record components and compact constructors."
+        ],
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "The feature behind lifecycle stages as distinct types."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "How the compiler checks that every lifecycle stage is handled."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/typed-identity/",
+      "source": "articles/typed-identity",
+      "nav_label": "Typed identity",
+      "title": "Typed IDs in Java: A PlayerId Is Not a String | FedJVM",
+      "description": "Why each identifier deserves its own Java type: single-field records for IDs, parsing at the edge, flattening in views, and keeping boilerplate and cost low.",
+      "keywords": [
+        "typed id java",
+        "java value object identifier",
+        "java record wrapper type",
+        "primitive obsession java",
+        "strongly typed ids",
+        "java record jackson single field"
+      ],
+      "related": [
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/articles/sharing-by-projection/",
+        "site/keystone/tutorials/constraints-as-types/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Why records suit small value types such as identifiers."
+        ],
+        [
+          "java.lang.Record API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html",
+          "The equals, hashCode and toString contract every identifier record inherits."
+        ],
+        [
+          "JEP 519: Compact Object Headers",
+          "https://openjdk.org/jeps/519",
+          "A JVM option that reduces the per-object memory cost of small wrapper types."
+        ],
+        [
+          "OpenJDK",
+          "https://openjdk.org/",
+          "Home of the projects, including Valhalla, working on cheaper value types."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/rejections-are-data/",
+      "source": "articles/rejections-are-data",
+      "nav_label": "Rejections are data",
+      "title": "Java Error Handling with Sealed Result Types | FedJVM",
+      "description": "Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.",
+      "keywords": [
+        "java sealed result type",
+        "java exceptions vs result types",
+        "rfc 9457 problem details spring",
+        "spring problemdetail",
+        "exhaustive switch sealed interface",
+        "java validation error codes"
+      ],
+      "related": [
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/articles/capabilities-and-the-audit-log/",
+        "site/keystone/tutorials/follow-a-change-end-to-end/"
+      ],
+      "official_links": [
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "The basis for closed outcome types such as Accepted and Rejected."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Exhaustive switches that make a forgotten failure branch a compile error."
+        ],
+        [
+          "JEP 440: Record Patterns",
+          "https://openjdk.org/jeps/440",
+          "Destructuring an outcome directly in a case label."
+        ],
+        [
+          "RFC 9457: Problem Details for HTTP APIs",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "The standard JSON shape for machine-readable HTTP errors."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/capabilities-and-the-audit-log/",
+      "source": "articles/capabilities-and-the-audit-log",
+      "nav_label": "Capabilities and the audit log",
+      "title": "Java Capabilities and an Audit Log for Every Write | FedJVM",
+      "description": "Pass the right to mutate as a typed Java capability, route every write through one gateway with optimistic versions, and log who changed what, before and after.",
+      "keywords": [
+        "capability based security java",
+        "java audit log pattern",
+        "single write path pattern",
+        "optimistic locking java",
+        "spring handlermethodargumentresolver authentication",
+        "transition log replay"
+      ],
+      "related": [
+        "site/articles/rejections-are-data/",
+        "site/articles/data-is-the-subject/",
+        "site/keystone/tutorials/mutation-gateway/"
+      ],
+      "official_links": [
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "How a closed set of capability types is declared."
+        ],
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Immutable records for capabilities and transition entries."
+        ],
+        [
+          "java.util.concurrent package",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html",
+          "Locks and concurrent maps behind per-resource write serialisation."
+        ],
+        [
+          "java.time.Instant API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html",
+          "The timestamp type recorded on every transition, taken from an injectable Clock."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/sharing-by-projection/",
+      "source": "articles/sharing-by-projection",
+      "nav_label": "Sharing by projection",
+      "title": "Java DTO Projections vs Domain Records | FedJVM",
+      "description": "Why a Java service should return one view record per consumer, not domain objects; how game interest management works; and why views are a security boundary.",
+      "keywords": [
+        "java dto projection",
+        "do not serialize entities",
+        "java record view model",
+        "interest management games",
+        "prevent wallhack server side",
+        "api data leak prevention"
+      ],
+      "related": [
+        "site/articles/typed-identity/",
+        "site/articles/the-server-is-the-referee/",
+        "site/keystone/tutorials/share-through-projections/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Records as concise, immutable view types."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Projecting each sealed lifecycle state with an exhaustive switch."
+        ],
+        [
+          "java.lang.Record API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html",
+          "The component-based contract that lets serializers turn a view record straight into JSON."
+        ],
+        [
+          "Spring Framework CORS reference",
+          "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+          "Controlling which browser origins may read the views a server shares."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/the-server-is-the-referee/",
+      "source": "articles/the-server-is-the-referee",
+      "nav_label": "The server is the referee",
+      "title": "Authoritative Game Server Design in Java | FedJVM",
+      "description": "How an authoritative Java game server works: intents not results, a 64 Hz server clock on virtual threads, bounded queues, rewind windows and conserved rewards.",
+      "keywords": [
+        "authoritative game server java",
+        "server tick rate",
+        "lag compensation rewind window",
+        "virtual threads game loop",
+        "client side prediction cheating",
+        "deterministic simulation java",
+        "multiplayer anti cheat design"
+      ],
+      "related": [
+        "site/articles/rules-are-data/",
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/keystone/tutorials/follow-a-change-end-to-end/"
+      ],
+      "official_links": [
+        [
+          "JEP 444: Virtual Threads",
+          "https://openjdk.org/jeps/444",
+          "The design and guarantees of the lightweight threads used for one clock per match."
+        ],
+        [
+          "Oracle guide: Virtual Threads",
+          "https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html",
+          "Practical guidance on when virtual threads help and how they block."
+        ],
+        [
+          "java.lang.Thread API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Thread.html",
+          "Thread.ofVirtual, interrupt and sleep(Duration), the building blocks of a tick loop."
+        ],
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Why records with compact constructors can enforce rules such as reward conservation."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/rules-are-data/",
+      "source": "articles/rules-are-data",
+      "nav_label": "Rules are data",
+      "title": "Rules as Data: Versioned Rulesets in Java | FedJVM",
+      "description": "Replace scattered constants with versioned rulesets built from records and sealed types, and bind fail-fast @ConfigurationProperties records that hide secrets.",
+      "keywords": [
+        "configurationproperties record spring boot",
+        "java records validation",
+        "fail fast configuration",
+        "versioned rules engine java",
+        "compact constructor validation",
+        "redact secrets tostring",
+        "sealed interface lifecycle"
+      ],
+      "related": [
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/articles/the-server-is-the-referee/",
+        "site/keystone/tutorials/constraints-as-types/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "How records and compact constructors work, the basis of every validated rule."
+        ],
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "The feature behind the Draft, Approved and Bound ruleset lifecycle."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Exhaustive switches over sealed lifecycle states."
+        ],
+        [
+          "Spring Boot: Externalized Configuration",
+          "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "Binding @ConfigurationProperties to records, defaults and validation."
+        ],
+        [
+          "java.time.Duration API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html",
+          "The typed duration used for session lifetimes, timeouts and tick intervals."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/ports-and-in-memory-adapters/",
+      "source": "articles/ports-and-in-memory-adapters",
+      "nav_label": "Ports and in-memory adapters",
+      "title": "Ports and Adapters in Java with Contract Tests | FedJVM",
+      "description": "Keep storage behind ports, give every port a correct in-memory adapter, run one contract test suite against all adapters and select them with configuration.",
+      "keywords": [
+        "hexagonal architecture java",
+        "ports and adapters spring boot",
+        "in memory repository testing",
+        "contract tests junit abstract class",
+        "conditionalonproperty adapter selection",
+        "optimistic locking in memory",
+        "test without database java"
+      ],
+      "related": [
+        "site/articles/rules-are-data/",
+        "site/articles/capabilities-and-the-audit-log/",
+        "site/keystone/tutorials/run-keystone-locally/"
+      ],
+      "official_links": [
+        [
+          "java.util.Optional API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html",
+          "How ports express a value that might be missing in their signatures."
+        ],
+        [
+          "java.util.concurrent package",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html",
+          "Locks and concurrent maps used by correct in-memory adapters."
+        ],
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Immutable records make what an adapter returns safe to share."
+        ],
+        [
+          "Spring Boot: Externalized Configuration",
+          "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "How a property such as keystone.infra.mode reaches the application."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/trust-across-websites/",
+      "source": "articles/trust-across-websites",
+      "nav_label": "Trust across websites",
+      "title": "Federated Embedding in Java: Keys, Origins, SSRF | FedJVM",
+      "description": "How Keystone lets partner sites embed a game safely: fingerprinted keys, origin-bound tokens, signed webhooks, SSE, SRI hashes, signed links and SSRF checks.",
+      "keywords": [
+        "hmac webhook signature java",
+        "ssrf protection java",
+        "api key hashing sha-256",
+        "origin bound session token",
+        "subresource integrity sha384",
+        "server sent events spring",
+        "multi tenant partner lifecycle"
+      ],
+      "related": [
+        "site/articles/sharing-by-projection/",
+        "site/articles/rules-are-data/",
+        "site/keystone/api/"
+      ],
+      "official_links": [
+        [
+          "OWASP: Server Side Request Forgery",
+          "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery",
+          "The attack the two-phase address filter defends against."
+        ],
+        [
+          "MDN: Subresource Integrity",
+          "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity",
+          "How browsers verify sha384 hashes before running a script."
+        ],
+        [
+          "MDN: Server-sent events",
+          "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+          "The live update stream format partners can subscribe to."
+        ],
+        [
+          "JEP 444: Virtual Threads",
+          "https://openjdk.org/jeps/444",
+          "Why each webhook delivery can be a simple blocking task."
+        ],
+        [
+          "Spring Framework: CORS",
+          "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+          "How origins are handled for browser requests in Spring MVC."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/articles/modern-java-feature-map/",
+      "source": "articles/modern-java-feature-map",
+      "nav_label": "Modern Java feature map",
+      "title": "Modern Java Features Map: Records to Vector API | FedJVM",
+      "description": "A map from design goals to JDK features in a real JDK 27 project: records, sealed types, patterns, virtual threads, previews, Vector API and compact headers.",
+      "keywords": [
+        "modern java features",
+        "java 27 features",
+        "enable-preview java",
+        "vector api incubator",
+        "compact object headers",
+        "records sealed interfaces pattern matching",
+        "structured concurrency preview"
+      ],
+      "related": [
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/articles/the-server-is-the-referee/",
+        "site/keystone/tutorials/lifecycles-with-sealed-types/"
+      ],
+      "official_links": [
+        [
+          "JEP index",
+          "https://openjdk.org/jeps/0",
+          "Every JEP with its status, to check whether a feature is final, preview or incubating."
+        ],
+        [
+          "JEP 12: Preview Features",
+          "https://openjdk.org/jeps/12",
+          "What preview means and why preview class files are tied to one release."
+        ],
+        [
+          "JEP 338: Vector API (Incubator)",
+          "https://openjdk.org/jeps/338",
+          "The first incubation of the SIMD API Keystone uses."
+        ],
+        [
+          "JEP 519: Compact Object Headers",
+          "https://openjdk.org/jeps/519",
+          "How 8-byte headers shrink small objects."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Exhaustive switches over sealed types, with guards and case null."
+        ],
+        [
+          "dev.java: Learn Java",
+          "https://dev.java/learn/",
+          "Official tutorials for each language feature on this map."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/what-is-keystone/",
+      "source": "keystone/tutorials/what-is-keystone",
+      "nav_label": "What Keystone is",
+      "title": "What Is Keystone? A Federated Game Server in Java | FedJVM",
+      "description": "Keystone in plain English: one game shared with many websites, fair matches, the five users U1 to U5, and the resources each single owner governs in Java.",
+      "keywords": [
+        "what is keystone java",
+        "federated multiplayer game server",
+        "authoritative game server java",
+        "spring boot game backend",
+        "java domain driven design example",
+        "resource governor pattern"
+      ],
+      "related": [
+        "site/keystone/tutorials/run-keystone-locally/",
+        "site/articles/data-is-the-subject/",
+        "site/articles/the-server-is-the-referee/"
+      ],
+      "official_links": [
+        [
+          "dev.java: Learn Java",
+          "https://dev.java/learn/",
+          "Official tutorials for the modern Java features Keystone is built on."
+        ],
+        [
+          "JDK 27 builds",
+          "https://jdk.java.net/",
+          "Download the OpenJDK builds Keystone requires."
+        ],
+        [
+          "RFC 9457: Problem Details for HTTP APIs",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "The standard error format Keystone uses for every refusal."
+        ],
+        [
+          "JEP 444: Virtual Threads",
+          "https://openjdk.org/jeps/444",
+          "The lightweight threads Keystone uses to handle each request."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/run-keystone-locally/",
+      "source": "keystone/tutorials/run-keystone-locally",
+      "nav_label": "Run Keystone locally",
+      "title": "Run Keystone Locally with JDK 27, Maven and Spring Boot | FedJVM",
+      "description": "Install JDK 27 and Maven, start Keystone with mvn spring-boot:run or the jar and its preview flags, open Swagger UI and connect the live demo to localhost:8080.",
+      "keywords": [
+        "run spring boot with enable-preview",
+        "jdk 27 maven setup",
+        "java --enable-preview jar",
+        "jdk.incubator.vector add-modules",
+        "UseCompactObjectHeaders",
+        "spring boot cors localhost"
+      ],
+      "related": [
+        "site/keystone/tutorials/what-is-keystone/",
+        "site/keystone/tutorials/follow-a-change-end-to-end/",
+        "site/articles/modern-java-feature-map/"
+      ],
+      "official_links": [
+        [
+          "JDK builds from Oracle and OpenJDK",
+          "https://jdk.java.net/",
+          "Download a JDK 27 build to compile and run Keystone."
+        ],
+        [
+          "JEP 12: Preview Features",
+          "https://openjdk.org/jeps/12",
+          "Why preview features need --enable-preview at compile time and run time."
+        ],
+        [
+          "JEP 338: Vector API (Incubator)",
+          "https://openjdk.org/jeps/338",
+          "The incubator module behind --add-modules jdk.incubator.vector."
+        ],
+        [
+          "JEP 519: Compact Object Headers",
+          "https://openjdk.org/jeps/519",
+          "What -XX:+UseCompactObjectHeaders changes in memory layout."
+        ],
+        [
+          "Spring Boot externalized configuration",
+          "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+          "How to override settings such as server.port on the command line."
+        ],
+        [
+          "Spring Framework CORS reference",
+          "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+          "How allowed origins let the browser demo call your local server."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/think-in-resources/",
+      "source": "keystone/tutorials/think-in-resources",
+      "nav_label": "Think in resources",
+      "title": "Thinking in Resources: Java Service Design | FedJVM",
+      "description": "A hands-on design exercise: list your service's data, give each resource one owner, sort constraints into three levels, and name its mutators and projections.",
+      "keywords": [
+        "java service design",
+        "resource catalog design",
+        "single owner per resource",
+        "domain modeling java",
+        "aggregate invariants",
+        "design before code"
+      ],
+      "related": [
+        "site/articles/data-is-the-subject/",
+        "site/keystone/tutorials/constraints-as-types/",
+        "site/articles/ports-and-in-memory-adapters/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "The data carrier you will use to model each resource and value."
+        ],
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "How Java closes a hierarchy, used later for lifecycle states."
+        ],
+        [
+          "dev.java: Learn Java",
+          "https://dev.java/learn/",
+          "Official tutorials on records, sealed types and pattern matching."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/constraints-as-types/",
+      "source": "keystone/tutorials/constraints-as-types",
+      "nav_label": "Constraints as types",
+      "title": "Java Records Validation: Turn Business Rules into Types | FedJVM",
+      "description": "Turn rules into Java types: validate a field in a record compact constructor, use typed IDs, check an aggregate rule, and lift raw input at the boundary.",
+      "keywords": [
+        "java records validation",
+        "compact constructor validation",
+        "typed identifiers java",
+        "value objects java records",
+        "parse don't validate java",
+        "aggregate invariant java"
+      ],
+      "related": [
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/articles/typed-identity/",
+        "site/articles/rejections-are-data/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Defines records and compact canonical constructors."
+        ],
+        [
+          "JLS 8.10: Record Classes",
+          "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10",
+          "The precise language rules for record constructors and components."
+        ],
+        [
+          "java.lang.Record API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html",
+          "How equals, hashCode and toString behave for records."
+        ],
+        [
+          "RFC 9457: Problem Details for HTTP APIs",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "A standard way to return a named rule violation to the caller."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/lifecycles-with-sealed-types/",
+      "source": "keystone/tutorials/lifecycles-with-sealed-types",
+      "nav_label": "Lifecycles with sealed types",
+      "title": "Model Lifecycles with Java Sealed Interfaces and Records | FedJVM",
+      "description": "Model a release lifecycle as a sealed interface of records, write methods that accept only the right state, and let an exhaustive switch catch every new state.",
+      "keywords": [
+        "java sealed interface state machine",
+        "sealed classes records",
+        "exhaustive switch java",
+        "record patterns java 21",
+        "pattern matching for switch",
+        "make illegal states unrepresentable java"
+      ],
+      "related": [
+        "site/articles/make-illegal-states-unrepresentable/",
+        "site/keystone/tutorials/constraints-as-types/",
+        "site/keystone/tutorials/mutation-gateway/"
+      ],
+      "official_links": [
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "How sealed interfaces list every permitted state type."
+        ],
+        [
+          "JEP 441: Pattern Matching for switch",
+          "https://openjdk.org/jeps/441",
+          "Exhaustive switch over sealed types, final since Java 21."
+        ],
+        [
+          "JEP 440: Record Patterns",
+          "https://openjdk.org/jeps/440",
+          "Deconstructing state records directly in a case label."
+        ],
+        [
+          "JEP 456: Unnamed Variables & Patterns",
+          "https://openjdk.org/jeps/456",
+          "Writing unused pattern variables as an underscore."
+        ],
+        [
+          "java.lang.MatchException API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/MatchException.html",
+          "What happens if an exhaustive switch meets a type added after compilation."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/mutation-gateway/",
+      "source": "keystone/tutorials/mutation-gateway",
+      "nav_label": "Mutation gateway",
+      "title": "Mutation Gateway in Java: Capabilities and Logs | FedJVM",
+      "description": "Route every change through one Java gateway: a sealed capability for who may act, a pure mutator, an optimistic version check and a transition log entry.",
+      "keywords": [
+        "java mutation gateway",
+        "capability based authorization java",
+        "audit log design java",
+        "optimistic locking java",
+        "functional interface mutator",
+        "transition log"
+      ],
+      "related": [
+        "site/articles/capabilities-and-the-audit-log/",
+        "site/keystone/tutorials/lifecycles-with-sealed-types/",
+        "site/keystone/tutorials/share-through-projections/"
+      ],
+      "official_links": [
+        [
+          "JEP 409: Sealed Classes",
+          "https://openjdk.org/jeps/409",
+          "Closing the set of capability types the compiler will accept."
+        ],
+        [
+          "java.util.concurrent package",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/package-summary.html",
+          "ConcurrentHashMap and the atomic compute used for the version check."
+        ],
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Records for capabilities, transitions and versioned values."
+        ],
+        [
+          "RFC 9457: Problem Details for HTTP APIs",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "Returning a 409 conflict or a named refusal in a standard shape."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/share-through-projections/",
+      "source": "keystone/tutorials/share-through-projections",
+      "nav_label": "Share through projections",
+      "title": "Java View Records: Share Projections, Not Entities | FedJVM",
+      "description": "Design one Java view record per consumer, convert domain types to wire-friendly fields, build computed views, and keep domain records out of your JSON entirely.",
+      "keywords": [
+        "java dto vs entity",
+        "view model records java",
+        "api projection pattern",
+        "do not expose entities json",
+        "per consumer api response",
+        "subresource integrity manifest"
+      ],
+      "related": [
+        "site/articles/sharing-by-projection/",
+        "site/keystone/tutorials/mutation-gateway/",
+        "site/keystone/tutorials/follow-a-change-end-to-end/"
+      ],
+      "official_links": [
+        [
+          "JEP 395: Records",
+          "https://openjdk.org/jeps/395",
+          "Records as small, immutable view types."
+        ],
+        [
+          "JEP 440: Record Patterns",
+          "https://openjdk.org/jeps/440",
+          "Pattern-matching state records while building a projection."
+        ],
+        [
+          "MDN: Subresource Integrity",
+          "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity",
+          "How the browser checks the sha384 hashes a boot manifest provides."
+        ],
+        [
+          "java.util.Optional API",
+          "https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html",
+          "Why Optional belongs in code, not in serialised views."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    },
+    {
+      "path": "site/keystone/tutorials/follow-a-change-end-to-end/",
+      "source": "keystone/tutorials/follow-a-change-end-to-end",
+      "nav_label": "Follow a change end to end",
+      "title": "Follow a Change End to End in the Keystone Live Demo | FedJVM",
+      "description": "Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.",
+      "keywords": [
+        "keystone live demo",
+        "end to end api walkthrough",
+        "spring boot demo localhost",
+        "anti-cheat server side validation",
+        "server-sent events partner updates",
+        "audit trail example"
+      ],
+      "related": [
+        "site/keystone/tutorials/run-keystone-locally/",
+        "site/articles/the-server-is-the-referee/",
+        "site/articles/rejections-are-data/"
+      ],
+      "official_links": [
+        [
+          "RFC 9457: Problem Details for HTTP APIs",
+          "https://www.rfc-editor.org/rfc/rfc9457",
+          "The error body you see for each refusal in the activity feed."
+        ],
+        [
+          "MDN: Server-sent events",
+          "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+          "The stream Arcade Hub uses to hear about new releases."
+        ],
+        [
+          "MDN: Subresource Integrity",
+          "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity",
+          "How the players' browsers verify downloaded files."
+        ],
+        [
+          "Spring Framework CORS reference",
+          "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html",
+          "Why the demo page may call your local server."
+        ]
+      ],
+      "layout": "doc",
+      "priority": "0.8"
+    }
+  ]
+}

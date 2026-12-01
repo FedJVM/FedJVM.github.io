@@ -1,0 +1,134 @@
+<h1>Make illegal states unrepresentable</h1>
+<p class="lead">The cheapest bug to fix is one that cannot be written down. This article shows how Java records and sealed interfaces enforce constraints at three levels (a single field, several fields together, and a resource over time) plus a fourth level for who is asking, and how to lift raw input into those types at the edge of your system.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Validate once, at construction, and let every later reader trust the value without checking again.</li>
+    <li>Level 1 constraints live in a record's compact constructor; level 2 constraints live in the constructor of the record that holds all the related fields.</li>
+    <li>Level 3 constraints become sealed state types, so a method legal only in one state accepts only that state's type.</li>
+    <li>Raw input is "lifted" into domain types at the boundary; if the lift fails, the payload never existed for the core.</li>
+    <li>A named rule catalogue turns every refusal into something a client, a test and a moderator can act on.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem with checking later</h2>
+<p>Many Java services validate input with annotations on a request object, then pass plain strings and numbers deeper into the code. Somewhere in the middle, a method receives a <code>double speed</code> and has to wonder: was this checked? Was it checked against today's limit or last year's? The same question gets asked in five places, answered in three, and forgotten in two.</p>
+<p>Keystone takes the opposite position, stated in its design notes as claim P2: a value that violates a constraint must be unrepresentable, not merely rejected later. If an object exists, it is valid. Nothing downstream needs to check again.</p>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>A coin slot does not let a button in and complain at the end; the wrong shape just does not fit. A well-designed type works like that slot. A movement that is faster than the game allows, a negative amount of money, a website address with a wildcard in it: none of these can be turned into the objects the server works with.</p>
+</div>
+
+<h2 id="level-1-fields">Level 1: a single field</h2>
+<p>The smallest constraint concerns one value on its own: an amount is never negative, an identifier has a safe format, a version is <code>MAJOR.MINOR.PATCH</code>. The Java tool is a record with a <strong>compact constructor</strong>, a constructor without a parameter list that runs before the fields are assigned. If it throws, no instance is created.</p>
+<pre><code class="language-java">public record SemVer(int major, int minor, int patch) {
+    public SemVer {
+        Constraints.require(major &gt;= 0 &amp;&amp; minor &gt;= 0 &amp;&amp; patch &gt;= 0,
+            RuleId.SEMVER_FORMAT, () -&gt; "version parts must be non-negative");
+    }
+}</code></pre>
+<p>This is a simplified version of Keystone's version type. Two details matter. First, the failure names a rule, <code>SEMVER_FORMAT</code>, from a single enum. Second, the message is a <code>Supplier</code>, so the string is only built when the check fails. That matters inside a 64 Hz game loop where most checks pass.</p>
+<p>Compact constructors can also <em>normalise</em> as well as reject. Keystone's partner origin type requires the <code>https</code> scheme, refuses wildcard hosts, credentials, queries and paths, and then reassigns the field to a canonical lowercase form. Two origins that differ only in letter case become equal records, so comparisons later are trivial.</p>
+
+<h2 id="level-2-aggregates">Level 2: several fields at once</h2>
+<p>Some rules only make sense across fields. Damage must not exceed maximum health. A shot must refer to a tick inside the lag-compensation window, and its ray must actually cross the target's historical hitbox without passing through a wall. Total rewards in a settled match must equal what the ruleset grants for the recorded outcome.</p>
+<p>The rule of thumb: put an aggregate invariant in the constructor of the smallest record that holds <em>all</em> of the fields involved. Keystone's hit claim record holds the attacker, target, both ticks, the rewind window, the target hitbox, the shot ray and the obstacles, and its constructor checks the window, the geometry and the occlusion together. A hit claim that exists is a hit the server agrees happened.</p>
+<p>The settled-match record does the same for money. Its constructor recomputes the rewards from the outcome and the ruleset and refuses to exist if the map it was given differs. That one check closed a real gap the design notes describe: earlier, whoever called "conclude match" could choose how much currency was minted.</p>
+
+<div class="callout callout-design">
+  <p class="callout-title">Design rule R3</p>
+  <p>Raw input never reaches a mutator. Every external payload is first lifted into a validated domain type at the boundary (socket, HTTP, event consumer). If the lift fails, the payload never existed.</p>
+</div>
+
+<h2 id="level-3-lifecycle">Level 3: the resource over time</h2>
+<p>The third level is about history. A match moves from forming a lobby to an active simulation, and then either to a quarantined void or to settled. Once settled, it must never accept another move. A ruleset goes from draft to approved to bound to a release, and a bound ruleset is immutable.</p>
+<ul class="state-chain"><li>LobbyForming</li><li>ActiveSimulation</li><li>Settled</li></ul>
+<p>A status enum on one big class can describe these stages, but it cannot stop you from calling <code>advanceTick</code> on a settled match. Sealed interfaces can. Each stage is its own record, carrying only the fields that exist in that stage, and the transitions are methods on the stage where they are legal.</p>
+<p>For contrast, here is the shape sealed types replace: one class, a status field, fields that only matter in some states, and a guard someone has to remember in every method.</p>
+<pre><code class="language-java">class Match {
+    MatchStatus status;
+    ServerTick tick;
+    Map&lt;PlayerId, LedgerUnits&gt; rewards;
+
+    void advanceTick(List&lt;Intent&gt; intents) {
+        if (status != MatchStatus.ACTIVE) {
+            throw new IllegalStateException("match is not active");
+        }
+    }
+}</code></pre>
+<pre><code class="language-java">public sealed interface MatchSession permits LobbyForming, ActiveSimulation, Settled {
+    MatchId matchId();
+}
+
+record LobbyForming(MatchId matchId, Roster roster) implements MatchSession {
+    ActiveSimulation lockRosterAndSeed(long seed) { ... }
+}
+
+record ActiveSimulation(MatchId matchId, ServerTick tick, Entities entities) implements MatchSession {
+    ActiveSimulation advanceTick(List&lt;ValidatedPlayerIntent&gt; intents) { ... }
+    Settled conclude() { ... }
+}</code></pre>
+<p>This sketch is simplified from Keystone's match resource. There is no <code>advanceTick</code> on <code>Settled</code>, so the illegal call does not compile. Code that receives a generic session must <code>switch</code> over it, and because the hierarchy is sealed, the compiler checks that every stage is handled. Add a fifth stage and every switch without a <code>default</code> stops compiling until someone decides what that stage means. The <a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">lifecycles with sealed types</a> tutorial goes further with this pattern.</p>
+
+<h2 id="authorization-level">A fourth level: who is asking</h2>
+<p>Keystone's rule catalogue has a fourth level that the original philosophy did not name: <strong>authorization</strong>. It asks not "is this value valid?" but "is this caller allowed to ask?". A missing credential, an expired session, a partner acting on another partner's settings or a request from the wrong origin are all authorization failures. They use the same machinery, a named rule and a level, so they flow through the same error handling and the same evidence trail.</p>
+<p>The catalogue is a single enum with 68 rules today: 28 field rules, 22 aggregate rules, 12 lifecycle rules and 6 authorization rules. Because it is data, the server publishes it at <code>GET /api/v1/rules</code>, and clients can translate rule names into their own language without scraping messages.</p>
+<figure class="figure">
+  <img src="/site/diagrams/make-illegal-states-unrepresentable-four-constraint-levels.svg" alt="Four constraint levels with where each lives in Java, an example rule, its HTTP status and rule count: 28, 22, 12 and 6" width="960" height="548" loading="lazy" decoding="async">
+  <figcaption>Each level has a natural home in the type system and one HTTP status, so a new rule needs no new mapping.</figcaption>
+</figure>
+
+<h2 id="lifting-at-the-boundary">Lifting raw input at the boundary</h2>
+<p>If domain types refuse bad values, something has to build them from the raw strings and numbers that arrive over HTTP or a WebSocket. Keystone calls this <strong>lifting</strong>. Request records stay deliberately raw: plain strings, boxed numbers that may be null. Each offers small methods that lift one field into its domain type.</p>
+<pre><code class="language-java">public record PartnerRegistrationRequest(String partnerName, String origin, String webhookUri) {
+    public DisplayName liftPartnerName() {
+        return new DisplayName(partnerName);
+    }
+
+    public PartnerOriginDomain liftOrigin() {
+        return PartnerOriginDomain.of(origin);
+    }
+}</code></pre>
+<p>The controller calls the lift methods and passes only domain types to the governor. Game input works the same way: a raw intent frame from the socket is lifted, together with the caller's session and the match ruleset, into a validated intent whose movement already respects that ruleset's speed limit. The governor never sees the raw frame.</p>
+<figure class="figure">
+  <img src="/site/diagrams/make-illegal-states-unrepresentable-lifting-raw-input.svg" alt="Raw request strings are lifted field by field, built into an intent and passed to the governor; a failed lift returns a 422" width="960" height="420" loading="lazy" decoding="async">
+  <figcaption>Validation happens once, on the way in; everything past the lift can trust what it holds.</figcaption>
+</figure>
+<ol class="steps">
+  <li>Keep transport records raw and dumb, so JSON binding never fails in confusing ways.</li>
+  <li>Lift each field with a constructor or factory that throws a named rule on failure.</li>
+  <li>Build the intent record from lifted parts; its own constructor checks cross-field rules.</li>
+  <li>Pass only the intent to the owning component. Never pass the request.</li>
+</ol>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>Constructors that throw are the simplest way to make a record refuse to exist, but they mean validation uses exceptions. Keystone keeps them cheap by building its violation exception without a stack trace, and converts them into typed outcomes at the edges. If you prefer no exceptions at all, a static factory returning a result type works too, at the cost of a public constructor that can still be called directly.</p>
+</div>
+<p>Records expose every component through an accessor, so a record cannot hide a field. Arrays inside records are mutable and break equality; Keystone's design audit flagged exactly that for an embedding and a byte payload, and the fix was small wrapper types that copy defensively. Some rules depend on context the value does not have, such as a speed limit that comes from a per-game ruleset; the answer is to pass that context into the constructor, as Keystone passes a movement budget, rather than to give up on construction-time checks.</p>
+<p>Finally, the type system cannot express everything. It can say a version is well-formed, but "strictly greater than every previous release" needs the release history, so it is checked by the owning governor at mutation time. That is still a level 2 rule with a name, just enforced one step later.</p>
+
+<h2 id="apply-it">Applying it to your code</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Do</h3><ul>
+    <li>Wrap each meaningful primitive in a record that checks itself.</li>
+    <li>Put cross-field rules in the record that owns all the fields.</li>
+    <li>Model lifecycle stages as sealed records with stage-specific methods.</li>
+    <li>Name every rule and give it a level.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid</h3><ul>
+    <li>Passing request DTOs past the controller.</li>
+    <li>A <code>status</code> enum plus nullable fields that "only matter in some states".</li>
+    <li>Re-validating the same value in several layers "just in case".</li>
+    <li>Error messages as the only record of which rule failed.</li>
+  </ul></div>
+</div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is Bean Validation (Jakarta Validation) enough?</summary><p>It is useful for shaping request objects, but it validates an object after construction, so an invalid instance can still exist and travel. Construction-time checks in records guarantee that every instance is valid. Many teams use both: annotations for friendly form errors, records for the domain.</p></details>
+<details><summary>Why not use a status enum instead of sealed types?</summary><p>An enum tells you the stage but not what is legal in it, and every stage shares the same fields, many of them null. Sealed records give each stage its own fields and methods, and the compiler checks that switches cover every stage.</p></details>
+<details><summary>Does creating many small records hurt performance?</summary><p>Small, short-lived objects are cheap on modern JVMs, and escape analysis often removes them entirely. Measure before worrying; in Keystone the hot path is the tick loop, and its checks are dominated by geometry, not allocation.</p></details>
+<details><summary>Where does the HTTP status code come from?</summary><p>From the rule's level. Keystone maps field and aggregate failures to 422, lifecycle failures to 409, and authorization failures to 401 or 403, all in one switch over the level enum, so a new rule never needs its own mapping.</p></details>

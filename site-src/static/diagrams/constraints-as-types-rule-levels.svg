@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="constraints-as-types-rule-levels-title constraints-as-types-rule-levels-desc">
+  <title id="constraints-as-types-rule-levels-title">Four rule levels and where each lives</title>
+  <desc id="constraints-as-types-rule-levels-desc">Field rules live in a value record&#x27;s compact constructor and aggregate rules in a record over several fields, both returned as HTTP 422. Lifecycle rules live in sealed states and return 409. Authorization rules live in capabilities and return 401 or 403.</desc>
+  <defs>
+    <linearGradient id="constraints-as-types-rule-levels-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="constraints-as-types-rule-levels-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="constraints-as-types-rule-levels-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="20" fill="url(#constraints-as-types-rule-levels-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">FOUR RULE LEVELS, FOUR HOMES</text>
+    <text x="64" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL</text>
+    <text x="240" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">RELEASE DESK RULE</text>
+    <text x="470" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">JAVA HOME</text>
+    <text x="780" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">HTTP</text>
+    <rect x="40" y="112" width="880" height="52" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="56" y="123" width="160" height="30" rx="15" fill="#f89820"/>
+    <text x="136.0" y="143.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">FIELD</text>
+    <text x="240" y="144" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">VERSION_FORMAT</text>
+    <text x="470" y="144" fill="#d6e2ee" font-size="15">compact constructor</text>
+    <text x="780" y="144" fill="#ffffff" font-size="16" font-weight="700">422</text>
+    <rect x="40" y="176" width="880" height="52" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="56" y="187" width="160" height="30" rx="15" fill="#f89820"/>
+    <text x="136.0" y="207.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">AGGREGATE</text>
+    <text x="240" y="208" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">LITE_BUDGET</text>
+    <text x="470" y="208" fill="#d6e2ee" font-size="15">record over several fields</text>
+    <text x="780" y="208" fill="#ffffff" font-size="16" font-weight="700">422</text>
+    <rect x="40" y="240" width="880" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="56" y="251" width="160" height="30" rx="15" fill="#f89820"/>
+    <text x="136.0" y="271.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">LIFECYCLE</text>
+    <text x="240" y="272" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">RELEASE_STATE</text>
+    <text x="470" y="272" fill="#d6e2ee" font-size="15">sealed states, lesson 5</text>
+    <text x="780" y="272" fill="#ffffff" font-size="16" font-weight="700">409</text>
+    <rect x="40" y="304" width="880" height="52" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="56" y="315" width="160" height="30" rx="15" fill="#f89820"/>
+    <text x="136.0" y="335.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">AUTHORIZATION</text>
+    <text x="240" y="336" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">NOT_OWNER</text>
+    <text x="470" y="336" fill="#d6e2ee" font-size="15">capability, lesson 6</text>
+    <text x="780" y="336" fill="#ffffff" font-size="16" font-weight="700">401 / 403</text>
+    <text x="40" y="380" fill="#9fb6cc" font-size="15">The level, not the rule, decides the status, so a new rule needs no new error handling.</text>
+  </g>
+</svg>

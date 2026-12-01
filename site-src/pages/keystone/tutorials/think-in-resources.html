@@ -1,0 +1,110 @@
+<h1>Think in resources: design a data catalog first</h1>
+<p class="lead">Before writing a single class, Keystone's design starts by listing the data the system governs and giving each piece exactly one owner. In this hands-on lesson you do the same for a small example, a game release shared with partner websites, and end with a resource catalog you will turn into Java in the next four lessons.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>List the data your service exists to look after, separating resources from everything else.</li>
+    <li>Give each resource a single owner, called a governor.</li>
+    <li>Write down fields and constraints at three levels: field, aggregate and lifecycle.</li>
+    <li>Name the mutators that may change each resource and the projections each consumer may see.</li>
+    <li>Compare your catalog with the one Keystone uses for seven resources.</li>
+  </ul>
+</div>
+
+<h2 id="why-start-with-data">Why start with the data</h2>
+<p>Most service designs start with endpoints or classes. Keystone starts with a sentence: a Java project exists to process and share data that lives on the machine where it is installed. The data is the subject; the code is the governor that protects it. If you know exactly what data you hold, who may change it and who may see it, the classes and endpoints almost write themselves.</p>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>Before you build shelves, you count what will go on them. A library decides what books it holds, who may lend them out and who may read which catalogue before it buys any furniture.</p></div>
+<p>The tool for this is a <strong>resource catalog</strong>: one entry per resource, always in the same format. It is a plain text document, not code, and it is cheap to change. That is the point. You make your design mistakes here, where fixing them costs a minute.</p>
+
+<h2 id="the-running-example">The running example</h2>
+<p>For lessons 3 to 7 you will design a small service called <em>Release Desk</em>. A studio uploads versions of its game, and partner websites offer the latest live version to their visitors. Keep it tiny on purpose:</p>
+<ul class="checklist">
+  <li>A studio uploads a release: a version number and a list of files, some of which form a small "lite" client for partner sites.</li>
+  <li>A release is staged, then published, then made live for partners, and eventually retired.</li>
+  <li>A partner website registers its web address and may restyle the game with a colour.</li>
+  <li>Partners hear when a new version goes live.</li>
+</ul>
+<p>Create a new scratch Java project now, any build tool you like, with Java 21 or newer. You will only need records, sealed interfaces and pattern matching.</p>
+
+<h2 id="step-list-the-data">Step 1: list the data and pick the resources</h2>
+<p>Write down every noun in the story, then ask of each one: does my service own this data and change it over time? Only those are resources. Everything else is a value (a version number, a colour), a message (a "new release" notice) or someone else's data.</p>
+<ol class="steps">
+  <li>Nouns from the story: studio, release, version, file, lite client, partner site, web address, colour, notice.</li>
+  <li>Values that never change on their own: version, web address, colour, file hash. These become small types in lesson 4.</li>
+  <li>Messages: the notice that a version went live. It is produced from a resource, not stored as one.</li>
+  <li>Resources: <strong>Release</strong> and <strong>PartnerSite</strong>. Each has an identity, changes over time and must be protected.</li>
+</ol>
+<figure class="figure">
+  <img src="/site/diagrams/think-in-resources-sort-the-nouns.svg" alt="Release Desk nouns sorted into resources Release and PartnerSite, values such as version and colour, and the went-live notice as a message" width="960" height="430" loading="lazy" decoding="async">
+  <figcaption>Only two nouns survive as resources; the rest become small value types or messages.</figcaption>
+</figure>
+<p>Two resources are enough to practise every idea in this series. Resist the urge to add more.</p>
+
+<h2 id="step-give-each-one-owner">Step 2: give each resource one owner</h2>
+<p>Rule R1 says every resource has exactly one owning governor, and only the owner's mutators may write it. Other parts of the system ask the owner. For Release Desk:</p>
+<ul>
+  <li><strong>ReleaseGovernor</strong> owns Release.</li>
+  <li><strong>PartnerGovernor</strong> owns PartnerSite.</li>
+</ul>
+<p>Now test the boundary. When a release goes live, partners must be told. Does ReleaseGovernor write to PartnerSite to record the synced version? No. It publishes an event, and PartnerGovernor updates its own resource. One owner per resource means one place to look when something goes wrong, and one place to put locking, validation and audit.</p>
+<figure class="figure">
+  <img src="/site/diagrams/think-in-resources-release-desk-owners.svg" alt="ReleaseGovernor writes only Release and PartnerGovernor writes only PartnerSite, linked by a went-live event instead of a direct write" width="960" height="450" loading="lazy" decoding="async">
+  <figcaption>The two owners talk through an event; neither reaches into the other's data.</figcaption>
+</figure>
+<p>In code, that boundary is an event record and a method on the receiving owner. Here is a sketch, using types you will build in the next lessons:</p>
+<pre><code class="language-java">public record ReleaseWentLive(ReleaseId releaseId, Version version) {}
+
+public final class PartnerGovernor {
+    private final PartnerStore partners;
+
+    public PartnerGovernor(PartnerStore partners) { this.partners = partners; }
+
+    public void on(ReleaseWentLive event) {
+        partners.active().forEach(site -&gt; partners.save(site.syncedTo(event.version())));
+    }
+}</code></pre>
+<p><code>ReleaseGovernor</code> only publishes <code>ReleaseWentLive</code>. Whether and how a partner site records the new version is <code>PartnerGovernor</code>'s decision.</p>
+<div class="callout callout-design"><p class="callout-title">Design rule R1</p><p>Every resource has exactly one owning governor. Only the owner's mutators may write it. Other governors ask the owner.</p></div>
+
+<h2 id="step-fields-and-constraints">Step 3: fields and constraints at three levels</h2>
+<p>For each resource, list the fields, then sort every rule you can think of into three levels. The levels matter because each one maps to a different Java tool, as the next lessons show.</p>
+<div class="feature-grid">
+  <div class="feature"><h3>Level 1: one field</h3><p>A rule about a single value: a version has three non-negative numbers; a web address uses HTTPS.</p></div>
+  <div class="feature"><h3>Level 2: several fields</h3><p>A rule that needs more than one value: the lite files are a subset of all files and fit a 2 MB budget.</p></div>
+  <div class="feature"><h3>Level 3: over time</h3><p>A rule about which state may come next: a release cannot go live before it is signed.</p></div>
+</div>
+<p>Ask "who could break this rule, and how?" for each field. A partner could submit an address with a path in it; a studio could upload version 1.2.0 after 1.3.0. Each answer becomes a constraint.</p>
+
+<h2 id="step-mutators-and-projections">Step 4: mutators and projections</h2>
+<p>A <strong>mutator</strong> is the only way a resource changes: a named operation that moves it from one valid state to the next. List them as verbs. A <strong>projection</strong> is what a particular consumer may see: list each consumer and the fields they are entitled to. Here is the finished catalog entry for Release, in the same format Keystone's design document uses:</p>
+<pre><code class="language-text">Release
+  Owner       ReleaseGovernor
+  Storage     in-memory map behind a ReleaseStore port
+  Fields      releaseId, gameId, version, files (name, sha384, sizeBytes, isLite), state
+  L1          version is MAJOR.MINOR.PATCH, non-negative; sha384 well formed; size &gt; 0
+  L2          lite files are a non-empty subset of all files; lite total &lt;= 2 MB;
+              version greater than every earlier release of the same game
+  L3          Staged -&gt; Published -&gt; FederatedLive -&gt; Retired
+  Mutators    stage, sign, goLive, retire
+  Projections Studio: everything. Partner: version, lite files, state.
+              Player: download list for their tier.</code></pre>
+<p>Write the PartnerSite entry yourself before reading on. A reasonable answer: fields <code>partnerId</code>, <code>origin</code>, <code>primaryColour</code>, <code>standing</code>; L1, origin is an HTTPS host with no path or wildcard, colour is a hex value; L2, the colour may not target protected parts of the game; L3, Pending, Active, Suspended; mutators <code>register</code>, <code>activate</code>, <code>restyle</code>, <code>suspend</code>; projections, the partner sees its own settings, players see the merged theme, the public sees nothing.</p>
+<p>Every line of the finished entry has a home in Java, and the next four lessons build those homes in order:</p>
+<figure class="figure">
+  <img src="/site/diagrams/think-in-resources-catalog-to-java.svg" alt="Each line of the Release catalog entry mapped to a Java tool: records in lesson 4, sealed states in lesson 5, a gateway in lesson 6, views in lesson 7" width="960" height="460" loading="lazy" decoding="async">
+  <figcaption>The catalog is the table of contents for the rest of the series.</figcaption>
+</figure>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>A catalog is extra writing up front, and it can drift from the code. Keep it short, keep it next to the code, and update it in the same change that alters a rule. Its value is in the arguments it forces early, not in being a perfect specification.</p></div>
+
+<h2 id="how-keystone-does-it">How Keystone does it at scale</h2>
+<p>Keystone's design document catalogs seven resources in exactly this format: the game ruleset, the release bundle with its files, the live match, anti-cheat telemetry and verdicts, the partner site with its theme, the inventory and wallet, and the player graph. Each has a single owner, for example the asset and bundle governor for rulesets and releases, the arena governor for matches and the federation governor for partner sites.</p>
+<p>Keystone's real release entry is your Release entry grown up. Its lifecycle is Staged, Published (signed), FederatedLive and Retired. Its level 2 rules include a dependency-complete lite subset under 2 MB and a version strictly greater than the previous release. Its projections are a boot manifest per tier and per partner, a signed download link per file, and an update event for partners.</p>
+<p>Two details from Keystone are worth copying. First, rules are resources too (rule R9): physics limits, cooldowns and reward amounts live in a versioned ruleset with its own owner and lifecycle, not in constants. Second, storage is a detail behind a port (rule R10), so the catalog's "Storage" line names an intended engine, while every port also has a working in-memory implementation.</p>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>The article <a href="/site/articles/data-is-the-subject/">Data is the subject</a> explains the philosophy behind the catalog. Next, <a href="/site/keystone/tutorials/constraints-as-types/">lesson 4</a> turns your level 1 and level 2 rules into Java types.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>How do I know if something is a resource or just a value?</summary><p>Ask whether it has its own identity and changes over time under your control. A release has an ID and moves through states, so it is a resource. A version number never changes; a new version is a different value. Values become small immutable types; resources get an owner, mutators and projections.</p></details>
+<details><summary>What if two parts of the system both need to change the same data?</summary><p>That is usually a sign the data is really two resources, or that one part should ask the other. Pick the owner that holds the rules for that data, and have everyone else send it an intent or react to its events.</p></details>
+<details><summary>Do I need a catalog for a small service?</summary><p>A small service needs a small catalog. Even two entries surface the important questions: who may change this, what must always be true, and who may see what. Ten minutes of writing can save a painful redesign later.</p></details>
+<details><summary>Where should the catalog live?</summary><p>In the repository, next to the code, as plain text or Markdown. Keystone keeps it in a design document at the root of its project and traces every proposed change back to a rule or a user need listed there.</p></details>

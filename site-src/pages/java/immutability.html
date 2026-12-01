@@ -1,0 +1,171 @@
+<h1>Immutable objects and value objects in Java</h1>
+<p class="lead">An immutable object cannot change after it is built. That one property removes whole families of bugs: no aliasing surprises, no invalid half-updated state, and no locks needed to share it between threads. This guide shows how to write immutable classes and records, the difference between unmodifiable and immutable collections, where defensive copies are needed, what the Java Memory Model guarantees for <code>final</code> fields, and when mutability is the better choice.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Immutability is a property of the whole object graph, not of one keyword. <code>final</code> stops reassignment; it does not stop a referenced list from changing.</li>
+    <li>Records give you final fields and value-based <code>equals</code> for free, but you still need defensive copies of mutable components.</li>
+    <li><code>List.of</code> and <code>List.copyOf</code> create unmodifiable collections; <code>Collections.unmodifiableList</code> is only a read-only view of a list that can still change.</li>
+    <li>Properly constructed objects with <code>final</code> fields are safe to share between threads without locks (JLS 17.5).</li>
+    <li>Change an immutable object by making a new one, with "wither" methods or a builder. Mutability is still right for hot loops, large buffers and builders themselves.</li>
+  </ul>
+</div>
+
+<h2 id="what-it-means">What immutable means</h2>
+<p>An object is <strong>immutable</strong> if no observable part of its state can change after its constructor finishes. <code>String</code>, <code>Integer</code>, <code>BigDecimal</code> and every type in <code>java.time</code> are immutable. A <strong>value object</strong> is an immutable object whose identity is its data: two <code>Money</code> objects holding 12.50 euros are interchangeable, just as two <code>"abc"</code> strings are, and should be compared with <code>equals</code>, never with <code>==</code>.</p>
+<p>Three words are often confused:</p>
+<table>
+  <thead>
+    <tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Immutable</td><td>Nobody can change it, ever</td><td><code>String</code>, <code>Instant</code>, a record holding only immutable values</td></tr>
+    <tr><td>Unmodifiable</td><td>This reference does not allow changes; whether the data can change depends on how it was made</td><td><code>List.of(...)</code> (truly fixed), <code>Collections.unmodifiableList(list)</code> (a view)</td></tr>
+    <tr><td><code>final</code></td><td>This variable or field cannot be reassigned</td><td><code>final List&lt;String&gt; names</code> can still have <code>names.add(...)</code> called on it</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>A printed receipt is immutable: if the price was wrong, you get a new receipt. A shared spreadsheet behind a read-only link is merely unmodifiable to you; its owner can still edit it while you watch. A <code>final</code> field is a label glued to a folder: the label stays on that folder, but anyone can still add or remove pages.</p>
+</div>
+
+<h2 id="the-recipe">The recipe for an immutable class</h2>
+<p>Joshua Bloch's long-standing rules still hold, and the compiler can enforce most of them:</p>
+<ol class="steps">
+  <li>Make every field <code>private</code> and <code>final</code>.</li>
+  <li>Provide no methods that change state; methods that "change" something return a new object.</li>
+  <li>Prevent subclassing, by making the class <code>final</code> or using a record, so a subclass cannot add mutable state or override behaviour.</li>
+  <li>Copy any mutable input on the way in and never hand out a mutable internal object on the way out.</li>
+  <li>Do not let <code>this</code> escape from the constructor, for example by registering a listener or starting a thread.</li>
+</ol>
+<p>A record covers the first three automatically. Here is a value object written as a record, with the remaining rules applied:</p>
+<pre><code class="language-java">public record Money(BigDecimal amount, Currency currency) {
+    public Money {
+        Objects.requireNonNull(amount, "amount");
+        Objects.requireNonNull(currency, "currency");
+        amount = amount.setScale(currency.getDefaultFractionDigits(), RoundingMode.HALF_EVEN);
+    }
+
+    public Money plus(Money other) {
+        if (!currency.equals(other.currency)) {
+            throw new IllegalArgumentException("currency mismatch: " + currency + " vs " + other.currency);
+        }
+        return new Money(amount.add(other.amount), currency);
+    }
+}</code></pre>
+<p><code>BigDecimal</code> and <code>Currency</code> are themselves immutable, so no copying is needed. <code>plus</code> returns a new <code>Money</code> instead of changing this one, which is the same style as <code>BigDecimal.add</code> and <code>Instant.plus</code>. See the <a href="/site/java/records/">records guide</a> for the full rules on compact constructors.</p>
+
+<h2 id="collections">Unmodifiable vs immutable collections</h2>
+<p>Java has several ways to get a collection you cannot change, and they behave differently. The <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html#unmodifiable">List documentation</a> describes the "unmodifiable lists" created by the factory methods.</p>
+<pre><code class="language-java">var source = new ArrayList&lt;&gt;(List.of("a"));
+
+var view = Collections.unmodifiableList(source);
+var copy = List.copyOf(source);
+
+source.add("b");
+
+System.out.println(view);
+System.out.println(copy);</code></pre>
+<p>This prints <code>[a, b]</code> and then <code>[a]</code>. The view refuses <code>add</code> itself, but it is a window onto <code>source</code>, so it shows every change made through the original. The copy is a separate, fixed list.</p>
+<table>
+  <thead>
+    <tr><th>Method</th><th>Copies the data?</th><th>Nulls</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>List.of(...)</code>, <code>Set.of</code>, <code>Map.of</code></td><td>Yes</td><td>Rejected</td><td>Since JDK 9. Even <code>contains(null)</code> throws <code>NullPointerException</code>.</td></tr>
+    <tr><td><code>List.copyOf(c)</code>, <code>Set.copyOf</code>, <code>Map.copyOf</code></td><td>Yes, unless <code>c</code> is already such a list</td><td>Rejected</td><td>Since JDK 10. The best choice for defensive copies.</td></tr>
+    <tr><td><code>stream.toList()</code></td><td>Yes</td><td>Allowed</td><td>Since JDK 16. Unmodifiable result.</td></tr>
+    <tr><td><code>Collections.unmodifiableList(l)</code></td><td>No, a view</td><td>Allowed</td><td>Reflects later changes to <code>l</code>.</td></tr>
+    <tr><td><code>Arrays.asList(array)</code></td><td>No, a view</td><td>Allowed</td><td>Fixed size, but <code>set</code> works and writes through to the array.</td></tr>
+  </tbody>
+</table>
+<p>Two cautions. First, an unmodifiable collection of mutable objects is still a bag of mutable objects; <code>List.copyOf</code> copies the list, not its elements. Second, all of these throw <code>UnsupportedOperationException</code> on <code>add</code> at run time, not at compile time, because they share the <code>List</code> interface with mutable lists. The dev.java page on <a href="https://dev.java/learn/api/collections-framework/immutable-collections/">immutable collections</a> covers the factory methods in more detail.</p>
+
+<h2 id="defensive-copies">Defensive copies</h2>
+<p>A defensive copy protects an object's invariants from code that still holds a reference to mutable input. Copy on the way in, in the constructor, so a caller cannot change the data after validation. Copy on the way out, in the accessor, only if the internal value is mutable. With <code>List.copyOf</code> on the way in, the stored list is already unmodifiable and can be returned directly.</p>
+<figure class="figure">
+  <img src="/site/diagrams/immutability-shallow-vs-defensive-copy.svg" alt="Without a copy the caller and the record share one ArrayList; with List.copyOf the record keeps its own unmodifiable list" width="960" height="440" loading="lazy" decoding="async">
+  <figcaption>A final field fixes the reference, not the list behind it; only the copy cuts the link to the caller.</figcaption>
+</figure>
+<pre><code class="language-java">public record Schedule(String name, List&lt;LocalDate&gt; dates, byte[] checksum) {
+    public Schedule {
+        dates = List.copyOf(dates);
+        checksum = checksum.clone();
+    }
+
+    @Override
+    public byte[] checksum() {
+        return checksum.clone();
+    }
+}</code></pre>
+<p>Arrays need copying both ways because no array is unmodifiable. That is a good reason to prefer <code>List</code> in public types. Validate after copying, not before, or a second thread could change the input between the check and the copy. And prefer immutable element types: <code>LocalDate</code> and <code>Instant</code> need no copying, whereas the old <code>java.util.Date</code> is mutable and would.</p>
+
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>Overriding a record accessor to clone an array fixes mutability but not equality: records compare array components by reference, so two <code>Schedule</code> values with the same checksum bytes are still not equal. If equality matters, store an immutable representation, such as a hex string or a <code>List&lt;Byte&gt;</code>, instead.</p>
+</div>
+
+<h2 id="thread-safety">Immutability and thread safety</h2>
+<p>Shared mutable state is the root of most concurrency bugs. Remove the "mutable" and most of the problem disappears: an object that never changes can be read by any number of threads at once with no locks.</p>
+<p>There is one subtlety: <em>visibility</em>. Without synchronisation, one thread is not guaranteed to see another thread's writes, and a reference to an object can become visible before the writes to its fields. <code>final</code> fields get a special guarantee in the Java Memory Model. <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.5">JLS section 17.5</a> says that a thread which only sees a reference to an object after its constructor has finished "is guaranteed to see the correctly initialized values for that object's final fields", and also sees the objects those fields refer to at least as up to date as the fields themselves. That holds even if the reference was passed through a data race, such as a plain non-volatile field.</p>
+<p>The guarantee has two conditions. The fields must be <code>final</code>, which records ensure. And <code>this</code> must not escape during construction: if the constructor stores <code>this</code> somewhere another thread can read it, that thread may see default values such as <code>0</code> or <code>null</code>. Since JDK 21, <code>javac -Xlint:this-escape</code> warns about some of these cases in classes that can be subclassed.</p>
+<p>Immutability makes each object safe; it does not make a sequence of operations atomic. A field that points to the "current" immutable value still needs a <code>volatile</code> field, an <code>AtomicReference</code> or a lock when several threads replace it. The usual pattern is a compare-and-set loop on an <code>AtomicReference</code> that swaps one immutable snapshot for the next.</p>
+<figure class="figure">
+  <img src="/site/diagrams/immutability-atomic-snapshot-swap.svg" alt="An AtomicReference swapping ServerConfig v1 for a new v2 while an earlier reader keeps the complete, unchanged v1 snapshot" width="960" height="440" loading="lazy" decoding="async">
+  <figcaption>Readers never see a half-built config: they hold either the old snapshot or the new one, and neither is ever changed.</figcaption>
+</figure>
+<p><code>AtomicReference.updateAndGet</code> runs that compare-and-set loop for you. Using the <code>withPort</code> wither shown in the next section:</p>
+<pre><code class="language-java">final class ConfigHolder {
+    private final AtomicReference&lt;ServerConfig&gt; current;
+
+    ConfigHolder(ServerConfig initial) {
+        current = new AtomicReference&lt;&gt;(initial);
+    }
+
+    ServerConfig snapshot() {
+        return current.get();
+    }
+
+    ServerConfig movePort(int newPort) {
+        return current.updateAndGet(config -&gt; config.withPort(newPort));
+    }
+}</code></pre>
+<p>If another thread swaps in a new snapshot first, <code>updateAndGet</code> calls the function again with the newer value, so keep the function free of side effects.</p>
+
+<h2 id="builders-and-withers">Builders and withers</h2>
+<p>If nothing can change, how do you update anything? You make a new value that differs in one place. For a few fields, small <em>wither</em> methods are enough:</p>
+<pre><code class="language-java">public record ServerConfig(String host, int port, Duration timeout, boolean tlsEnabled) {
+    public ServerConfig withPort(int newPort) {
+        return new ServerConfig(host, newPort, timeout, tlsEnabled);
+    }
+
+    public ServerConfig withTimeout(Duration newTimeout) {
+        return new ServerConfig(host, port, newTimeout, tlsEnabled);
+    }
+}
+
+var production = new ServerConfig("api.example.com", 443, Duration.ofSeconds(5), true);
+var slowerProduction = production.withTimeout(Duration.ofSeconds(30));</code></pre>
+<p>Each wither goes through the canonical constructor, so validation runs on every new version. For types with many optional fields, a <strong>builder</strong>, a separate mutable object that collects values and calls the constructor once in <code>build()</code>, is easier to read than a long constructor call. The builder is mutable on purpose and short-lived; the thing it builds is not. Proposals to add a <code>with</code> expression for records exist (<a href="https://openjdk.org/jeps/468">JEP 468</a>, still a candidate), but today withers are written by hand or generated by tools such as Lombok's <code>@With</code>.</p>
+
+<h2 id="cost">What immutability costs, and when mutability is fine</h2>
+<p>Every change allocates a new object. For most business code this is cheap: modern garbage collectors handle short-lived objects very efficiently, and the JIT compiler can sometimes remove allocations that never escape a method. Sharing helps too: a new <code>Money</code> shares its <code>Currency</code> with the old one, and persistent data structures share most of their nodes.</p>
+<p>The cost becomes real in a few places:</p>
+<div class="feature-grid">
+  <div class="feature"><h3>Hot loops</h3><p>A physics step that updates thousands of positions sixty times a second may be better off mutating arrays in place, hidden behind an immutable snapshot for readers.</p></div>
+  <div class="feature"><h3>Large collections</h3><p>Copying a list of a million items to add one is expensive. Build with a mutable list, then publish it once with <code>List.copyOf</code>.</p></div>
+  <div class="feature"><h3>Accumulators</h3><p><code>StringBuilder</code>, collectors and builders are mutable by design and kept local to one method or thread.</p></div>
+  <div class="feature"><h3>Framework entities</h3><p>JPA entities and some UI models expect setters. Keep them at the edge and convert to immutable values inside.</p></div>
+</div>
+<p>A good default is "immutable at the boundaries, mutable only inside a method or one owning thread". Confined mutation is safe; it is <em>shared</em> mutation that hurts. Looking ahead, <a href="https://openjdk.org/jeps/401">JEP 401: Value Objects</a>, integrated for JDK 28 as a preview, would let the JVM store identity-free immutable objects more compactly, which would lower the memory cost of small value types further.</p>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the game server used as a case study on this site, keeps every resource state as an immutable record. A change is a pure function from the current record to the next one, and a single gateway stores the new value and appends a transition to a log describing the state before and after. Because the old record is never changed in place, it can still be read and described after the new one exists, and readers on other threads never see a half-applied change. The <a href="/site/keystone/tutorials/mutation-gateway/">mutation gateway</a> lesson builds that gateway step by step.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is a final field the same as an immutable field?</summary><p>No. <code>final</code> means the field cannot be reassigned to point at a different object. If it points at a mutable object, such as an <code>ArrayList</code> or an array, that object can still be changed. An immutable field needs both a <code>final</code> reference and an immutable value behind it.</p></details>
+<details><summary>What is the difference between List.of and Collections.unmodifiableList?</summary><p><code>List.of</code> and <code>List.copyOf</code> create a new unmodifiable list holding their own copy of the elements, and reject <code>null</code>. <code>Collections.unmodifiableList</code> wraps an existing list in a read-only view, so changes made through the original list remain visible through the view.</p></details>
+<details><summary>Are immutable objects automatically thread-safe?</summary><p>Yes, if they are properly constructed: all fields <code>final</code>, everything they reference also immutable, and <code>this</code> not leaked from the constructor. JLS 17.5 then guarantees every thread sees the fully initialised state. A variable that is replaced with new immutable values over time still needs <code>volatile</code>, an atomic reference or a lock.</p></details>
+<details><summary>Are Java records immutable?</summary><p>Records are shallowly immutable: their fields are final and they have no setters. A record that holds a mutable list, array or date can still change through those objects, so copy them in the compact constructor with <code>List.copyOf</code> or <code>clone()</code> to make the record fully immutable.</p></details>

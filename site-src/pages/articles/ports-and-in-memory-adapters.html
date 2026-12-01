@@ -1,0 +1,139 @@
+<h1>Ports and in-memory adapters</h1>
+<p class="lead">Where a resource is stored is a detail. The rules that govern it are not. Putting storage behind small interfaces called ports, giving every port an in-memory implementation that genuinely behaves correctly, and checking all implementations with one shared contract test keeps the domain honest and the tests fast. This article explains the pattern, how Keystone uses it, and where it stops helping.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>A port is an interface shaped by what the domain needs, written in domain types, with no hint of the storage engine behind it.</li>
+    <li>An in-memory adapter is a real implementation, not a mock: it enforces versioning, transactions and immutability like a production engine would.</li>
+    <li>Contract tests are written once, as abstract test classes, and run against every adapter of a port.</li>
+    <li>Configuration, not code changes, chooses the adapters. Keystone selects them with <code>keystone.infra.mode</code> and refuses to start with a mode it cannot honour.</li>
+    <li>In-memory adapters cannot show network failures, latency or serialisation problems, so they complement integration tests rather than replace them.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">Why storage should be a detail</h2>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>A wall socket does not care whether the electricity comes from a dam, a wind farm or a battery. Appliances are built against the socket, not the power station. You can test a lamp with a battery pack and move it to the mains without rewiring it, as long as both supply the same voltage.</p></div>
+<p>When code that enforces business rules also builds SQL, handles connection pools and retries timeouts, two things go wrong. The rules become hard to find, because they are mixed with plumbing. And testing the rules requires a running database, so tests are slow, flaky and few.</p>
+<p>Keystone's design plans a different storage engine for almost every kind of resource: a relational database for inventories and rulesets, an in-memory cache for live matches, a document store for partner settings, a graph database for the social graph, a time-series store and a vector index for anti-cheat, and blob storage for game files. If each engine leaked into the domain, the domain would be about engines.</p>
+<div class="callout callout-design"><p class="callout-title">Design rule R10</p><p>Storage is a detail behind a port. Domain and governors never know which engine stores a resource. Every port has an in-memory implementation that behaves correctly, and production adapters can replace it through configuration alone.</p></div>
+
+<h2 id="ports-in-java">What a port looks like in Java</h2>
+<p>A port is a plain interface in the storage package, written entirely in domain types. Keystone's layers depend downward only: the web boundary calls governors, governors use domain types and ports, and the domain package imports no framework at all. Adapters live in their own packages and implement the ports.</p>
+<figure class="figure">
+  <img src="/site/diagrams/ports-and-in-memory-adapters-layers-and-adapters.svg" alt="Web boundary calls governors, which use the domain and ports; keystone.infra.mode selects in-memory adapters, production ones are planned" width="960" height="480" loading="lazy" decoding="async">
+  <figcaption>Dependencies point down and inward; the only thing that knows about an engine is the adapter that wraps it.</figcaption>
+</figure>
+<pre><code class="language-java">public interface MatchStateStore {
+    void save(MatchSessionResource session);
+
+    Optional&lt;MatchSessionResource&gt; find(MatchId matchId);
+
+    List&lt;MatchSessionResource&gt; findAll();
+}</code></pre>
+<p>Nothing here mentions keys, tables, serialisation or connections. Typed identifiers mean a player identifier cannot be passed where a match identifier is expected. <code>Optional</code> says "might be missing" in the signature. And because the resource is an immutable sealed record hierarchy, whatever the adapter returns cannot be modified behind the domain's back.</p>
+<table>
+  <thead><tr><th>Port</th><th>What it holds</th><th>Planned production engine</th></tr></thead>
+  <tbody>
+    <tr><td><code>MatchStateStore</code></td><td>Live matches</td><td>Redis</td></tr>
+    <tr><td><code>EconomyLedger</code></td><td>Inventories, wallets, trades, royalties</td><td>PostgreSQL (ACID)</td></tr>
+    <tr><td><code>GameCatalogStore</code></td><td>Developers, games, rulesets, release metadata</td><td>PostgreSQL</td></tr>
+    <tr><td><code>BlobStore</code></td><td>Game file bytes</td><td>MinIO or S3</td></tr>
+    <tr><td><code>PartnerDirectory</code></td><td>Partner sites, themes, webhook deliveries</td><td>MongoDB</td></tr>
+    <tr><td><code>PlayerGraphStore</code></td><td>Players, ratings, trust edges</td><td>Neo4j</td></tr>
+    <tr><td><code>TelemetryStore</code>, <code>BehaviorVectorIndex</code></td><td>Behaviour samples and embeddings</td><td>ClickHouse, Qdrant</td></tr>
+    <tr><td><code>TransitionLog</code>, <code>EventBus</code>, <code>VerdictStore</code></td><td>Audit trail, domain events, verdicts</td><td>Not yet chosen</td></tr>
+  </tbody>
+</table>
+<p>The same idea applies beyond storage. Outgoing webhooks go through a <code>WebhookTransport</code> port, and the live stream to partners through a <code>PartnerUpdateChannel</code> port, so governors never touch an HTTP client or a server-sent events emitter directly.</p>
+
+<h2 id="correct-in-memory">In-memory, but correct</h2>
+<p>The tempting shortcut is a <code>HashMap</code> and nothing else. That is a stub, and a stub teaches the domain bad habits: code that forgets to handle a version conflict passes every test, then fails in production. Keystone's in-memory adapters instead behave like the engines they stand in for.</p>
+<div class="feature-grid">
+  <div class="feature"><h3>Optimistic versioning</h3><p>Saving an inventory with a stale version throws an <code>OptimisticLockConflict</code>, exactly as a versioned database row would.</p></div>
+  <div class="feature"><h3>Transactions</h3><p>Work inside a ledger transaction either commits entirely or leaves every table as it was.</p></div>
+  <div class="feature"><h3>Immutable content</h3><p>Stored bytes are defensively copied, so changing the caller's array after saving does not change the stored file.</p></div>
+  <div class="feature"><h3>Failure isolation</h3><p>A subscriber that throws does not stop the event bus delivering to the others.</p></div>
+</div>
+<p>Transactions are the most interesting. A simplified version of the in-memory ledger snapshots all of its tables, runs the work, and restores the snapshot if anything throws, all under one fair lock:</p>
+<pre><code class="language-java">public &lt;T&gt; T executeInTransaction(Supplier&lt;T&gt; work) {
+    ledgerLock.lock();
+    try {
+        LedgerTables snapshot = tables.copy();
+        try {
+            return work.get();
+        } catch (RuntimeException failure) {
+            tables = snapshot;
+            throw failure;
+        }
+    } finally {
+        ledgerLock.unlock();
+    }
+}</code></pre>
+<p>Grouping the tables into one private record makes the snapshot a single assignment. It is not fast for large data, and it serialises all ledger access, but it is obviously correct, which is what a reference implementation should be.</p>
+
+<h2 id="contract-tests">One contract, every adapter</h2>
+<p>If two implementations of a port are supposed to behave the same, a single set of tests should prove it. Keystone writes each contract as an abstract JUnit class with an abstract factory method, then adds one small nested subclass per adapter that supplies the instance.</p>
+<figure class="figure">
+  <img src="/site/diagrams/ports-and-in-memory-adapters-contract-tests.svg" alt="Abstract TransitionLogContract with nested subclasses: the in-memory one passes today, a future PostgreSQL one reuses the same tests" width="960" height="440" loading="lazy" decoding="async">
+  <figcaption>Adding an adapter means adding one small subclass; the tests that define correct behaviour are written once.</figcaption>
+</figure>
+<pre><code class="language-java">abstract static class TransitionLogContract {
+    abstract TransitionLog newLog();
+
+    @Test
+    void versionsEachResourceIndependentlyAndInOrder() {
+        TransitionLog log = newLog();
+        assertEquals(1, log.append(pending(matchOne, "a")).version());
+        assertEquals(2, log.append(pending(matchOne, "b")).version());
+        assertEquals(1, log.append(pending(matchTwo, "a")).version());
+    }
+}
+
+@Nested
+class InMemoryTransitionLogContract extends TransitionLogContract {
+    TransitionLog newLog() { return new InMemoryTransitionLog(); }
+}</code></pre>
+<p>This is a shortened version of Keystone's storage contract test. Today it covers four ports. The ledger contract checks that stale versions are refused and that a failed transaction rolls back inventories, wallets and the "already settled" marker together. The transition log contract checks per-resource versioning and order. The event bus contract checks typed delivery and failure isolation. The blob store contract checks that stored content is immutable.</p>
+<p>Adding a PostgreSQL ledger later means writing one more nested class that returns the new adapter. If it passes, the domain can trust it the same way it trusts the in-memory one. The roadmap's phase 4 is "done when the in-memory and external adapters pass the same contract suite".</p>
+
+<h2 id="selected-by-configuration">Choosing adapters with configuration</h2>
+<p>Keystone chooses adapters through a property, <code>keystone.infra.mode</code>, bound to an enum with two values: <code>IN_MEMORY</code> and <code>EXTERNAL</code>. Every in-memory adapter carries one custom annotation, which is itself annotated as a Spring component that is only active when the mode is <code>in-memory</code> or missing. A production adapter would carry the opposite condition. Governors simply ask for the port by its interface type.</p>
+<p>The annotation is a handful of meta-annotations, and each in-memory adapter wears it:</p>
+<pre><code class="language-java">@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+@Component
+@ConditionalOnProperty(name = "keystone.infra.mode", havingValue = "in-memory", matchIfMissing = true)
+public @interface InMemoryInfrastructure {}
+
+@InMemoryInfrastructure
+class InMemoryMatchStateStore implements MatchStateStore { ... }</code></pre>
+<p>An earlier version had a trap, recorded as gap G11: setting the mode to <code>external</code> started an application with no storage at all, which failed later in confusing ways. Now the typed configuration record refuses that value at startup with a sentence saying that no external adapters are bundled yet. A configuration that cannot be honoured is a startup error, not a runtime surprise; <a href="/site/articles/rules-are-data/">Rules are data</a> describes that pattern.</p>
+<p>The same selection pattern is used for webhooks. <code>keystone.webhooks.transport: http</code> selects a real HTTP client behind an SSRF filter; <code>recording</code> selects an adapter that answers 200 and keeps requests in memory, which tests and demos use. Tests also switch off the automatic match clock and step ticks by hand. None of this needs mocks.</p>
+
+<h2 id="apply-it-yourself">Applying it in your own project</h2>
+<ol class="steps">
+  <li>Write the port from the domain's point of view: what does the governor need to load, save and query? Use domain types only.</li>
+  <li>Build the in-memory adapter first, and make it enforce the semantics you rely on: versions, uniqueness, transactions, defensive copies.</li>
+  <li>Write the contract test as an abstract class against the port, and run it for the in-memory adapter.</li>
+  <li>Use the in-memory adapter in fast domain and API tests.</li>
+  <li>When you add a production adapter, add one nested contract subclass for it, run it against a real engine in a container, and select it with a property.</li>
+  <li>Refuse at startup any configuration that selects an adapter you do not have.</li>
+</ol>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Run Keystone with no database at all using the <a href="/site/keystone/tutorials/run-keystone-locally/">Run Keystone locally</a> lesson; everything, including transactions and the audit log, runs on in-memory adapters.</p></div>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>An in-memory adapter is a model of an engine, and models leave things out. It never times out, never loses a connection, never serialises a value, and runs in one process. Bugs that live in those gaps will not show up until a real adapter exists.</p></div>
+<ul>
+  <li><strong>Only in-memory adapters exist today.</strong> The contract suite therefore proves the in-memory adapters agree with the contract, not that a production engine will.</li>
+  <li><strong>Coverage is partial.</strong> Four of the storage ports have contract tests; the rest rely on domain and API tests.</li>
+  <li><strong>Isolation semantics differ.</strong> One fair lock is stricter than most database isolation levels. A production adapter may allow interleavings the in-memory one never does, so the contract must state what callers may assume.</li>
+  <li><strong>Nothing is durable.</strong> Restarting the server loses every match, inventory and log entry.</li>
+  <li><strong>Lowest common denominator.</strong> A port shaped for every engine can hide useful engine features. Shape it for the domain's needs, and let an adapter use engine-specific features internally.</li>
+</ul>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is a port the same as a repository?</summary><p>They overlap. A repository is usually one interface per aggregate with load and save methods, which is a kind of port. "Port" is the broader idea from hexagonal architecture: any interface through which the core talks to the outside, including event buses, webhook transports and clocks. Keystone uses ports for all of these.</p></details>
+<details><summary>Why not just use mocks in tests?</summary><p>A mock checks that a method was called, not that storage behaves correctly. If your code forgets to handle a version conflict, a mock will never raise one. A correct in-memory adapter will, and the same adapter can run a demo or a local server. Mocks are still useful at true edges, but they are not a substitute for a working implementation.</p></details>
+<details><summary>Do contract tests replace integration tests with a real database?</summary><p>No. The contract test is the integration test, run once per adapter. For a production adapter it should run against a real engine, typically in a container. What the contract adds is a guarantee that the in-memory adapter used everywhere else behaves the same way on the properties the contract asserts.</p></details>
+<details><summary>Should a small project bother with ports?</summary><p>If there is one storage engine and you are sure it will never change, a port still pays for itself in faster tests and clearer domain code. Keep it small: one interface per resource, domain types only, and a correct in-memory implementation. Skip the second adapter until you need it.</p></details>

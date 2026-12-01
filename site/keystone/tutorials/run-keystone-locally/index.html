@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run Keystone Locally with JDK 27, Maven and Spring Boot | FedJVM</title>
+  <meta name="description" content="Install JDK 27 and Maven, start Keystone with mvn spring-boot:run or the jar and its preview flags, open Swagger UI and connect the live demo to localhost:8080.">
+  <meta name="keywords" content="run spring boot with enable-preview, jdk 27 maven setup, java --enable-preview jar, jdk.incubator.vector add-modules, UseCompactObjectHeaders, spring boot cors localhost">
+  <meta name="author" content="Abhishek Sengar">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2a47">
+  <link rel="canonical" href="https://FedJVM.github.io/site/keystone/tutorials/run-keystone-locally/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FedJVM">
+  <meta property="og:title" content="Run Keystone Locally with JDK 27, Maven and Spring Boot | FedJVM">
+  <meta property="og:description" content="Install JDK 27 and Maven, start Keystone with mvn spring-boot:run or the jar and its preview flags, open Swagger UI and connect the live demo to localhost:8080.">
+  <meta property="og:url" content="https://FedJVM.github.io/site/keystone/tutorials/run-keystone-locally/">
+  <meta property="og:image" content="https://FedJVM.github.io/site/previews/keystone-tutorials-run-keystone-locally.jpg">
+  <meta property="og:image:secure_url" content="https://FedJVM.github.io/site/previews/keystone-tutorials-run-keystone-locally.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Run Keystone on your machine">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:modified_time" content="2026-12-01">
+  <meta property="article:author" content="Abhishek Sengar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Run Keystone Locally with JDK 27, Maven and Spring Boot | FedJVM">
+  <meta name="twitter:description" content="Install JDK 27 and Maven, start Keystone with mvn spring-boot:run or the jar and its preview flags, open Swagger UI and connect the live demo to localhost:8080.">
+  <meta name="twitter:image" content="https://FedJVM.github.io/site/previews/keystone-tutorials-run-keystone-locally.jpg">
+  <meta name="twitter:image:alt" content="Run Keystone on your machine">
+  <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="search-index" href="/site/search-index.json">
+  <link rel="stylesheet" href="/site/assets/brand.css">
+  <link rel="stylesheet" href="/site/assets/site.css">
+
+  <script src="/site/assets/site.js" defer></script>
+  <script src="/site/assets/code-highlight.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://FedJVM.github.io/#website",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "description": "FedJVM: Federated systems on the Java Virtual Machine",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://FedJVM.github.io/#organization",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "logo": "https://FedJVM.github.io/site/apple-touch-icon.png",
+      "sameAs": [
+        "https://github.com/FedJVM/FedJVM.github.io"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://FedJVM.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Keystone",
+          "item": "https://FedJVM.github.io/site/keystone/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Tutorial",
+          "item": "https://FedJVM.github.io/site/keystone/tutorials/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Run Keystone locally",
+          "item": "https://FedJVM.github.io/site/keystone/tutorials/run-keystone-locally/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Run Keystone locally",
+      "name": "Run Keystone Locally with JDK 27, Maven and Spring Boot | FedJVM",
+      "description": "Install JDK 27 and Maven, start Keystone with mvn spring-boot:run or the jar and its preview flags, open Swagger UI and connect the live demo to localhost:8080.",
+      "url": "https://FedJVM.github.io/site/keystone/tutorials/run-keystone-locally/",
+      "mainEntityOfPage": "https://FedJVM.github.io/site/keystone/tutorials/run-keystone-locally/",
+      "image": [
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/previews/keystone-tutorials-run-keystone-locally.jpg",
+          "name": "Run Keystone on your machine",
+          "caption": "Install JDK 27 and Maven, start Keystone with mvn spring-boot:run or the jar and its preview flags, open Swagger UI and connect the live demo to localhost:8080.",
+          "width": 1200,
+          "height": 630
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/run-keystone-locally-start-paths.svg",
+          "name": "Maven, dev.sh and java -jar all start one JDK 27 JVM with three flags, which serves the rules, Swagger UI and OpenAPI on localhost:8080",
+          "caption": "Three entry points, one JVM: only the jar path makes you type the flags yourself.",
+          "width": 960,
+          "height": 510
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/run-keystone-locally-browser-to-localhost.svg",
+          "name": "The demo page on fedjvm.github.io sends API calls from the browser to Keystone on localhost:8080, which allows listed origins; Safari blocks the calls",
+          "caption": "The page and the server never meet on the internet; your browser carries every request between them.",
+          "width": 960,
+          "height": 430
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/media/demo/demo-studio.jpg",
+          "name": "The Keystone live demo connected to a local server, with the studio chapter's approved rulebook and the activity feed of real requests",
+          "caption": "The demo connected to Keystone on localhost:8080, running chapter 1.",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/media/demo/demo-offline.jpg",
+          "name": "The Keystone live demo's offline banner, explaining that no Keystone server answered on localhost:8080 and how to start one",
+          "caption": "The banner the demo shows when nothing answers on localhost:8080.",
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "inLanguage": "en",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "timeRequired": "PT7M",
+      "isPartOf": {
+        "@id": "https://FedJVM.github.io/#website"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Abhishek Sengar",
+        "url": "https://FedJVM.github.io/site/about/",
+        "sameAs": [
+          "https://github.com/monad-one",
+          "https://www.linkedin.com/in/abhishek-sengar"
+        ]
+      },
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      },
+      "keywords": "run spring boot with enable-preview, jdk 27 maven setup, java --enable-preview jar, jdk.incubator.vector add-modules, UseCompactObjectHeaders, spring boot cors localhost",
+      "about": [
+        {
+          "@type": "ComputerLanguage",
+          "name": "Java",
+          "url": "https://openjdk.org/"
+        }
+      ],
+      "proficiencyLevel": "Intermediate",
+      "learningResourceType": "Tutorial",
+      "citation": [
+        "https://jdk.java.net/",
+        "https://openjdk.org/jeps/12",
+        "https://openjdk.org/jeps/338",
+        "https://openjdk.org/jeps/519",
+        "https://docs.spring.io/spring-boot/reference/features/external-config.html",
+        "https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I use an IDE instead of the terminal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Import keystone/pom.xml as a Maven project, set the project SDK to JDK 27 with preview features enabled, and run KeystoneApplication with the three JVM flags in the run configuration. Running the spring-boot:run Maven goal from the IDE adds the flags for you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need Docker or a database?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Every storage port has an in-memory implementation and that is the default mode. The price is that all data disappears when the server stops."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the live demo run in my browser instead of on a hosted server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It keeps the demo honest and free to host. The page on this site is only a client; every request it shows in its activity feed really goes to the Keystone process on your laptop, so you can watch the server's log at the same time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which JDK distribution should I pick?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any build of Java 27 works, including the OpenJDK builds at jdk.java.net. What matters is the version number, because Keystone compiles with release 27 and uses its preview features."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="layout-doc" data-section="tutorials">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="30" height="30"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+      <nav class="site-nav" aria-label="Main"><a class="is-secondary" href="/site/projects/">Projects</a><a href="/site/keystone/">Keystone</a><a class="is-secondary" href="/site/keystone/tutorials/" aria-current="true">Tutorial</a><a href="/site/keystone/demo/" aria-label="Live demo"><span class="nav-live-dot" aria-hidden="true"></span><span class="nav-label-full">Live demo</span><span class="nav-label-short">Demo</span></a><a class="nav-group-start" href="/site/java/">Java</a><a href="/site/articles/">Articles</a><a class="nav-about" href="/site/about/">About</a></nav>
+      <div class="header-actions">
+        <a class="header-about" href="/site/about/">About</a>
+        <button class="header-button search-button" type="button" aria-haspopup="dialog" aria-label="Search the site" title="Search (/)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+          <span class="search-button-label">Search</span><kbd>/</kbd>
+        </button>
+        <button class="header-button theme-button" type="button" aria-label="Switch between light and dark theme" title="Light or dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+        <a class="header-button header-github" href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener" aria-label="FedJVM on GitHub" title="FedJVM on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="search-dialog" aria-label="Search the site">
+    <form class="search-form" method="dialog" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+      <input class="search-input" type="search" placeholder="Search articles, tutorials and projects" autocomplete="off" spellcheck="false" aria-label="Search articles, tutorials and projects" aria-controls="search-results">
+      <button class="search-close" type="submit" aria-label="Close search">Esc</button>
+    </form>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+    <p class="search-hint">Try <em>sealed</em>, <em>records</em>, <em>virtual threads</em> or <em>projection</em>.</p>
+  </dialog>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Sections"><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/java/">Java concepts</a><span class="nav-group-count">8</span></h2></div><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/articles/">Design articles</a><span class="nav-group-count">11</span></h2></div><div class="nav-group is-current"><h2 class="nav-group-title"><a href="/site/keystone/tutorials/">Keystone tutorial</a><span class="nav-group-count">8</span></h2><ol><li><a href="/site/keystone/tutorials/what-is-keystone/">What Keystone is</a></li><li><a href="/site/keystone/tutorials/run-keystone-locally/" aria-current="page">Run Keystone locally</a></li><li><a href="/site/keystone/tutorials/think-in-resources/">Think in resources</a></li><li><a href="/site/keystone/tutorials/constraints-as-types/">Constraints as types</a></li><li><a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">Lifecycles with sealed types</a></li><li><a href="/site/keystone/tutorials/mutation-gateway/">Mutation gateway</a></li><li><a href="/site/keystone/tutorials/share-through-projections/">Share through projections</a></li><li><a href="/site/keystone/tutorials/follow-a-change-end-to-end/">Follow a change end to end</a></li></ol></div></aside>
+    <main id="main" class="content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/site/keystone/">Keystone</a></li><li><a href="/site/keystone/tutorials/">Tutorial</a></li><li aria-current="page">Run Keystone locally</li></ol></nav>
+      <p class="page-meta"><span>7 min read</span><span>Updated <time datetime="2026-12-01">1 December 2026</time></span></p>
+      <article class="prose">
+<h1>Run Keystone on your machine</h1>
+<p class="lead">In this lesson you install JDK 27 and Maven, start the Keystone server on <code>localhost:8080</code>, check that it answers, and connect the live demo on this site to it. It takes about ten minutes, most of which is Maven downloading dependencies the first time.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Install JDK 27 and Maven and check that Maven runs on the right JDK.</li>
+    <li>Start Keystone with Maven, or build a jar and run it with the three JVM flags it needs.</li>
+    <li>Confirm the server is up and find its interactive API documentation.</li>
+    <li>Connect the browser-based live demo to your local server, and know which browsers allow it.</li>
+    <li>Fix the most common start-up problems.</li>
+  </ul>
+</div>
+
+<h2 id="what-you-need">What you need</h2>
+<ul class="checklist">
+  <li><strong>JDK 27.</strong> Early-access and general-availability builds are published at <a href="https://jdk.java.net/">jdk.java.net</a>; any distribution of Java 27 works. Check with <code>java -version</code>.</li>
+  <li><strong>Maven 3.9 or newer.</strong> Check with <code>mvn -v</code>; the line "Java version" must say 27.</li>
+  <li><strong>Git</strong>, to clone the repository.</li>
+  <li><strong>curl</strong>, for a quick health check.</li>
+  <li><strong>Chrome, Edge or Firefox</strong>, for the live demo (Safari is explained below).</li>
+</ul>
+<pre><code class="language-bash">java -version
+mvn -v</code></pre>
+<p>If <code>mvn -v</code> reports an older Java than <code>java -version</code>, Maven is using a different JDK. Point <code>JAVA_HOME</code> at your JDK 27 installation and open a new terminal.</p>
+
+<h2 id="why-jdk-27">Why JDK 27 and three extra flags</h2>
+<div class="callout callout-plain"><p class="callout-title">In plain English</p><p>Java ships a new version every six months. Some features arrive as <em>previews</em> (finished but open to feedback) or <em>incubators</em> (experimental libraries). Using them is like signing a waiver before trying equipment that is still being tested: you must say so explicitly every time Java compiles or runs the program.</p></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Flag</th><th>What it unlocks</th><th>Where Keystone uses it</th></tr></thead>
+  <tbody>
+    <tr><td><code>--enable-preview</code></td><td>Preview language and library features</td><td>Structured concurrency for the partner join checks; a primitive type pattern in the binary match protocol.</td></tr>
+    <tr><td><code>--add-modules jdk.incubator.vector</code></td><td>The Vector API for SIMD arithmetic</td><td>Testing a shot against many hitboxes at once, and comparing behaviour embeddings for anti-cheat.</td></tr>
+    <tr><td><code>-XX:+UseCompactObjectHeaders</code></td><td>Smaller object headers, so many small records take less memory</td><td>Runtime only.</td></tr>
+  </tbody>
+</table></div>
+<p>You do not need to type these flags when you use Maven. The project's <code>pom.xml</code> already passes them to the compiler, the test runner and the Spring Boot plugin. You only add them yourself when you run the jar directly.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/run-keystone-locally-start-paths.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/run-keystone-locally-start-paths.svg" alt="Maven, dev.sh and java -jar all start one JDK 27 JVM with three flags, which serves the rules, Swagger UI and OpenAPI on localhost:8080" width="960" height="510" loading="lazy" decoding="async"></a>
+  <figcaption>Three entry points, one JVM: only the jar path makes you type the flags yourself.</figcaption>
+</figure>
+
+<h2 id="start-the-server">Start the server with Maven</h2>
+<p>Keystone lives in the <code>keystone/</code> folder of the <a href="https://github.com/FedJVM/FedJVM.github.io">fedjvm/FedJVM.github.io</a> repository, next to the source of this website.</p>
+<ol class="steps">
+  <li>Clone the repository and move into it.
+<pre><code class="language-bash">git clone https://github.com/FedJVM/FedJVM.github.io.git
+cd FedJVM.github.io</code></pre></li>
+  <li>Start Keystone from its folder.
+<pre><code class="language-bash">cd keystone &amp;&amp; mvn spring-boot:run</code></pre>
+  The first run downloads dependencies and can take a few minutes. Later runs start in seconds.</li>
+  <li>Wait for the log line saying Tomcat started on port 8080.</li>
+  <li>In a second terminal, ask for the rule catalogue to prove the server is alive.
+<pre><code class="language-bash">curl http://localhost:8080/api/v1/rules</code></pre>
+  You should get a JSON array that starts with <code>{"ruleId":"REQUIRED_FIELD","level":"FIELD","description":"A required value is missing"}</code>. That is the catalogue of every rule the server enforces, the same catalogue that refusals refer to.</li>
+</ol>
+<p>If you plan to edit Keystone's code, <code>./dev.sh</code> in the same folder keeps the server running while you work: it polls for changed sources every second, recompiles, and lets Spring Boot DevTools restart the application. <code>PORT=9090 ./dev.sh</code> picks another port.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>All data is in memory. Stopping the server, or a DevTools restart after a recompile, wipes every developer, game, player and match you created. That is fine for learning; keep any setup steps in a script so you can replay them.</p></div>
+
+<h2 id="build-and-run-the-jar">Build and run the jar</h2>
+<p>To run without Maven, for example on another machine, package the application and start the jar yourself. This is the one place where you must pass the three flags by hand.</p>
+<pre><code class="language-bash">cd keystone
+mvn package -DskipTests
+java --enable-preview --add-modules jdk.incubator.vector -XX:+UseCompactObjectHeaders \
+     -jar target/keystone-federated-engine-2.4.1.jar</code></pre>
+<p>Any setting can follow the jar name, for example <code>--server.port=9090</code>. Classes compiled with preview features are marked, so a JVM started without <code>--enable-preview</code> refuses to load them rather than misbehaving later.</p>
+
+<h2 id="api-documentation">Find the API documentation</h2>
+<p>Keystone describes itself. With the server running, open these in a browser:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Address</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><code>http://localhost:8080/swagger-ui/index.html</code></td><td>Swagger UI: every endpoint, grouped, with a "Try it out" button and an Authorize dialog for the credential headers.</td></tr>
+    <tr><td><code>http://localhost:8080/v3/api-docs</code></td><td>The OpenAPI 3 description as JSON, for code generators and tools such as Postman.</td></tr>
+    <tr><td><code>http://localhost:8080/api/v1/rules</code></td><td>The rule catalogue: rule ID, level and a one-line description for each rule.</td></tr>
+  </tbody>
+</table></div>
+<p>For a guided tour of the endpoints by user role, read the <a href="/site/keystone/api/">API overview</a>.</p>
+
+<h2 id="connect-the-live-demo">Connect the live demo</h2>
+<p>The <a href="/site/keystone/demo/">live demo</a> is a page on this website that tells a six-chapter story by sending real requests from your browser to the Keystone server on <code>localhost:8080</code>. Nothing runs on a remote server; your browser is the client and your laptop is the platform.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/run-keystone-locally-browser-to-localhost.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/run-keystone-locally-browser-to-localhost.svg" alt="The demo page on fedjvm.github.io sends API calls from the browser to Keystone on localhost:8080, which allows listed origins; Safari blocks the calls" width="960" height="430" loading="lazy" decoding="async"></a>
+  <figcaption>The page and the server never meet on the internet; your browser carries every request between them.</figcaption>
+</figure>
+<p>For that to work, Keystone must allow cross-origin requests from the page's address. The allowed origins come from the <code>keystone.site.allowed-origins</code> property. Its default list is <code>https://FedJVM.github.io</code>, <code>http://localhost:[*]</code> and <code>http://127.0.0.1:[*]</code>, where <code>[*]</code> means any port. If you host a copy of the site elsewhere, override it:</p>
+<pre><code class="language-bash">mvn spring-boot:run -Dspring-boot.run.arguments="--keystone.site.allowed-origins=https://docs.example.org,http://localhost:[*]"</code></pre>
+<p>Setting the property replaces the default list, so include every origin you still need. A bare <code>*</code> is refused at start-up on purpose.</p>
+<div class="callout callout-warning"><p class="callout-title">Browser support</p><p>A public HTTPS page talking to a server on your own machine is something browsers treat with care. <strong>Chrome and Edge</strong> may ask your permission for the site to reach devices on your local network; allow it, and Keystone answers the browser's private-network check. <strong>Firefox</strong> also works; if it shows a similar prompt, allow it in the same way. <strong>Safari</strong> blocks requests to <code>http://localhost</code> from an <code>https</code> page, so the demo cannot reach your server there. Use Chrome, Edge or Firefox.</p></div>
+<p>The demo looks for the server on port 8080, so keep that port for lesson 8.</p>
+<p>When the connection works, the demo's first chapter runs against your server and its activity feed fills with real requests and responses.</p>
+<figure class="figure"><a class="figure-frame" href="/site/media/demo/demo-studio.jpg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/media/demo/demo-studio.jpg" alt="The Keystone live demo connected to a local server, with the studio chapter's approved rulebook and the activity feed of real requests" width="1440" height="900" loading="lazy" decoding="async"></a>
+  <figcaption>The demo connected to Keystone on localhost:8080, running chapter 1.</figcaption>
+</figure>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
+  <tbody>
+    <tr><td><code>Port 8080 was already in use</code></td><td>Another program holds the port. Stop it, or start Keystone elsewhere with <code>mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=9090</code> or <code>--server.port=9090</code> after the jar name. Remember the demo expects 8080.</td></tr>
+    <tr><td><code>release version 27 not supported</code></td><td>Maven runs on an older JDK. Set <code>JAVA_HOME</code> to JDK 27 and check <code>mvn -v</code> again.</td></tr>
+    <tr><td><code>UnsupportedClassVersionError</code></td><td>You started the jar with an older <code>java</code>. Use the JDK 27 binary.</td></tr>
+    <tr><td>Preview features are not enabled</td><td>You ran the jar without <code>--enable-preview</code>. Add all three flags before <code>-jar</code>.</td></tr>
+    <tr><td><code>Module jdk.incubator.vector not found</code></td><td>Add <code>--add-modules jdk.incubator.vector</code>.</td></tr>
+    <tr><td>Start-up fails naming a <code>keystone.*</code> setting</td><td>Every setting is validated when the server starts. The message names the setting and the allowed range; fix the value you overrode.</td></tr>
+    <tr><td>The demo says it cannot reach the server</td><td>Check the server is running on 8080, that you allowed local network access in Chrome or Edge, and that you are not using Safari.</td></tr>
+  </tbody>
+</table></div>
+<p>When the demo cannot reach the server, it says so in a banner at the top of the page instead of failing quietly. If you see it, work through the last row of the table above.</p>
+<figure class="figure"><a class="figure-frame" href="/site/media/demo/demo-offline.jpg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/media/demo/demo-offline.jpg" alt="The Keystone live demo's offline banner, explaining that no Keystone server answered on localhost:8080 and how to start one" width="1440" height="900" loading="lazy" decoding="async"></a>
+  <figcaption>The banner the demo shows when nothing answers on localhost:8080.</figcaption>
+</figure>
+<div class="callout callout-warning"><p class="callout-title">Before anyone else connects</p><p>The settings file ships with a development signing secret and operator key so the server starts with no setup. Anyone who has read the source knows them. Set <code>KEYSTONE_SIGNING_SECRET</code> (at least 32 characters) and <code>KEYSTONE_OPERATOR_KEY</code> (at least 24) before exposing the server beyond your own machine.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Can I use an IDE instead of the terminal?</summary><p>Yes. Import <code>keystone/pom.xml</code> as a Maven project, set the project SDK to JDK 27 with preview features enabled, and run <code>KeystoneApplication</code> with the three JVM flags in the run configuration. Running the <code>spring-boot:run</code> Maven goal from the IDE adds the flags for you.</p></details>
+<details><summary>Do I need Docker or a database?</summary><p>No. Every storage port has an in-memory implementation and that is the default mode. The price is that all data disappears when the server stops.</p></details>
+<details><summary>Why does the live demo run in my browser instead of on a hosted server?</summary><p>It keeps the demo honest and free to host. The page on this site is only a client; every request it shows in its activity feed really goes to the Keystone process on your laptop, so you can watch the server's log at the same time.</p></details>
+<details><summary>Which JDK distribution should I pick?</summary><p>Any build of Java 27 works, including the OpenJDK builds at jdk.java.net. What matters is the version number, because Keystone compiles with release 27 and uses its preview features.</p></details>
+
+      </article>
+      <section class="official-links" aria-labelledby="official-title"><h2 id="official-title">Go deeper in the official documentation</h2><ul class="official-grid"><li><a class="official-card" href="https://jdk.java.net/" rel="noopener external"><small>jdk.java.net</small><strong>JDK builds from Oracle and OpenJDK</strong><span>Download a JDK 27 build to compile and run Keystone.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/12" rel="noopener external"><small>openjdk.org</small><strong>JEP 12: Preview Features</strong><span>Why preview features need --enable-preview at compile time and run time.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/338" rel="noopener external"><small>openjdk.org</small><strong>JEP 338: Vector API (Incubator)</strong><span>The incubator module behind --add-modules jdk.incubator.vector.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/519" rel="noopener external"><small>openjdk.org</small><strong>JEP 519: Compact Object Headers</strong><span>What -XX:+UseCompactObjectHeaders changes in memory layout.</span></a></li><li><a class="official-card" href="https://docs.spring.io/spring-boot/reference/features/external-config.html" rel="noopener external"><small>docs.spring.io</small><strong>Spring Boot externalized configuration</strong><span>How to override settings such as server.port on the command line.</span></a></li><li><a class="official-card" href="https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html" rel="noopener external"><small>docs.spring.io</small><strong>Spring Framework CORS reference</strong><span>How allowed origins let the browser demo call your local server.</span></a></li></ul></section>
+      <section class="related" aria-labelledby="related-title"><h2 id="related-title">Keep reading</h2><div class="card-grid"><a class="doc-card" href="/site/keystone/tutorials/what-is-keystone/"><strong>What Keystone is</strong><span>Keystone in plain English: one game shared with many websites, fair matches, the five users U1 to U5, and the resources each single owner governs in Java.</span></a><a class="doc-card" href="/site/keystone/tutorials/follow-a-change-end-to-end/"><strong>Follow a change end to end</strong><span>Play the six-chapter Keystone demo against your local server and map each step, from release to verdict, to resources, rules, lifecycles and projections.</span></a><a class="doc-card" href="/site/articles/modern-java-feature-map/"><strong>Modern Java feature map</strong><span>A map from design goals to JDK features in a real JDK 27 project: records, sealed types, patterns, virtual threads, previews, Vector API and compact headers.</span></a></div></section>
+      <nav class="pager" aria-label="Previous and next"><a class="pager-link is-previous" href="/site/keystone/tutorials/what-is-keystone/" rel="prev"><span class="pager-direction">Previous</span><span class="pager-title">What Keystone is</span></a><a class="pager-link is-next" href="/site/keystone/tutorials/think-in-resources/" rel="next"><span class="pager-direction">Next</span><span class="pager-title">Think in resources</span></a></nav>
+    </main>
+    <aside class="toc-column"><nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#what-you-need">What you need</a></li><li><a href="#why-jdk-27">Why JDK 27 and three extra flags</a></li><li><a href="#start-the-server">Start the server with Maven</a></li><li><a href="#build-and-run-the-jar">Build and run the jar</a></li><li><a href="#api-documentation">Find the API documentation</a></li><li><a href="#connect-the-live-demo">Connect the live demo</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#faq">Questions</a></li></ul></nav></aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-about">
+        <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="28" height="28"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+        <p>Federated systems on the Java Virtual Machine. Open-source Java projects explained through their design: why each choice was made, which Java feature expresses it, and what it costs.</p>
+      </div>
+      <nav class="footer-columns" aria-label="Footer">
+        <div>
+          <h2>Keystone</h2>
+          <ul>
+            <li><a href="/site/keystone/">Overview</a></li>
+            <li><a href="/site/keystone/demo/">Live demo</a></li>
+            <li><a href="/site/keystone/tutorials/">Tutorial</a></li>
+            <li><a href="/site/keystone/api/">API overview</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            <li><a href="/site/java/">Java concepts</a></li>
+            <li><a href="/site/articles/">Design articles</a></li>
+            <li><a href="/site/articles/modern-java-feature-map/">Modern Java map</a></li>
+            <li><a href="/site/java-resources/">Official Java resources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/site/projects/">Projects</a></li>
+            <li><a href="/site/about/">About</a></li>
+            <li><a href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener">Source on GitHub</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">&copy; 2026 Abhishek Sengar. Free software under the <a href="https://github.com/FedJVM/FedJVM.github.io/blob/main/LICENSE" rel="noopener license">GPL-2.0-or-later</a> licence. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates; FedJVM is an independent project.</p>
+    </div>
+  </footer>
+</body>
+</html>

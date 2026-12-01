@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="sealed-classes-final-sealed-non-sealed-title sealed-classes-final-sealed-non-sealed-desc">
+  <title id="sealed-classes-final-sealed-non-sealed-title">The three ways a permitted subtype continues a sealed hierarchy</title>
+  <desc id="sealed-classes-final-sealed-non-sealed-desc">A sealed interface Payment permits three subtypes. Cash is a record and therefore implicitly final, ending its branch. CardPayment is sealed and permits only Debit and Credit. ExternalPayment is non-sealed, so any class anywhere may extend it.</desc>
+  <defs>
+    <linearGradient id="sealed-classes-final-sealed-non-sealed-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="sealed-classes-final-sealed-non-sealed-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="480" rx="20" fill="url(#sealed-classes-final-sealed-non-sealed-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">FINAL, SEALED OR NON-SEALED</text>
+    <rect x="270" y="76" width="420" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="480" y="106" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">sealed interface Payment</text>
+    <text x="480" y="132" fill="#c8d6e4" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">permits Cash, CardPayment, ExternalPayment</text>
+    <path d="M480,150 L480,172" fill="none" stroke="#9fb6cc" stroke-width="2"/>
+    <path d="M170,172 L790,172" fill="none" stroke="#9fb6cc" stroke-width="2"/>
+    <line x1="170" y1="172" x2="170" y2="198" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-final-sealed-non-sealed-arrow)"/>
+    <line x1="480" y1="172" x2="480" y2="198" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-final-sealed-non-sealed-arrow)"/>
+    <line x1="790" y1="172" x2="790" y2="198" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-final-sealed-non-sealed-arrow)"/>
+    <rect x="40" y="202" width="260" height="124" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="64" y="218" width="108" height="28" rx="14.0" fill="#f89820"/>
+    <text x="118.0" y="236.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">final</text>
+    <text x="64" y="270" fill="#ffffff" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">record Cash()</text>
+    <text x="64" y="292" fill="#c8d6e4" font-size="14">records are implicitly</text>
+    <text x="64" y="311" fill="#c8d6e4" font-size="14">final: the branch ends</text>
+    <rect x="350" y="202" width="260" height="124" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="374" y="218" width="108" height="28" rx="14.0" fill="#f89820"/>
+    <text x="428.0" y="236.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">sealed</text>
+    <text x="374" y="270" fill="#ffffff" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">sealed interface CardPayment</text>
+    <text x="374" y="292" fill="#c8d6e4" font-size="14">permits Debit, Credit:</text>
+    <text x="374" y="311" fill="#c8d6e4" font-size="14">its own closed list</text>
+    <rect x="660" y="202" width="260" height="124" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="684" y="218" width="108" height="28" rx="14.0" fill="#f89820"/>
+    <text x="738.0" y="236.68" fill="#1d0e00" font-size="13" font-weight="700" text-anchor="middle">non-sealed</text>
+    <text x="684" y="270" fill="#ffffff" font-size="13" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">non-sealed class</text>
+    <text x="684" y="292" fill="#c8d6e4" font-size="14">ExternalPayment: open</text>
+    <text x="684" y="311" fill="#c8d6e4" font-size="14">again to any subclass</text>
+    <text x="170" y="366" fill="#9fb6cc" font-size="14" text-anchor="middle">no subtypes</text>
+    <line x1="420" y1="328" x2="420" y2="352" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-final-sealed-non-sealed-arrow)"/>
+    <line x1="540" y1="328" x2="540" y2="352" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-final-sealed-non-sealed-arrow)"/>
+    <rect x="350" y="356" width="120" height="52" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="410" y="388" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">record Debit</text>
+    <rect x="490" y="356" width="120" height="52" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="550" y="388" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">record Credit</text>
+    <line x1="790" y1="328" x2="790" y2="352" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#sealed-classes-final-sealed-non-sealed-arrow)"/>
+    <rect x="660" y="356" width="260" height="52" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <text x="790" y="388" fill="#c8d6e4" font-size="14" text-anchor="middle">any class, any package</text>
+    <text x="40" y="446" fill="#9fb6cc" font-size="14">Only direct subtypes are listed. A switch over Payment covers ExternalPayment with one case for the</text>
+    <text x="40" y="466" fill="#9fb6cc" font-size="14">whole open branch, because the compiler cannot know its subclasses.</text>
+  </g>
+</svg>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make Illegal States Unrepresentable in Java | FedJVM</title>
+  <meta name="description" content="Enforce Java constraints at field, aggregate and lifecycle level with records, compact constructors and sealed types, and lift raw input into them at the edge.">
+  <meta name="keywords" content="make illegal states unrepresentable java, java records validation, compact constructor validation, sealed interfaces state machine, parse don&#x27;t validate java, java domain invariants">
+  <meta name="author" content="Abhishek Sengar">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e2a47">
+  <link rel="canonical" href="https://FedJVM.github.io/site/articles/make-illegal-states-unrepresentable/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FedJVM">
+  <meta property="og:title" content="Make Illegal States Unrepresentable in Java | FedJVM">
+  <meta property="og:description" content="Enforce Java constraints at field, aggregate and lifecycle level with records, compact constructors and sealed types, and lift raw input into them at the edge.">
+  <meta property="og:url" content="https://FedJVM.github.io/site/articles/make-illegal-states-unrepresentable/">
+  <meta property="og:image" content="https://FedJVM.github.io/site/previews/articles-make-illegal-states-unrepresentable.jpg">
+  <meta property="og:image:secure_url" content="https://FedJVM.github.io/site/previews/articles-make-illegal-states-unrepresentable.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Make illegal states unrepresentable">
+  <meta property="og:locale" content="en_US">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:modified_time" content="2026-12-01">
+  <meta property="article:author" content="Abhishek Sengar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Make Illegal States Unrepresentable in Java | FedJVM">
+  <meta name="twitter:description" content="Enforce Java constraints at field, aggregate and lifecycle level with records, compact constructors and sealed types, and lift raw input into them at the edge.">
+  <meta name="twitter:image" content="https://FedJVM.github.io/site/previews/articles-make-illegal-states-unrepresentable.jpg">
+  <meta name="twitter:image:alt" content="Make illegal states unrepresentable">
+  <link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="search-index" href="/site/search-index.json">
+  <link rel="stylesheet" href="/site/assets/brand.css">
+  <link rel="stylesheet" href="/site/assets/site.css">
+
+  <script src="/site/assets/site.js" defer></script>
+  <script src="/site/assets/code-highlight.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://FedJVM.github.io/#website",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "description": "FedJVM: Federated systems on the Java Virtual Machine",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://FedJVM.github.io/#organization",
+      "name": "FedJVM",
+      "url": "https://FedJVM.github.io/",
+      "logo": "https://FedJVM.github.io/site/apple-touch-icon.png",
+      "sameAs": [
+        "https://github.com/FedJVM/FedJVM.github.io"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://FedJVM.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Articles",
+          "item": "https://FedJVM.github.io/site/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Make illegal states unrepresentable",
+          "item": "https://FedJVM.github.io/site/articles/make-illegal-states-unrepresentable/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Make illegal states unrepresentable",
+      "name": "Make Illegal States Unrepresentable in Java | FedJVM",
+      "description": "Enforce Java constraints at field, aggregate and lifecycle level with records, compact constructors and sealed types, and lift raw input into them at the edge.",
+      "url": "https://FedJVM.github.io/site/articles/make-illegal-states-unrepresentable/",
+      "mainEntityOfPage": "https://FedJVM.github.io/site/articles/make-illegal-states-unrepresentable/",
+      "image": [
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/previews/articles-make-illegal-states-unrepresentable.jpg",
+          "name": "Make illegal states unrepresentable",
+          "caption": "Enforce Java constraints at field, aggregate and lifecycle level with records, compact constructors and sealed types, and lift raw input into them at the edge.",
+          "width": 1200,
+          "height": 630
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/make-illegal-states-unrepresentable-four-constraint-levels.svg",
+          "name": "Four constraint levels with where each lives in Java, an example rule, its HTTP status and rule count: 28, 22, 12 and 6",
+          "caption": "Each level has a natural home in the type system and one HTTP status, so a new rule needs no new mapping.",
+          "width": 960,
+          "height": 548
+        },
+        {
+          "@type": "ImageObject",
+          "contentUrl": "https://FedJVM.github.io/site/diagrams/make-illegal-states-unrepresentable-lifting-raw-input.svg",
+          "name": "Raw request strings are lifted field by field, built into an intent and passed to the governor; a failed lift returns a 422",
+          "caption": "Validation happens once, on the way in; everything past the lift can trust what it holds.",
+          "width": 960,
+          "height": 420
+        }
+      ],
+      "inLanguage": "en",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "timeRequired": "PT9M",
+      "isPartOf": {
+        "@id": "https://FedJVM.github.io/#website"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Abhishek Sengar",
+        "url": "https://FedJVM.github.io/site/about/",
+        "sameAs": [
+          "https://github.com/monad-one",
+          "https://www.linkedin.com/in/abhishek-sengar"
+        ]
+      },
+      "publisher": {
+        "@id": "https://FedJVM.github.io/#organization"
+      },
+      "keywords": "make illegal states unrepresentable java, java records validation, compact constructor validation, sealed interfaces state machine, parse don't validate java, java domain invariants",
+      "about": [
+        {
+          "@type": "ComputerLanguage",
+          "name": "Java",
+          "url": "https://openjdk.org/"
+        }
+      ],
+      "proficiencyLevel": "Intermediate",
+      "citation": [
+        "https://openjdk.org/jeps/395",
+        "https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10",
+        "https://openjdk.org/jeps/409",
+        "https://openjdk.org/jeps/441"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Bean Validation (Jakarta Validation) enough?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is useful for shaping request objects, but it validates an object after construction, so an invalid instance can still exist and travel. Construction-time checks in records guarantee that every instance is valid. Many teams use both: annotations for friendly form errors, records for the domain."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why not use a status enum instead of sealed types?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An enum tells you the stage but not what is legal in it, and every stage shares the same fields, many of them null. Sealed records give each stage its own fields and methods, and the compiler checks that switches cover every stage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does creating many small records hurt performance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Small, short-lived objects are cheap on modern JVMs, and escape analysis often removes them entirely. Measure before worrying; in Keystone the hot path is the tick loop, and its checks are dominated by geometry, not allocation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does the HTTP status code come from?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From the rule's level. Keystone maps field and aggregate failures to 422, lifecycle failures to 409, and authorization failures to 401 or 403, all in one switch over the level enum, so a new rule never needs its own mapping."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="layout-doc" data-section="articles">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="30" height="30"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+      <nav class="site-nav" aria-label="Main"><a class="is-secondary" href="/site/projects/">Projects</a><a href="/site/keystone/">Keystone</a><a class="is-secondary" href="/site/keystone/tutorials/">Tutorial</a><a href="/site/keystone/demo/" aria-label="Live demo"><span class="nav-live-dot" aria-hidden="true"></span><span class="nav-label-full">Live demo</span><span class="nav-label-short">Demo</span></a><a class="nav-group-start" href="/site/java/">Java</a><a href="/site/articles/" aria-current="true">Articles</a><a class="nav-about" href="/site/about/">About</a></nav>
+      <div class="header-actions">
+        <a class="header-about" href="/site/about/">About</a>
+        <button class="header-button search-button" type="button" aria-haspopup="dialog" aria-label="Search the site" title="Search (/)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+          <span class="search-button-label">Search</span><kbd>/</kbd>
+        </button>
+        <button class="header-button theme-button" type="button" aria-label="Switch between light and dark theme" title="Light or dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+        <a class="header-button header-github" href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener" aria-label="FedJVM on GitHub" title="FedJVM on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="search-dialog" aria-label="Search the site">
+    <form class="search-form" method="dialog" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+      <input class="search-input" type="search" placeholder="Search articles, tutorials and projects" autocomplete="off" spellcheck="false" aria-label="Search articles, tutorials and projects" aria-controls="search-results">
+      <button class="search-close" type="submit" aria-label="Close search">Esc</button>
+    </form>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+    <p class="search-hint">Try <em>sealed</em>, <em>records</em>, <em>virtual threads</em> or <em>projection</em>.</p>
+  </dialog>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Sections"><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/java/">Java concepts</a><span class="nav-group-count">8</span></h2></div><div class="nav-group is-current"><h2 class="nav-group-title"><a href="/site/articles/">Design articles</a><span class="nav-group-count">11</span></h2><ol><li><a href="/site/articles/data-is-the-subject/">Data is the subject</a></li><li><a href="/site/articles/make-illegal-states-unrepresentable/" aria-current="page">Make illegal states unrepresentable</a></li><li><a href="/site/articles/typed-identity/">Typed identity</a></li><li><a href="/site/articles/rejections-are-data/">Rejections are data</a></li><li><a href="/site/articles/capabilities-and-the-audit-log/">Capabilities and the audit log</a></li><li><a href="/site/articles/sharing-by-projection/">Sharing by projection</a></li><li><a href="/site/articles/the-server-is-the-referee/">The server is the referee</a></li><li><a href="/site/articles/rules-are-data/">Rules are data</a></li><li><a href="/site/articles/ports-and-in-memory-adapters/">Ports and in-memory adapters</a></li><li><a href="/site/articles/trust-across-websites/">Trust across websites</a></li><li><a href="/site/articles/modern-java-feature-map/">Modern Java feature map</a></li></ol></div><div class="nav-group is-collapsed"><h2 class="nav-group-title"><a href="/site/keystone/tutorials/">Keystone tutorial</a><span class="nav-group-count">8</span></h2></div></aside>
+    <main id="main" class="content">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/site/articles/">Articles</a></li><li aria-current="page">Make illegal states unrepresentable</li></ol></nav>
+      <p class="page-meta"><span>9 min read</span><span>Updated <time datetime="2026-12-01">1 December 2026</time></span></p>
+      <article class="prose">
+<h1>Make illegal states unrepresentable</h1>
+<p class="lead">The cheapest bug to fix is one that cannot be written down. This article shows how Java records and sealed interfaces enforce constraints at three levels (a single field, several fields together, and a resource over time) plus a fourth level for who is asking, and how to lift raw input into those types at the edge of your system.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Validate once, at construction, and let every later reader trust the value without checking again.</li>
+    <li>Level 1 constraints live in a record's compact constructor; level 2 constraints live in the constructor of the record that holds all the related fields.</li>
+    <li>Level 3 constraints become sealed state types, so a method legal only in one state accepts only that state's type.</li>
+    <li>Raw input is "lifted" into domain types at the boundary; if the lift fails, the payload never existed for the core.</li>
+    <li>A named rule catalogue turns every refusal into something a client, a test and a moderator can act on.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem with checking later</h2>
+<p>Many Java services validate input with annotations on a request object, then pass plain strings and numbers deeper into the code. Somewhere in the middle, a method receives a <code>double speed</code> and has to wonder: was this checked? Was it checked against today's limit or last year's? The same question gets asked in five places, answered in three, and forgotten in two.</p>
+<p>Keystone takes the opposite position, stated in its design notes as claim P2: a value that violates a constraint must be unrepresentable, not merely rejected later. If an object exists, it is valid. Nothing downstream needs to check again.</p>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>A coin slot does not let a button in and complain at the end; the wrong shape just does not fit. A well-designed type works like that slot. A movement that is faster than the game allows, a negative amount of money, a website address with a wildcard in it: none of these can be turned into the objects the server works with.</p>
+</div>
+
+<h2 id="level-1-fields">Level 1: a single field</h2>
+<p>The smallest constraint concerns one value on its own: an amount is never negative, an identifier has a safe format, a version is <code>MAJOR.MINOR.PATCH</code>. The Java tool is a record with a <strong>compact constructor</strong>, a constructor without a parameter list that runs before the fields are assigned. If it throws, no instance is created.</p>
+<pre><code class="language-java">public record SemVer(int major, int minor, int patch) {
+    public SemVer {
+        Constraints.require(major &gt;= 0 &amp;&amp; minor &gt;= 0 &amp;&amp; patch &gt;= 0,
+            RuleId.SEMVER_FORMAT, () -&gt; "version parts must be non-negative");
+    }
+}</code></pre>
+<p>This is a simplified version of Keystone's version type. Two details matter. First, the failure names a rule, <code>SEMVER_FORMAT</code>, from a single enum. Second, the message is a <code>Supplier</code>, so the string is only built when the check fails. That matters inside a 64 Hz game loop where most checks pass.</p>
+<p>Compact constructors can also <em>normalise</em> as well as reject. Keystone's partner origin type requires the <code>https</code> scheme, refuses wildcard hosts, credentials, queries and paths, and then reassigns the field to a canonical lowercase form. Two origins that differ only in letter case become equal records, so comparisons later are trivial.</p>
+
+<h2 id="level-2-aggregates">Level 2: several fields at once</h2>
+<p>Some rules only make sense across fields. Damage must not exceed maximum health. A shot must refer to a tick inside the lag-compensation window, and its ray must actually cross the target's historical hitbox without passing through a wall. Total rewards in a settled match must equal what the ruleset grants for the recorded outcome.</p>
+<p>The rule of thumb: put an aggregate invariant in the constructor of the smallest record that holds <em>all</em> of the fields involved. Keystone's hit claim record holds the attacker, target, both ticks, the rewind window, the target hitbox, the shot ray and the obstacles, and its constructor checks the window, the geometry and the occlusion together. A hit claim that exists is a hit the server agrees happened.</p>
+<p>The settled-match record does the same for money. Its constructor recomputes the rewards from the outcome and the ruleset and refuses to exist if the map it was given differs. That one check closed a real gap the design notes describe: earlier, whoever called "conclude match" could choose how much currency was minted.</p>
+
+<div class="callout callout-design">
+  <p class="callout-title">Design rule R3</p>
+  <p>Raw input never reaches a mutator. Every external payload is first lifted into a validated domain type at the boundary (socket, HTTP, event consumer). If the lift fails, the payload never existed.</p>
+</div>
+
+<h2 id="level-3-lifecycle">Level 3: the resource over time</h2>
+<p>The third level is about history. A match moves from forming a lobby to an active simulation, and then either to a quarantined void or to settled. Once settled, it must never accept another move. A ruleset goes from draft to approved to bound to a release, and a bound ruleset is immutable.</p>
+<ul class="state-chain"><li>LobbyForming</li><li>ActiveSimulation</li><li>Settled</li></ul>
+<p>A status enum on one big class can describe these stages, but it cannot stop you from calling <code>advanceTick</code> on a settled match. Sealed interfaces can. Each stage is its own record, carrying only the fields that exist in that stage, and the transitions are methods on the stage where they are legal.</p>
+<p>For contrast, here is the shape sealed types replace: one class, a status field, fields that only matter in some states, and a guard someone has to remember in every method.</p>
+<pre><code class="language-java">class Match {
+    MatchStatus status;
+    ServerTick tick;
+    Map&lt;PlayerId, LedgerUnits&gt; rewards;
+
+    void advanceTick(List&lt;Intent&gt; intents) {
+        if (status != MatchStatus.ACTIVE) {
+            throw new IllegalStateException("match is not active");
+        }
+    }
+}</code></pre>
+<pre><code class="language-java">public sealed interface MatchSession permits LobbyForming, ActiveSimulation, Settled {
+    MatchId matchId();
+}
+
+record LobbyForming(MatchId matchId, Roster roster) implements MatchSession {
+    ActiveSimulation lockRosterAndSeed(long seed) { ... }
+}
+
+record ActiveSimulation(MatchId matchId, ServerTick tick, Entities entities) implements MatchSession {
+    ActiveSimulation advanceTick(List&lt;ValidatedPlayerIntent&gt; intents) { ... }
+    Settled conclude() { ... }
+}</code></pre>
+<p>This sketch is simplified from Keystone's match resource. There is no <code>advanceTick</code> on <code>Settled</code>, so the illegal call does not compile. Code that receives a generic session must <code>switch</code> over it, and because the hierarchy is sealed, the compiler checks that every stage is handled. Add a fifth stage and every switch without a <code>default</code> stops compiling until someone decides what that stage means. The <a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">lifecycles with sealed types</a> tutorial goes further with this pattern.</p>
+
+<h2 id="authorization-level">A fourth level: who is asking</h2>
+<p>Keystone's rule catalogue has a fourth level that the original philosophy did not name: <strong>authorization</strong>. It asks not "is this value valid?" but "is this caller allowed to ask?". A missing credential, an expired session, a partner acting on another partner's settings or a request from the wrong origin are all authorization failures. They use the same machinery, a named rule and a level, so they flow through the same error handling and the same evidence trail.</p>
+<p>The catalogue is a single enum with 68 rules today: 28 field rules, 22 aggregate rules, 12 lifecycle rules and 6 authorization rules. Because it is data, the server publishes it at <code>GET /api/v1/rules</code>, and clients can translate rule names into their own language without scraping messages.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/make-illegal-states-unrepresentable-four-constraint-levels.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/make-illegal-states-unrepresentable-four-constraint-levels.svg" alt="Four constraint levels with where each lives in Java, an example rule, its HTTP status and rule count: 28, 22, 12 and 6" width="960" height="548" loading="lazy" decoding="async"></a>
+  <figcaption>Each level has a natural home in the type system and one HTTP status, so a new rule needs no new mapping.</figcaption>
+</figure>
+
+<h2 id="lifting-at-the-boundary">Lifting raw input at the boundary</h2>
+<p>If domain types refuse bad values, something has to build them from the raw strings and numbers that arrive over HTTP or a WebSocket. Keystone calls this <strong>lifting</strong>. Request records stay deliberately raw: plain strings, boxed numbers that may be null. Each offers small methods that lift one field into its domain type.</p>
+<pre><code class="language-java">public record PartnerRegistrationRequest(String partnerName, String origin, String webhookUri) {
+    public DisplayName liftPartnerName() {
+        return new DisplayName(partnerName);
+    }
+
+    public PartnerOriginDomain liftOrigin() {
+        return PartnerOriginDomain.of(origin);
+    }
+}</code></pre>
+<p>The controller calls the lift methods and passes only domain types to the governor. Game input works the same way: a raw intent frame from the socket is lifted, together with the caller's session and the match ruleset, into a validated intent whose movement already respects that ruleset's speed limit. The governor never sees the raw frame.</p>
+<figure class="figure"><a class="figure-frame" href="/site/diagrams/make-illegal-states-unrepresentable-lifting-raw-input.svg" target="_blank" rel="noopener" title="Open the full-size image"><img src="/site/diagrams/make-illegal-states-unrepresentable-lifting-raw-input.svg" alt="Raw request strings are lifted field by field, built into an intent and passed to the governor; a failed lift returns a 422" width="960" height="420" loading="lazy" decoding="async"></a>
+  <figcaption>Validation happens once, on the way in; everything past the lift can trust what it holds.</figcaption>
+</figure>
+<ol class="steps">
+  <li>Keep transport records raw and dumb, so JSON binding never fails in confusing ways.</li>
+  <li>Lift each field with a constructor or factory that throws a named rule on failure.</li>
+  <li>Build the intent record from lifted parts; its own constructor checks cross-field rules.</li>
+  <li>Pass only the intent to the owning component. Never pass the request.</li>
+</ol>
+
+<h2 id="trade-offs">Trade-offs and limits</h2>
+<div class="callout callout-warning">
+  <p class="callout-title">Trade-off</p>
+  <p>Constructors that throw are the simplest way to make a record refuse to exist, but they mean validation uses exceptions. Keystone keeps them cheap by building its violation exception without a stack trace, and converts them into typed outcomes at the edges. If you prefer no exceptions at all, a static factory returning a result type works too, at the cost of a public constructor that can still be called directly.</p>
+</div>
+<p>Records expose every component through an accessor, so a record cannot hide a field. Arrays inside records are mutable and break equality; Keystone's design audit flagged exactly that for an embedding and a byte payload, and the fix was small wrapper types that copy defensively. Some rules depend on context the value does not have, such as a speed limit that comes from a per-game ruleset; the answer is to pass that context into the constructor, as Keystone passes a movement budget, rather than to give up on construction-time checks.</p>
+<p>Finally, the type system cannot express everything. It can say a version is well-formed, but "strictly greater than every previous release" needs the release history, so it is checked by the owning governor at mutation time. That is still a level 2 rule with a name, just enforced one step later.</p>
+
+<h2 id="apply-it">Applying it to your code</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Do</h3><ul>
+    <li>Wrap each meaningful primitive in a record that checks itself.</li>
+    <li>Put cross-field rules in the record that owns all the fields.</li>
+    <li>Model lifecycle stages as sealed records with stage-specific methods.</li>
+    <li>Name every rule and give it a level.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid</h3><ul>
+    <li>Passing request DTOs past the controller.</li>
+    <li>A <code>status</code> enum plus nullable fields that "only matter in some states".</li>
+    <li>Re-validating the same value in several layers "just in case".</li>
+    <li>Error messages as the only record of which rule failed.</li>
+  </ul></div>
+</div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is Bean Validation (Jakarta Validation) enough?</summary><p>It is useful for shaping request objects, but it validates an object after construction, so an invalid instance can still exist and travel. Construction-time checks in records guarantee that every instance is valid. Many teams use both: annotations for friendly form errors, records for the domain.</p></details>
+<details><summary>Why not use a status enum instead of sealed types?</summary><p>An enum tells you the stage but not what is legal in it, and every stage shares the same fields, many of them null. Sealed records give each stage its own fields and methods, and the compiler checks that switches cover every stage.</p></details>
+<details><summary>Does creating many small records hurt performance?</summary><p>Small, short-lived objects are cheap on modern JVMs, and escape analysis often removes them entirely. Measure before worrying; in Keystone the hot path is the tick loop, and its checks are dominated by geometry, not allocation.</p></details>
+<details><summary>Where does the HTTP status code come from?</summary><p>From the rule's level. Keystone maps field and aggregate failures to 422, lifecycle failures to 409, and authorization failures to 401 or 403, all in one switch over the level enum, so a new rule never needs its own mapping.</p></details>
+
+      </article>
+      <section class="official-links" aria-labelledby="official-title"><h2 id="official-title">Go deeper in the official documentation</h2><ul class="official-grid"><li><a class="official-card" href="https://openjdk.org/jeps/395" rel="noopener external"><small>openjdk.org</small><strong>JEP 395: Records</strong><span>Defines records and compact canonical constructors used for field-level checks.</span></a></li><li><a class="official-card" href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10" rel="noopener external"><small>docs.oracle.com</small><strong>JLS 8.10: Record Classes</strong><span>The exact language rules for record components and compact constructors.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/409" rel="noopener external"><small>openjdk.org</small><strong>JEP 409: Sealed Classes</strong><span>The feature behind lifecycle stages as distinct types.</span></a></li><li><a class="official-card" href="https://openjdk.org/jeps/441" rel="noopener external"><small>openjdk.org</small><strong>JEP 441: Pattern Matching for switch</strong><span>How the compiler checks that every lifecycle stage is handled.</span></a></li></ul></section>
+      <section class="related" aria-labelledby="related-title"><h2 id="related-title">Keep reading</h2><div class="card-grid"><a class="doc-card" href="/site/articles/typed-identity/"><strong>Typed identity</strong><span>Why each identifier deserves its own Java type: single-field records for IDs, parsing at the edge, flattening in views, and keeping boilerplate and cost low.</span></a><a class="doc-card" href="/site/articles/rejections-are-data/"><strong>Rejections are data</strong><span>Treat a rejected request as a typed fact: rule id, level, actor and time. Exceptions vs sealed results in Java, exhaustive switch, and RFC 9457 problem details.</span></a><a class="doc-card" href="/site/keystone/tutorials/constraints-as-types/"><strong>Constraints as types</strong><span>Turn rules into Java types: validate a field in a record compact constructor, use typed IDs, check an aggregate rule, and lift raw input at the boundary.</span></a></div></section>
+      <nav class="pager" aria-label="Previous and next"><a class="pager-link is-previous" href="/site/articles/data-is-the-subject/" rel="prev"><span class="pager-direction">Previous</span><span class="pager-title">Data is the subject</span></a><a class="pager-link is-next" href="/site/articles/typed-identity/" rel="next"><span class="pager-direction">Next</span><span class="pager-title">Typed identity</span></a></nav>
+    </main>
+    <aside class="toc-column"><nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#the-problem">The problem with checking later</a></li><li><a href="#level-1-fields">Level 1: a single field</a></li><li><a href="#level-2-aggregates">Level 2: several fields at once</a></li><li><a href="#level-3-lifecycle">Level 3: the resource over time</a></li><li><a href="#authorization-level">A fourth level: who is asking</a></li><li><a href="#lifting-at-the-boundary">Lifting raw input at the boundary</a></li><li><a href="#trade-offs">Trade-offs and limits</a></li><li><a href="#apply-it">Applying it to your code</a></li><li><a href="#faq">Questions</a></li></ul></nav></aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-about">
+        <a class="logo" href="/" aria-label="FedJVM home"><img class="logo-mark" src="/site/logo-mark.svg" alt="" width="28" height="28"><span class="logo-word">Fed<span class="logo-jvm">JVM</span></span></a>
+        <p>Federated systems on the Java Virtual Machine. Open-source Java projects explained through their design: why each choice was made, which Java feature expresses it, and what it costs.</p>
+      </div>
+      <nav class="footer-columns" aria-label="Footer">
+        <div>
+          <h2>Keystone</h2>
+          <ul>
+            <li><a href="/site/keystone/">Overview</a></li>
+            <li><a href="/site/keystone/demo/">Live demo</a></li>
+            <li><a href="/site/keystone/tutorials/">Tutorial</a></li>
+            <li><a href="/site/keystone/api/">API overview</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            <li><a href="/site/java/">Java concepts</a></li>
+            <li><a href="/site/articles/">Design articles</a></li>
+            <li><a href="/site/articles/modern-java-feature-map/">Modern Java map</a></li>
+            <li><a href="/site/java-resources/">Official Java resources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Site</h2>
+          <ul>
+            <li><a href="/site/projects/">Projects</a></li>
+            <li><a href="/site/about/">About</a></li>
+            <li><a href="https://github.com/FedJVM/FedJVM.github.io" rel="noopener">Source on GitHub</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">&copy; 2026 Abhishek Sengar. Free software under the <a href="https://github.com/FedJVM/FedJVM.github.io/blob/main/LICENSE" rel="noopener license">GPL-2.0-or-later</a> licence. Java and OpenJDK are trademarks or registered trademarks of Oracle and/or its affiliates; FedJVM is an independent project.</p>
+    </div>
+  </footer>
+</body>
+</html>

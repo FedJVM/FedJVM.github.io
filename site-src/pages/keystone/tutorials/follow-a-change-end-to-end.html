@@ -1,0 +1,118 @@
+<h1>Follow a change end to end with the live demo</h1>
+<p class="lead">You have designed resources, typed constraints, sealed lifecycles, a single write path and per-consumer projections. In this final lesson you watch all five ideas work together inside Keystone, by playing through the six chapters of the live demo against your own local server and mapping each step to the concept behind it and the endpoint that carries it.</p>
+
+<div class="takeaways">
+  <h2>In this lesson you will</h2>
+  <ul>
+    <li>Connect the browser-based live demo to the Keystone server on your machine.</li>
+    <li>Follow one story through six chapters: a release, a partner, two players, a match, a cheat and a verdict.</li>
+    <li>Recognise lifting, named rules, sealed lifecycles, capabilities, transitions and projections in real requests.</li>
+    <li>Map every step to the endpoints in the API overview.</li>
+  </ul>
+</div>
+
+<h2 id="before-you-start">Before you start</h2>
+<ol class="steps">
+  <li>Start Keystone as in <a href="/site/keystone/tutorials/run-keystone-locally/">lesson 2</a> and check that <code>curl http://localhost:8080/api/v1/rules</code> answers. Keep it on port 8080.</li>
+  <li>Open the <a href="/site/keystone/demo/">live demo</a> in Chrome, Edge or Firefox. If the browser asks whether this site may reach devices on your local network, allow it. Safari blocks requests from an <code>https</code> page to <code>http://localhost</code>, so it cannot run the demo.</li>
+  <li>Keep the demo's activity feed in view. Every button sends real HTTP requests, and the feed shows the method, path, credential, status code and response for each one. That feed is what this lesson reads.</li>
+</ol>
+<p>The cast is fixed: <strong>Nebula Studio</strong> (U1, game developer), <strong>Arcade Hub</strong> (U4, partner website), <strong>Priya</strong> (U2, plays on the studio's own site), <strong>Sam</strong> (U3, plays on Arcade Hub) and <strong>Morgan</strong> (U5, Keystone moderator). Everything lives in memory, so restarting the server gives you a clean stage.</p>
+<figure class="figure">
+  <img src="/site/diagrams/follow-a-change-end-to-end-six-chapters.svg" alt="The six chapters of the Keystone live demo, from Nebula Studio shipping a release to Morgan's verdict, with the cast, states and concept of each" width="960" height="520" loading="lazy" decoding="async">
+  <figcaption>One story, six chapters: each one exercises a different lesson of this series.</figcaption>
+</figure>
+
+<h2 id="chapter-1-studio">Chapter 1: a studio ships a game</h2>
+<p>Nebula Studio signs up, registers its game <em>Cyber Arena</em>, and drafts and approves a ruleset: top speed, health, damage, cooldown, magazine size, perception range and rewards. Then it uploads version 2.4.1 with three files, two of them in the lite tier, and moves the release through <strong>staged</strong>, <strong>signed</strong> and <strong>live</strong>.</p>
+<ul class="state-chain"><li>Staged</li><li>Published</li><li>FederatedLive</li></ul>
+<p>What to notice:</p>
+<ul>
+  <li><strong>Rules are resources.</strong> The ruleset is data with its own lifecycle, Draft then Approved, and becomes Bound once a release uses it. That is rule R9 and the catalog thinking from <a href="/site/keystone/tutorials/think-in-resources/">lesson 3</a>.</li>
+  <li><strong>Constraints as types.</strong> The version is lifted into a semantic version; each file gets a SHA-256 digest and a <code>sha384-</code> integrity hash; the lite set must be a dependency-complete subset under 2 MB. Those are the field and aggregate rules of <a href="/site/keystone/tutorials/constraints-as-types/">lesson 4</a>.</li>
+  <li><strong>A sealed lifecycle.</strong> Sign and go-live are separate calls because they are separate transitions, exactly the <code>ReleaseState</code> you built in <a href="/site/keystone/tutorials/lifecycles-with-sealed-types/">lesson 5</a>.</li>
+  <li><strong>A capability.</strong> Every call carries the studio's <code>X-Developer-Key</code>, which becomes a developer capability that must own the game.</li>
+</ul>
+<figure class="figure">
+  <img src="/site/media/demo/demo-studio.jpg" alt="Chapter 1 of the Keystone live demo: Nebula Studio's approved rulebook with speed, health, magazine and rewards, beside the feed of real requests" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>Chapter 1: the approved rulebook the server will enforce, with each step backed by a request in the activity feed.</figcaption>
+</figure>
+
+<h2 id="chapter-2-partner">Chapter 2: a partner website joins</h2>
+<p>Arcade Hub applies with its web address, <code>https://arcade-hub.example</code>. Keystone returns a partner key once and stores only its fingerprint. The partner starts in <strong>Pending</strong>, and the demo invites you to restyle the game anyway: the server refuses with <code>PARTNER_STATE</code>, a lifecycle rule, as HTTP 409. Nothing changes.</p>
+<p>Morgan approves the application with the operator key, moving the partner to <strong>Active</strong>, and Arcade Hub opens a live update stream (server-sent events). Now the restyle succeeds: a colour and a gravity multiplier. The platform accepts gravity between 0.25 and 4; drag past 4 and <code>RULE_MODIFIER_RANGE</code> refuses it. When a match starts, the value is clamped again into the studio's own range of 0.5 to 2, so the studio keeps the last word. Finally the studio ships the next patch, and the notice arrives on Arcade Hub's stream with no polling.</p>
+<figure class="figure">
+  <img src="/site/media/demo/demo-partner.jpg" alt="Chapter 2 of the Keystone live demo: the partner website Arcade Hub joins the platform and brands the game in its own style" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>Chapter 2: Arcade Hub brands the game within the limits the platform and the studio allow.</figcaption>
+</figure>
+<p>What to notice: one owner per resource. The release governor never writes to the partner's record; it announces the release, and the federation governor updates its own data and pushes the notice. That is the event-based boundary you drew in lesson 3.</p>
+
+<h2 id="chapter-3-players">Chapter 3: two players get ready</h2>
+<p>Priya creates an account on the studio's site and receives a session token. Sam is already logged in on Arcade Hub, so Arcade Hub asks Keystone for an embed session on Sam's behalf: a guest pass bound to Arcade Hub's origin. Copy it to another website and Keystone refuses it with <code>ORIGIN_MISMATCH</code>.</p>
+<p>Both browsers then fetch a boot manifest, Priya the FULL tier and Sam the LITE tier with Arcade Hub's theme merged in, download each file through a signed link and compare its SHA-384 hash with the manifest. Finally both press Find match; each gets a matchmaking ticket, and Keystone pairs tickets for the same game, version and region with similar skill ratings.</p>
+<p>What to notice: <strong>projections</strong> from <a href="/site/keystone/tutorials/share-through-projections/">lesson 7</a>. The boot manifest is a computed view, different per tier and per partner, built only for a live release. Neither player ever sees the release record itself.</p>
+
+<h2 id="chapter-4-match">Chapter 4: play the match</h2>
+<p>You play as Priya; a small autopilot plays Sam. Your browser does not send "I moved" or "I hit", only wishes: a movement delta, an aim, whether to fire and the tick you were looking at. The server lifts each frame into a validated intent, queues it, and applies it on its own clock at 64 ticks per second. With the default ruleset each hit does 25 damage against 100 health, so four hits win.</p>
+<p>Walk Priya away from Sam and Sam disappears from her screen. That is the player's projection: opponents beyond the 80-unit perception range are not in the data the browser receives. When one player is left, the match moves from <strong>ActiveSimulation</strong> to <strong>Settled</strong>, and the economy ledger pays the ruleset's rewards, 50 for playing, 100 per knockout and 150 for winning, exactly once (<code>MATCH_SETTLED_ONCE</code>). Arcade Hub is credited a 15% royalty on what Sam earned.</p>
+<figure class="figure">
+  <img src="/site/media/demo/demo-match.jpg" alt="Chapter 4 of the Keystone live demo: the live arena match between Priya and Sam, played against the local Keystone server" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>Chapter 4: the arena as Priya's projection shows it, drawn from what the server allows her to see.</figcaption>
+</figure>
+<p>What to notice: the server computes the rewards from the recorded outcome. No caller chooses an amount, and a settlement method that accepts only a <code>Settled</code> match means a voided match can never pay.</p>
+
+<h2 id="chapter-5-cheat">Chapter 5: try to cheat</h2>
+<p>A fresh match starts, and four buttons send what a hacked client might send:</p>
+<table>
+  <thead><tr><th>Cheat</th><th>Rule that refuses it</th><th>Level</th></tr></thead>
+  <tbody>
+    <tr><td>Teleport 950 units in one move</td><td><code>MOVEMENT_SPEED_LIMIT</code></td><td>FIELD</td></tr>
+    <tr><td>Shoot from about two seconds ago</td><td><code>REWIND_WINDOW</code> (the window is 16 ticks, a quarter of a second)</td><td>AGGREGATE</td></tr>
+    <tr><td>Claim a hit while aiming away</td><td><code>SHOT_GEOMETRY</code>, checked against the target's historical hitbox</td><td>AGGREGATE</td></tr>
+    <tr><td>Fire six shots at once</td><td><code>WEAPON_COOLDOWN</code></td><td>AGGREGATE</td></tr>
+  </tbody>
+</table>
+<p>Each refusal names its rule and leaves the match untouched. It is also published as a rejection fact that the anti-cheat governor counts. At five strikes, the default, the match moves to <strong>QuarantinedVoid</strong>: frozen, unpaid and kept as evidence, and a verdict case opens in the <strong>Quarantined</strong> stage. This is rule R4, rejections are data, working at full scale.</p>
+<figure class="figure">
+  <img src="/site/media/demo/demo-cheat.jpg" alt="Chapter 5 of the Keystone live demo: Priya's teleport and stale shot refused, each logged as a strike naming the rule it broke" width="1440" height="900" loading="lazy" decoding="async">
+  <figcaption>Chapter 5: each cheat button gets a refusal that names the rule it broke.</figcaption>
+</figure>
+<p>Open one of those refusals in the activity feed. The teleport, for example, comes back as HTTP 422 with a problem-details body; the detail line gives the distance moved and the per-tick limit:</p>
+<pre><code class="language-json">{
+  "type": "urn:keystone:rule:MOVEMENT_SPEED_LIMIT",
+  "title": "Movement per tick must not exceed the ruleset speed limit",
+  "status": 422,
+  "detail": "moved 950.000 units in one tick, limit is 19.531",
+  "ruleId": "MOVEMENT_SPEED_LIMIT",
+  "level": "FIELD"
+}</code></pre>
+
+<h2 id="chapter-6-moderator">Chapter 6: the moderator decides</h2>
+<p>Morgan lists quarantined cases and opens Priya's, seeing every piece of evidence with its tick, rule and anomaly score. Priya can appeal from her own account, but her view of the case shows only the stage, the appeal flag and the review note. Morgan then upholds or overturns the verdict. Upholding restricts Priya's account, and when she tries to queue again the server refuses with <code>PLAYER_STANDING</code>. Either way, the demo finishes by showing the audit trail for the verdict and for Priya: each transition with its actor, intent, state before and after, version and time.</p>
+<figure class="figure">
+  <img src="/site/diagrams/follow-a-change-end-to-end-cheat-to-verdict.svg" alt="A hacked intent refused with a named rule, published as a rejection fact, counted to five strikes, quarantining the match until Morgan upholds or overturns" width="960" height="500" loading="lazy" decoding="async">
+  <figcaption>Chapters 5 and 6 as one pipeline: the server stops the match automatically, a person decides the verdict.</figcaption>
+</figure>
+<p>What to notice: the mutation gateway from <a href="/site/keystone/tutorials/mutation-gateway/">lesson 6</a>. Every change in the whole story, by every actor, went through the mutation gateway and left a transition, and the operator capability is the only one that can read the log.</p>
+
+<h2 id="concept-map">The whole story on one map</h2>
+<table>
+  <thead><tr><th>Chapter</th><th>Main endpoints</th><th>Concepts</th></tr></thead>
+  <tbody>
+    <tr><td>1 Studio</td><td><code>POST /api/v1/developers</code>, <code>/games</code>, <code>/games/{gameId}/rulesets</code>, <code>…/approve</code>, <code>…/releases</code>, <code>…/sign</code>, <code>…/go-live</code></td><td>Resources, field and aggregate types, sealed lifecycle, developer capability</td></tr>
+    <tr><td>2 Partner</td><td><code>POST /api/v1/partners</code>, <code>POST /api/v1/operator/partners/{tenantId}/activate</code>, <code>PUT /api/v1/partners/{tenantId}/customization</code>, <code>GET …/stream-updates</code></td><td>Lifecycle refusal, single owner, events between governors</td></tr>
+    <tr><td>3 Players</td><td><code>POST /api/v1/players</code>, <code>POST /api/v1/federation/embed-sessions</code>, <code>GET /api/v1/games/{gameId}/manifest</code>, <code>POST /api/v1/matchmaking/tickets</code></td><td>Capabilities bound to origin, computed projections</td></tr>
+    <tr><td>4 Match</td><td><code>POST /api/v1/matches/{matchId}/intents</code>, <code>GET /api/v1/matches/{matchId}/view</code>, <code>GET /api/v1/players/me/inventory</code></td><td>Lifting, server clock, per-player projection, state-specific settlement</td></tr>
+    <tr><td>5 Cheat</td><td>The same intent endpoint</td><td>Named rules, rejections as evidence, quarantine</td></tr>
+    <tr><td>6 Moderator</td><td><code>GET /api/v1/operator/quarantines</code>, <code>POST /api/v1/operator/verdicts/{verdictId}/uphold</code>, <code>GET /api/v1/operator/transitions</code></td><td>Operator capability, per-consumer views, transition log</td></tr>
+  </tbody>
+</table>
+<p>The <a href="/site/keystone/api/">API overview</a> groups these endpoints by user role, and Swagger UI on your server at <code>/swagger-ui/index.html</code> lets you call any of them by hand.</p>
+<div class="callout callout-warning"><p class="callout-title">Trade-off</p><p>The demo is honest about Keystone's limits. Everything is in memory, so a restart erases the story and its audit trail. The game is one family of arena shooter. And the server stops a cheating match automatically, but a human still decides the verdict, by design.</p></div>
+<div class="callout callout-try"><p class="callout-title">Try it</p><p>Run the story twice: once fairly, once uphold and once overturn. Then pick one endpoint from the table and call it with curl, reading the problem-details body of a refusal. For the arena side in depth, read <a href="/site/articles/the-server-is-the-referee/">The server is the referee</a>.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details><summary>The demo says it cannot reach the server. What should I check?</summary><p>Make sure Keystone is running on port 8080 and that <code>curl http://localhost:8080/api/v1/rules</code> answers. Use Chrome, Edge or Firefox rather than Safari, and allow local network access if the browser asks. If you serve the site from your own address, add it to <code>keystone.site.allowed-origins</code>.</p></details>
+<details><summary>Does the match use WebSockets?</summary><p>Keystone offers a token-bound WebSocket at <code>/ws/arena/{matchId}</code> for real clients. The demo sends intents over plain HTTP so every request appears in the activity feed; both paths lift frames into the same validated intents and go through the same server clock.</p></details>
+<details><summary>Why are permission and lifecycle refusals not counted as cheating?</summary><p>Because they are not evidence of a tampered client. A partner restyling too early or a player using an old version is a normal mistake. Anti-cheat counts field and aggregate rejections during a match, the ones a fair client cannot produce.</p></details>
+<details><summary>Can I replay the story without restarting the server?</summary><p>Yes. Reload the demo page and it starts a fresh run with new names and IDs, so earlier data does not collide. Restart the server when you want a completely clean state.</p></details>

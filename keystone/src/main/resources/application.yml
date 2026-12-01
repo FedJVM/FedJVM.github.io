@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: keystone-federated-engine
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+  ssl:
+    enabled: false
+    enabled-protocols: TLSv1.3
+    # JEP 527 Post-Quantum Hybrid Key Exchange group preference
+    named-groups: X25519MLKEM768,x25519,secp256r1
+
+keystone:
+  infra:
+    mode: in-memory
+  simulation:
+    tick-rate-hz: 64
+    max-units-per-ms: 1.25
+    max-rewind-ticks: 16
+    clock-autostart: true
+    input-buffer-capacity: 8
+    telemetry-flush-ticks: 16
+  anticheat:
+    watch-threshold: 0.55
+    anomaly-threshold: 0.80
+    rejections-before-quarantine: 5
+    collusion-weight-per-incident: 0.40
+    max-collusion-weight: 0.75
+  federation:
+    max-lightweight-bundle-bytes: 2097152
+    partner-royalty-rate: 0.15
+    embed-session-ttl: 15m
+  security:
+    signing-secret: ${KEYSTONE_SIGNING_SECRET:local-development-signing-secret-change-me}
+    player-session-ttl: 2h
+    portal-origins: []
+    operator-keys:
+      ops-console: ${KEYSTONE_OPERATOR_KEY:local-development-operator-key-change-me}
+  assets:
+    public-base-url: http://localhost:8080
+    download-link-ttl: 30m
+  webhooks:
+    transport: http
+    max-attempts: 3
+    initial-backoff: 500ms
+    request-timeout: 5s
+  matchmaking:
+    base-mmr-window: 150
+    mmr-window-growth-per-second: 25
+  economy:
+    starting-balance: 100
+    starter-item: starter-blaster
+  site:
+    allowed-origins:
+      - https://FedJVM.github.io
+      - http://localhost:[*]
+      - http://127.0.0.1:[*]

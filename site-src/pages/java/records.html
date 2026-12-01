@@ -1,0 +1,179 @@
+<h1>Java records: a complete guide</h1>
+<p class="lead">A record is a class whose whole job is to carry a fixed set of values. You name the values once and the compiler writes the constructor, accessors, <code>equals</code>, <code>hashCode</code> and <code>toString</code> for you. This guide covers what a record generates, how to validate in a compact constructor, why record immutability is only shallow, how records serialize, and when a plain class or an enum is the better tool.</p>
+
+<div class="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Records became a final, standard feature in JDK 16 through <a href="https://openjdk.org/jeps/395">JEP 395</a>; no flags are needed on any current JDK.</li>
+    <li>The record header is the whole state. Every component becomes a <code>private final</code> field with a public accessor of the same name.</li>
+    <li>Put validation and normalisation in a compact constructor, so an invalid record can never exist.</li>
+    <li>Records are shallowly immutable: a <code>List</code> or array component can still be changed from outside unless you copy it.</li>
+    <li>Records cannot extend other classes or add instance fields, but they can implement interfaces, have static members and be generic.</li>
+  </ul>
+</div>
+
+<h2 id="the-problem">The problem records solve</h2>
+<p>Before records, a class that only held two values still needed a constructor, two getters, <code>equals</code>, <code>hashCode</code> and <code>toString</code>. That is forty lines for one idea, and every one of those lines is a chance for a bug: a field missing from <code>hashCode</code>, a getter that returns the wrong field, a <code>toString</code> nobody updated after a rename. Tools such as IDE generators and Lombok reduced the typing but not the problem, because the generated code still had to be kept in step with the fields.</p>
+<p>Records take a different approach. Instead of generating code for a class, they let you declare that a class <em>is</em> its data. The language then guarantees the boilerplate is correct, because it derives every member from one list of components. The <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.10">Java Language Specification, section 8.10</a> calls these "shallowly immutable, transparent carriers for a fixed set of values".</p>
+
+<div class="callout callout-plain">
+  <p class="callout-title">In plain English</p>
+  <p>A record is like a printed form with labelled boxes. Once filled in, the boxes cannot be rearranged or added to, two forms with the same answers are the same form, and anyone can read any box by its label.</p>
+</div>
+
+<h2 id="what-a-record-generates">What a record generates</h2>
+<p>Here is a complete record declaration:</p>
+<pre><code class="language-java">public record Money(long amountInCents, String currency) {}</code></pre>
+<p>From that single line, the compiler produces everything in the table below. The class is implicitly <code>final</code> and implicitly extends <code>java.lang.Record</code>, so it cannot extend anything else.</p>
+<table>
+  <thead>
+    <tr><th>Member</th><th>What you get</th><th>Can you write your own?</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Fields</td><td><code>private final long amountInCents</code>, <code>private final String currency</code></td><td>No extra instance fields are allowed; static fields are fine</td></tr>
+    <tr><td>Canonical constructor</td><td><code>Money(long amountInCents, String currency)</code> assigning both fields</td><td>Yes, in full or compact form</td></tr>
+    <tr><td>Accessors</td><td><code>amountInCents()</code> and <code>currency()</code>, both <code>public</code></td><td>Yes, but they must be <code>public</code> with the same return type</td></tr>
+    <tr><td><code>equals</code></td><td>True when the other object is a <code>Money</code> with equal components</td><td>Yes</td></tr>
+    <tr><td><code>hashCode</code></td><td>Derived from all components</td><td>Yes</td></tr>
+    <tr><td><code>toString</code></td><td><code>Money[amountInCents=1250, currency=EUR]</code></td><td>Yes</td></tr>
+  </tbody>
+</table>
+<figure class="figure">
+  <img src="/site/diagrams/records-what-the-compiler-generates.svg" alt="The one-line Money record expanded into private final fields, a canonical constructor, accessors, equals, hashCode and toString" width="960" height="520" loading="lazy" decoding="async">
+  <figcaption>Every generated member is derived from the same component list in the header, so none of them can drift out of step.</figcaption>
+</figure>
+<p>Note the accessor names: <code>currency()</code>, not <code>getCurrency()</code>. Most modern libraries, including Jackson and Spring, understand record accessors, but older code that looks for the JavaBeans <code>get</code> prefix will not.</p>
+<p>The details of <code>equals</code> are defined on <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html">java.lang.Record</a>. Reference components are compared with <code>Objects.equals</code>, and primitive components with the wrapper's <code>compare</code> method. Two consequences surprise people. A <code>double</code> component holding <code>NaN</code> is equal to another <code>NaN</code>, while <code>0.0</code> and <code>-0.0</code> are not equal. And an array component is compared by reference, so two records holding arrays with the same contents are <em>not</em> equal, and <code>toString</code> prints something like <code>[I@49b0b76</code>.</p>
+
+<h2 id="constructors-and-validation">Constructors and validation</h2>
+<p>A record always has a canonical constructor, the one whose parameters match the components. You can take it over in two ways. The <strong>compact</strong> form leaves out the parameter list and the field assignments; the compiler adds the assignments at the end. This is where validation belongs:</p>
+<pre><code class="language-java">public record Range(int low, int high) {
+    public Range {
+        if (low &gt; high) {
+            throw new IllegalArgumentException("low must not exceed high: " + low + " &gt; " + high);
+        }
+    }
+
+    public Range(int single) {
+        this(single, single);
+    }
+
+    public static Range empty() {
+        return new Range(0, 0);
+    }
+}</code></pre>
+<p>Inside a compact constructor, <code>low</code> and <code>high</code> are the parameters, not the fields. You may reassign the parameters to normalise input (trim a string, copy a list), and the normalised values are what end up in the fields. You may not assign the fields yourself; <code>this.low = low</code> fails with <code>cannot assign a value to final variable low</code>.</p>
+<p>The second constructor above is a <strong>custom</strong> (non-canonical) constructor. Its first statement must delegate to another constructor with <code>this(...)</code>, which means every path into the record passes through the canonical one and its checks. Static factories such as <code>empty()</code> are often clearer than extra constructors, because they can have descriptive names.</p>
+<figure class="figure">
+  <img src="/site/diagrams/records-every-path-through-the-canonical-constructor.svg" alt="Direct calls, a delegating constructor, a static factory and deserialization all pass through the Range canonical constructor" width="960" height="420" loading="lazy" decoding="async">
+  <figcaption>Whichever way a record is created, the compact body runs before the fields are set, so the result is valid or never exists.</figcaption>
+</figure>
+<p>The compact form is shorthand. Written out in full, the same canonical constructor looks like this; the compact version simply lets the compiler add the two assignments at the end:</p>
+<pre><code class="language-java">public record Range(int low, int high) {
+    public Range(int low, int high) {
+        if (low &gt; high) {
+            throw new IllegalArgumentException("low must not exceed high: " + low + " &gt; " + high);
+        }
+        this.low = low;
+        this.high = high;
+    }
+}</code></pre>
+
+<div class="callout callout-java">
+  <p class="callout-title">The Java idea</p>
+  <p>Because every constructor must end in the canonical one, a check in the compact constructor runs for every instance ever created, including those made by deserialization. That makes the record itself the guarantee: if you hold a <code>Range</code>, its <code>low</code> is not above its <code>high</code>.</p>
+</div>
+
+<h2 id="shallow-immutability">Immutability is shallow</h2>
+<p>All record fields are <code>final</code>, so a record's components can never be reassigned. That does not make the objects they point to immutable. A record holding an <code>ArrayList</code> holds a reference to a list anyone else may still be changing.</p>
+<pre><code class="language-java">public record Team(String name, List&lt;String&gt; members) {
+    public Team {
+        Objects.requireNonNull(name, "name");
+        members = List.copyOf(members);
+    }
+}
+
+var names = new ArrayList&lt;&gt;(List.of("Ada"));
+var team = new Team("core", names);
+names.add("Linus");
+System.out.println(team.members());</code></pre>
+<p>This prints <code>[Ada]</code>. Without the <code>List.copyOf</code> line it would print <code>[Ada, Linus]</code>: the caller changed the team after it was built, bypassing any validation. <code>List.copyOf</code> makes an unmodifiable copy (and rejects <code>null</code> elements), so the accessor can return it directly. For arrays there is no unmodifiable form, so you must clone on the way in and again in the accessor, which is one more reason to prefer lists. The <a href="/site/java/immutability/">immutability guide</a> covers defensive copies in more depth.</p>
+
+<h2 id="adding-behaviour">Static members, methods, interfaces and nesting</h2>
+<p>A record body can hold most of what a class body can: instance methods, static methods, static fields, nested types and static initialisers. What it cannot hold is extra instance fields, instance initialisers or <code>native</code> methods, because those would add state outside the header. The compiler message for an extra field is <code>field declaration must be static</code>.</p>
+<p>Records can implement any number of interfaces, which is how they take part in larger designs. A common pattern is a sealed interface whose permitted subtypes are records; see the <a href="/site/java/sealed-classes/">sealed classes guide</a>. Records can also be generic:</p>
+<pre><code class="language-java">public record Pair&lt;A, B&gt;(A first, B second) {
+    public &lt;C&gt; Pair&lt;A, C&gt; withSecond(C newSecond) {
+        return new Pair&lt;&gt;(first, newSecond);
+    }
+}
+
+public record Name(String value) implements Comparable&lt;Name&gt; {
+    public int compareTo(Name other) {
+        return value.compareTo(other.value);
+    }
+}</code></pre>
+<p>You can override an accessor, but think twice. If you override <code>value()</code> to return a trimmed string, the JDK's generated <code>toString</code> still shows the untrimmed field, so the record now reports two different values. Normalise in the compact constructor instead, and the field, the accessor and every generated method agree. An explicit accessor must be <code>public</code>; leaving off the modifier gives <code>invalid accessor method in record</code>.</p>
+<p>Annotations on a component propagate to the places they apply to: the field, the accessor, the constructor parameter, or the record component itself, depending on each annotation's target. This is how validation annotations such as <code>@NotNull</code> work on records.</p>
+
+<h3>Nested and local records</h3>
+<p>A record declared inside another class is implicitly <code>static</code>: it has no hidden reference to an enclosing instance. A record can also be declared inside a method, which is handy for giving names to intermediate values in a stream pipeline:</p>
+<pre><code class="language-java">List&lt;String&gt; topSellers(List&lt;Order&gt; orders) {
+    record Sales(String product, long total) {}
+
+    return orders.stream()
+        .collect(Collectors.groupingBy(Order::product, Collectors.summingLong(Order::quantity)))
+        .entrySet().stream()
+        .map(entry -&gt; new Sales(entry.getKey(), entry.getValue()))
+        .sorted(Comparator.comparingLong(Sales::total).reversed())
+        .limit(3)
+        .map(Sales::product)
+        .toList();
+}</code></pre>
+<p>Local records are also implicitly static, so unlike a lambda or an anonymous class they cannot read the method's local variables. Trying to gives <code>non-static variable cannot be referenced from a static context</code>. Pass the value in as a component instead.</p>
+
+<h2 id="serialization">Serialization and reflection</h2>
+<p>Records were designed with Java serialization in mind, and they are the safest kind of class to make <code>Serializable</code>. The <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/serialization/serial-arch.html">serialization specification</a> treats them specially: a record is written as its component values, and read back by calling the canonical constructor. Your compact-constructor checks therefore run on every deserialized record, and a crafted byte stream cannot produce an instance that skipped them. Custom hooks such as <code>readObject</code> and <code>writeObject</code> are ignored for records, and the <code>serialVersionUID</code> matching requirement is waived.</p>
+<p>The same transparency helps other frameworks. <code>Class.isRecord()</code> and <code>Class.getRecordComponents()</code> describe the components in declaration order, which is what JSON libraries use to map records without setters. For JSON in particular, consider keeping domain records off the wire and mapping to separate view records, so a renamed component does not silently change your public API.</p>
+
+<h2 id="records-vs-alternatives">Records vs JavaBeans and Lombok</h2>
+<table>
+  <thead>
+    <tr><th></th><th>Record</th><th>JavaBean</th><th>Lombok <code>@Value</code></th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Part of the language</td><td>Yes, since JDK 16</td><td>A naming convention</td><td>No, an annotation processor</td></tr>
+    <tr><td>Mutable</td><td>No (shallowly)</td><td>Yes, through setters</td><td>No (shallowly)</td></tr>
+    <tr><td>Can extend a class</td><td>No</td><td>Yes</td><td>No, the class is made final</td></tr>
+    <tr><td>Accessor style</td><td><code>name()</code></td><td><code>getName()</code></td><td><code>getName()</code></td></tr>
+    <tr><td>Pattern matching</td><td>Record patterns deconstruct it</td><td>Type patterns only</td><td>Type patterns only</td></tr>
+    <tr><td>Builders, withers</td><td>Write them yourself</td><td>Setters instead</td><td><code>@Builder</code>, <code>@With</code></td></tr>
+  </tbody>
+</table>
+<p>For new data carriers, records are the default choice: no extra dependency, guaranteed-correct <code>equals</code>, and support for <a href="/site/java/pattern-matching/">record patterns</a>. Lombok still earns its place when you need builders for records with many optional components, or for frameworks that require mutable beans. There is a candidate proposal, <a href="https://openjdk.org/jeps/468">JEP 468: Derived Record Creation</a>, for a <code>with</code> expression that copies a record with some components changed; it is not part of any released JDK at the time of writing, so write small <code>withX</code> methods by hand for now.</p>
+
+<h2 id="when-not-to-use">When not to use a record</h2>
+<div class="do-dont">
+  <div class="is-do"><h3>Use a record for</h3><ul>
+    <li>Value objects: money, ranges, coordinates, identifiers.</li>
+    <li>Results and messages passed between layers or threads.</li>
+    <li>Map keys and set elements, where correct <code>equals</code> matters.</li>
+    <li>The cases of a sealed interface.</li>
+  </ul></div>
+  <div class="is-dont"><h3>Avoid a record for</h3><ul>
+    <li>Entities whose identity is not their data, such as a JPA entity with a generated id and lazy fields.</li>
+    <li>Objects that must change in place, such as a buffer or a game-loop particle.</li>
+    <li>Types that hide their representation; every component is public through its accessor.</li>
+    <li>Classes that must extend a base class.</li>
+  </ul></div>
+</div>
+<p>The third point is easy to miss. A record's components are its API. If you later want to store a value differently, every caller that used the accessor or a record pattern is affected. When the internal representation should be free to change, a regular final class with private fields is the better choice.</p>
+
+<h2 id="in-a-real-system">In a real system</h2>
+<p>Keystone, the game server used as a case study on this site, models almost every value as a record: identifiers such as <code>PlayerId</code>, rule settings, and the states of each resource. Its compact constructors enforce named rules such as <code>IDENTIFIER_FORMAT</code> and <code>RULESET_LIMIT_RANGE</code>, so a malformed identifier or an out-of-range setting is rejected before it can be stored. The <a href="/site/keystone/tutorials/constraints-as-types/">constraints as types</a> lesson walks through the same technique step by step.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Which Java version do I need for records?</summary><p>Records were previewed in JDK 14 and 15 and became a standard feature in JDK 16 through JEP 395. Any JDK from 16 onwards, including the long-term support releases 17, 21 and 25, supports them without flags.</p></details>
+<details><summary>Are Java records immutable?</summary><p>Only shallowly. A record's fields are final and cannot be reassigned, but if a component refers to a mutable object such as an <code>ArrayList</code> or an array, that object can still change. Copy such components in the compact constructor with <code>List.copyOf</code>, <code>Set.copyOf</code> or <code>Map.copyOf</code> to make the record effectively immutable.</p></details>
+<details><summary>Can a record extend another class or be extended?</summary><p>No. Every record implicitly extends <code>java.lang.Record</code> and is implicitly final. Records can implement interfaces, including sealed interfaces, which is the usual way to group related records under a common type.</p></details>
+<details><summary>Can I use records as JPA entities?</summary><p>Not as entities, because JPA needs a no-argument constructor, mutable state and often proxies, none of which records allow. Records work well as query projections, embeddable-style value objects in some providers, and data transfer objects around the persistence layer.</p></details>

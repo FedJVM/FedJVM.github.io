@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="rules-are-data-configuration-fails-fast-title rules-are-data-configuration-fails-fast-desc">
+  <title id="rules-are-data-configuration-fails-fast-title">Typed configuration that fails fast</title>
+  <desc id="rules-are-data-configuration-fails-fast-desc">Settings under the keystone prefix in application.yml are bound by Spring Boot's ConfigurationProperties into nested records. Their compact constructors validate each value, and the simulation record reuses the domain's TimingRules. A valid file starts the server; an invalid one, such as a tick rate of 500, stops startup with a sentence naming the property.</desc>
+  <defs>
+    <linearGradient id="rules-are-data-configuration-fails-fast-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="rules-are-data-configuration-fails-fast-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="20" fill="url(#rules-are-data-configuration-fails-fast-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">A BAD SETTING STOPS STARTUP, NOT A MATCH</text>
+    <rect x="40" y="90" width="260" height="150" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">APPLICATION.YML</text>
+    <text x="64" y="148" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" xml:space="preserve">keystone:</text>
+    <text x="64" y="174" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" xml:space="preserve">  simulation:</text>
+    <text x="64" y="200" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" xml:space="preserve">    tick-rate-hz: 500</text>
+    <rect x="350" y="90" width="260" height="150" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="374" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">SPRING BOOT</text>
+    <text x="374" y="142" fill="#ffffff" font-size="18" font-weight="700">Binds records</text>
+    <text x="374" y="165" fill="#c8d6e4" font-size="14">@ConfigurationProperties</text>
+    <text x="374" y="188" fill="#c8d6e4" font-size="14">through constructors</text>
+    <rect x="660" y="90" width="260" height="150" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="684" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">COMPACT CONSTRUCTORS</text>
+    <text x="684" y="142" fill="#ffffff" font-size="18" font-weight="700">Validate</text>
+    <text x="684" y="166" fill="#c8d6e4" font-size="15">same TimingRules</text>
+    <text x="684" y="190" fill="#c8d6e4" font-size="15">as every ruleset</text>
+    <line x1="302" y1="165" x2="346" y2="165" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
+    <line x1="612" y1="165" x2="656" y2="165" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
+    <polyline points="740,242 740,268 260,268 260,290" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
+    <line x1="840" y1="242" x2="840" y2="290" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
+    <rect x="40" y="294" width="440" height="110" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="324" fill="#ffffff" font-size="18" font-weight="700">Startup stops</text>
+    <text x="64" y="348" fill="#c8d6e4" font-size="15">the message names the property</text>
+    <text x="64" y="372" fill="#c8d6e4" font-size="15">and the limit it broke</text>
+    <rect x="620" y="294" width="300" height="110" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="644" y="324" fill="#ffffff" font-size="18" font-weight="700">Server starts</text>
+    <text x="644" y="348" fill="#c8d6e4" font-size="15">values become the</text>
+    <text x="644" y="372" fill="#c8d6e4" font-size="15">ruleset defaults</text>
+  </g>
+</svg>

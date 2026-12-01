@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="generics-type-erasure-before-and-after-title generics-type-erasure-before-and-after-desc">
+  <title id="generics-type-erasure-before-and-after-title">What type erasure turns generic source code into</title>
+  <desc id="generics-type-erasure-before-and-after-desc">Generic source code on the left and its erased form in the class file on the right. List of String becomes the raw List, a get call gains an inserted cast to String, a type variable T becomes Object, a bounded T becomes its leftmost bound Comparable, and compareTo of Version gains a synthetic bridge method compareTo of Object.</desc>
+  <defs>
+    <linearGradient id="generics-type-erasure-before-and-after-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="generics-type-erasure-before-and-after-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="20" fill="url(#generics-type-erasure-before-and-after-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">TYPE ERASURE, BEFORE AND AFTER</text>
+    <text x="40" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">SOURCE YOU WRITE</text>
+    <text x="520" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">CLASS FILE AFTER ERASURE</text>
+    <rect x="40" y="110" width="400" height="58" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="520" y="110" width="400" height="58" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="145" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">List&lt;String&gt; names</text>
+    <text x="544" y="145" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">List names</text>
+    <line x1="444" y1="139" x2="514" y2="139" stroke="#9fb6cc" stroke-width="2" marker-end="url(#generics-type-erasure-before-and-after-arrow)"/>
+    <rect x="40" y="180" width="400" height="58" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="520" y="180" width="400" height="58" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="215" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">String first = names.get(0);</text>
+    <text x="544" y="215" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">String first = (String) names.get(0);</text>
+    <line x1="444" y1="209" x2="514" y2="209" stroke="#9fb6cc" stroke-width="2" marker-end="url(#generics-type-erasure-before-and-after-arrow)"/>
+    <rect x="40" y="250" width="400" height="58" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="520" y="250" width="400" height="58" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="285" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">class Box&lt;T&gt; { T value; }</text>
+    <text x="544" y="285" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">class Box { Object value; }</text>
+    <line x1="444" y1="279" x2="514" y2="279" stroke="#9fb6cc" stroke-width="2" marker-end="url(#generics-type-erasure-before-and-after-arrow)"/>
+    <rect x="40" y="320" width="400" height="58" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="520" y="320" width="400" height="58" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="355" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">&lt;T extends Comparable&lt;T&gt;&gt; T max()</text>
+    <text x="544" y="355" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Comparable max()</text>
+    <line x1="444" y1="349" x2="514" y2="349" stroke="#9fb6cc" stroke-width="2" marker-end="url(#generics-type-erasure-before-and-after-arrow)"/>
+    <rect x="40" y="390" width="400" height="58" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="520" y="390" width="400" height="58" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="425" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">int compareTo(Version other)</text>
+    <text x="544" y="415" fill="#ffffff" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">int compareTo(Version other)</text>
+    <text x="544" y="435" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">bridge: int compareTo(Object)</text>
+    <line x1="444" y1="419" x2="514" y2="419" stroke="#9fb6cc" stroke-width="2" marker-end="url(#generics-type-erasure-before-and-after-arrow)"/>
+    <text x="40" y="482" fill="#9fb6cc" font-size="14">The compiler checks the type arguments first, then removes them; inserted casts and bridges preserve what the source meant.</text>
+  </g>
+</svg>

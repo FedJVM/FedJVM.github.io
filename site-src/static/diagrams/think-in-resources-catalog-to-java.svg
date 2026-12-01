@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="think-in-resources-catalog-to-java-title think-in-resources-catalog-to-java-desc">
+  <title id="think-in-resources-catalog-to-java-title">From a catalog entry to Java</title>
+  <desc id="think-in-resources-catalog-to-java-desc">Each line of the Release catalog entry maps to a Java tool in a later lesson: level 1 and level 2 rules to records in lesson 4, the lifecycle to sealed states in lesson 5, mutators to the gateway in lesson 6 and projections to view records in lesson 7.</desc>
+  <defs>
+    <linearGradient id="think-in-resources-catalog-to-java-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="think-in-resources-catalog-to-java-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+    <marker id="think-in-resources-catalog-to-java-danger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="20" fill="url(#think-in-resources-catalog-to-java-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">FROM CATALOG ENTRY TO JAVA</text>
+    <rect x="40" y="80" width="380" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="112" fill="#d6e2ee" font-size="15">L1 · one field</text>
+    <text x="480" y="100" fill="#9fb6cc" font-size="13" text-anchor="middle">lesson 4</text>
+    <line x1="422" y1="110" x2="536" y2="110" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-catalog-to-java-arrow)"/>
+    <rect x="540" y="80" width="380" height="52" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="564" y="112" fill="#ffffff" font-size="15">value records, compact constructors</text>
+    <rect x="40" y="146" width="380" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="178" fill="#d6e2ee" font-size="15">L2 · several fields</text>
+    <text x="480" y="166" fill="#9fb6cc" font-size="13" text-anchor="middle">lesson 4</text>
+    <line x1="422" y1="176" x2="536" y2="176" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-catalog-to-java-arrow)"/>
+    <rect x="540" y="146" width="380" height="52" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="564" y="178" fill="#ffffff" font-size="15">a record over the whole file list</text>
+    <rect x="40" y="212" width="380" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="244" fill="#d6e2ee" font-size="15">L3 · over time</text>
+    <text x="480" y="232" fill="#9fb6cc" font-size="13" text-anchor="middle">lesson 5</text>
+    <line x1="422" y1="242" x2="536" y2="242" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-catalog-to-java-arrow)"/>
+    <rect x="540" y="212" width="380" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="564" y="244" fill="#ffffff" font-size="15">a sealed interface of state records</text>
+    <rect x="40" y="278" width="380" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="310" fill="#d6e2ee" font-size="15">Mutators · stage, sign, goLive, retire</text>
+    <text x="480" y="298" fill="#9fb6cc" font-size="13" text-anchor="middle">lesson 6</text>
+    <line x1="422" y1="308" x2="536" y2="308" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-catalog-to-java-arrow)"/>
+    <rect x="540" y="278" width="380" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="564" y="310" fill="#ffffff" font-size="15">one gateway, a capability per call</text>
+    <rect x="40" y="344" width="380" height="52" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="64" y="376" fill="#d6e2ee" font-size="15">Projections · studio, partner, player</text>
+    <text x="480" y="364" fill="#9fb6cc" font-size="13" text-anchor="middle">lesson 7</text>
+    <line x1="422" y1="374" x2="536" y2="374" stroke="#9fb6cc" stroke-width="2" marker-end="url(#think-in-resources-catalog-to-java-arrow)"/>
+    <rect x="540" y="344" width="380" height="52" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="564" y="376" fill="#ffffff" font-size="15">one view record per consumer</text>
+    <text x="40" y="438" fill="#9fb6cc" font-size="15">Storage is the one line with no Java type: it stays behind a port (rule R10).</text>
+  </g>
+</svg>

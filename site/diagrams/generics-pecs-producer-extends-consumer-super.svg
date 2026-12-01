@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="generics-pecs-producer-extends-consumer-super-title generics-pecs-producer-extends-consumer-super-desc">
+  <title id="generics-pecs-producer-extends-consumer-super-title">PECS: which lists a producer and a consumer wildcard accept</title>
+  <desc id="generics-pecs-producer-extends-consumer-super-desc">A producer parameter List of ? extends Number accepts lists of Number, Integer or Double but not Object, and every element comes out as a Number. A consumer parameter List of ? super Integer accepts lists of Integer, Number or Object but not Double, and accepts Integer values going in. Collections.copy uses both: data flows from the extends parameter to the super parameter.</desc>
+  <defs>
+    <linearGradient id="generics-pecs-producer-extends-consumer-super-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304f"/>
+      <stop offset="1" stop-color="#08192b"/>
+    </linearGradient>
+    <marker id="generics-pecs-producer-extends-consumer-super-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6cc"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="20" fill="url(#generics-pecs-producer-extends-consumer-super-bg)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">PRODUCER EXTENDS, CONSUMER SUPER</text>
+    <rect x="40" y="76" width="420" height="300" rx="14" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="106" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">PRODUCER: YOU READ FROM IT</text>
+    <text x="64" y="138" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">List&lt;? extends Number&gt;</text>
+    <text x="64" y="168" fill="#9fb6cc" font-size="14">accepts an argument of type</text>
+    <rect x="64" y="182" width="180" height="40" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="80" y="208" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✓ List&lt;Number&gt;</text>
+    <rect x="256" y="182" width="180" height="40" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="272" y="208" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✓ List&lt;Integer&gt;</text>
+    <rect x="64" y="232" width="180" height="40" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="80" y="258" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✓ List&lt;Double&gt;</text>
+    <rect x="256" y="232" width="180" height="40" rx="8" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="272" y="258" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✗ List&lt;Object&gt;</text>
+    <text x="64" y="316" fill="#c8d6e4" font-size="14">read: elements come out as Number</text>
+    <text x="64" y="340" fill="#c8d6e4" font-size="14">add: nothing except null</text>
+    <rect x="500" y="76" width="420" height="300" rx="14" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="524" y="106" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">CONSUMER: YOU WRITE TO IT</text>
+    <text x="524" y="138" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">List&lt;? super Integer&gt;</text>
+    <text x="524" y="168" fill="#9fb6cc" font-size="14">accepts an argument of type</text>
+    <rect x="524" y="182" width="180" height="40" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="540" y="208" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✓ List&lt;Integer&gt;</text>
+    <rect x="716" y="182" width="180" height="40" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="732" y="208" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✓ List&lt;Number&gt;</text>
+    <rect x="524" y="232" width="180" height="40" rx="8" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="540" y="258" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✓ List&lt;Object&gt;</text>
+    <rect x="716" y="232" width="180" height="40" rx="8" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="732" y="258" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">✗ List&lt;Double&gt;</text>
+    <text x="524" y="316" fill="#c8d6e4" font-size="14">add: any Integer goes in</text>
+    <text x="524" y="340" fill="#c8d6e4" font-size="14">read: only as Object</text>
+    <rect x="40" y="400" width="880" height="76" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="432" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Collections.copy(List&lt;? super T&gt; dest, List&lt;? extends T&gt; src)</text>
+    <text x="64" y="458" fill="#c8d6e4" font-size="14">both at once: values flow out of the extends parameter and into the super parameter</text>
+  </g>
+</svg>
