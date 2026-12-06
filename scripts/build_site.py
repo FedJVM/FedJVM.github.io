@@ -18,6 +18,7 @@ PAGES_SOURCE = SITE_SOURCE / "pages"
 STATIC_SOURCE = SITE_SOURCE / "static"
 MANIFEST_SOURCE = SITE_SOURCE / "pages.json"
 LAYOUT_SOURCE = SITE_SOURCE / "layout.html"
+FOOTER_SOURCE = SITE_SOURCE / "footer.html"
 OUTPUT_DIRECTORY = REPO_ROOT
 PAGES_DIRECTORY_NAME = "site"
 PAGES_DIRECTORY = OUTPUT_DIRECTORY / PAGES_DIRECTORY_NAME
@@ -32,6 +33,10 @@ SOCIAL_IMAGE_PATH = f"{PAGES_DIRECTORY_NAME}/social-card.png"
 PREVIEWS_PATH = f"{PAGES_DIRECTORY_NAME}/previews"
 PREVIEW_RENDERER = REPO_ROOT / "scripts" / "PreviewImages.java"
 PREVIEW_SITE_HOST = "FedJVM.github.io"
+KEYSTONE_SOURCE_DIRECTORY_NAME = "keystone"
+KEYSTONE_SOURCE = REPO_ROOT / KEYSTONE_SOURCE_DIRECTORY_NAME
+CODE_BUNDLE_PATH = f"{PAGES_DIRECTORY_NAME}/keystone/code/keystone-code.json"
+CODE_BROWSE_URL = f"{REPOSITORY_URL}/blob/main/{KEYSTONE_SOURCE_DIRECTORY_NAME}/"
 SECTION_KICKERS = {
     "home": "Federated systems on the JVM",
     "projects": "FedJVM projects",
@@ -40,6 +45,7 @@ SECTION_KICKERS = {
     "java": "Java concepts",
     "articles": "Design articles",
     "tutorials": "Keystone tutorial",
+    "code": "Keystone · source code",
     "about": "About FedJVM",
 }
 LOGO_PATH = f"{PAGES_DIRECTORY_NAME}/apple-touch-icon.png"
@@ -48,16 +54,15 @@ AUTHOR_LINKS = ["https://github.com/monad-one", "https://www.linkedin.com/in/abh
 
 SITE_TABS = [
     {"section": "projects", "label": "Projects", "path": "site/projects/", "is_secondary": True},
-    {"section": "keystone", "label": "Keystone", "path": "site/keystone/"},
+    {"section": "keystone", "label": "Keystone", "path": "site/keystone/", "covers_sections": {"demo", "code"}},
     {"section": "tutorials", "label": "Tutorial", "path": "site/keystone/tutorials/", "is_secondary": True},
-    {"section": "demo", "label": "Live demo", "short_label": "Demo", "path": "site/keystone/demo/", "is_live": True},
     {"section": "java", "label": "Java", "path": "site/java/", "starts_group": True},
     {"section": "articles", "label": "Articles", "path": "site/articles/"},
     {"section": "about", "label": "About", "path": "site/about/", "is_about": True},
 ]
-LIVE_DOT = '<span class="nav-live-dot" aria-hidden="true"></span>'
-LAYOUTS = {"home", "doc", "page", "app"}
+LAYOUTS = {"home", "doc", "page", "app", "code"}
 DOC_LAYOUT = "doc"
+LAYOUTS_WITHOUT_FOOTER = {"code"}
 READING_WORDS_PER_MINUTE = 220
 DEFAULT_SITEMAP_PRIORITY = "0.7"
 DESCRIPTION_LENGTH_RANGE = (70, 175)
@@ -99,6 +104,7 @@ def build_site():
     for path, rendered in rendered_pages.items():
         write_page(path, rendered)
     refuse_broken_module_imports()
+    write_code_bundle()
     draw_preview_images(site)
     write_search_index(site)
     write_sitemap(site)
@@ -125,6 +131,7 @@ def describe_site(manifest):
         "projects": manifest["projects"],
         "resource_groups": manifest["resource_groups"],
         "layout": LAYOUT_SOURCE.read_text(),
+        "footer": FOOTER_SOURCE.read_text().rstrip("\n"),
     }
 
 
@@ -170,6 +177,7 @@ def render_page(site, page):
     headings = HEADING_PATTERN.findall(body)
     section = section_of(site, page)
     replacements = {
+        "footer": "" if page["layout"] in LAYOUTS_WITHOUT_FOOTER else site["footer"],
         "title": html.escape(page["title"]),
         "description": html.escape(page["description"]),
         "keywords": html.escape(", ".join(page.get("keywords", []))),
@@ -257,11 +265,9 @@ def render_tab(tab, current_section):
                                          ("nav-group-start", tab.get("starts_group")),
                                          ("nav-about", tab.get("is_about"))) if is_set]
     class_attribute = f' class="{" ".join(classes)}"' if classes else ""
-    current_attribute = ' aria-current="true"' if tab["section"] == current_section else ""
-    dot = LIVE_DOT if tab.get("is_live") else ""
-    label_attribute = f' aria-label="{html.escape(tab["label"])}"' if "short_label" in tab else ""
-    return (f'<a{class_attribute} href="/{tab["path"]}"{current_attribute}{label_attribute}>'
-            f'{dot}{render_tab_label(tab)}</a>')
+    is_current = current_section == tab["section"] or current_section in tab.get("covers_sections", ())
+    current_attribute = ' aria-current="true"' if is_current else ""
+    return f'<a{class_attribute} href="/{tab["path"]}"{current_attribute}>{html.escape(tab["label"])}</a>'
 
 
 def render_about_action(current_section):
@@ -269,14 +275,6 @@ def render_about_action(current_section):
     current_attribute = ' aria-current="true"' if about_tab["section"] == current_section else ""
     return (f'<a class="header-about" href="/{about_tab["path"]}"{current_attribute}>'
             f'{html.escape(about_tab["label"])}</a>')
-
-
-def render_tab_label(tab):
-    label = html.escape(tab["label"])
-    if "short_label" not in tab:
-        return label
-    return (f'<span class="nav-label-full">{label}</span>'
-            f'<span class="nav-label-short">{html.escape(tab["short_label"])}</span>')
 
 
 def render_extra_head(page):
@@ -414,7 +412,8 @@ def render_project_cards(site):
     cards = "".join(render_project_card(project) for project in site["projects"])
     upcoming = ('<article class="project-card is-upcoming"><div class="project-body"><p class="project-kind">Coming next</p>'
                 '<h3>More federated JVM projects</h3><p>FedJVM is built to host several projects. Each new one arrives with '
-                'the same treatment: a live demo, a design-first tutorial and articles on the Java ideas behind it.</p>'
+                'the same treatment: a live demo, a design-first tutorial, articles on the Java ideas behind it '
+                'and its full source to browse on the site.</p>'
                 f'<div class="project-links"><a class="button button-secondary" href="{REPOSITORY_URL}" rel="noopener">'
                 'Follow on GitHub</a></div></div></article>')
     return f'<div class="project-grid">{cards}{upcoming}</div>'
@@ -706,7 +705,7 @@ def refuse_rendered_problems(site, rendered_pages):
 def known_link_targets(rendered_pages):
     static_targets = {f"{PAGES_DIRECTORY_NAME}/{path.relative_to(STATIC_SOURCE).as_posix()}"
                       for path in STATIC_SOURCE.rglob("*") if path.is_file()}
-    generated = {"sitemap.xml", "robots.txt", SEARCH_INDEX_PATH}
+    generated = {"sitemap.xml", "robots.txt", SEARCH_INDEX_PATH, CODE_BUNDLE_PATH}
     return set(rendered_pages) | static_targets | generated
 
 
@@ -783,6 +782,22 @@ def write_search_index(site):
                         "text": ""} for anchor, heading in HEADING_PATTERN.findall(page["body"]))
     payload = json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
     (OUTPUT_DIRECTORY / SEARCH_INDEX_PATH).write_text(payload)
+
+
+def write_code_bundle():
+    files = [{"path": relative_path, "content": (KEYSTONE_SOURCE / relative_path).read_text()}
+             for relative_path in keystone_source_paths()]
+    payload = json.dumps({"browseUrl": CODE_BROWSE_URL, "files": files}, ensure_ascii=False, separators=(",", ":"))
+    (OUTPUT_DIRECTORY / CODE_BUNDLE_PATH).write_text(payload)
+
+
+def keystone_source_paths():
+    tracked = run_git(["ls-files", "--", KEYSTONE_SOURCE_DIRECTORY_NAME])
+    if tracked is None:
+        raise SystemExit(f"git is needed to list the tracked files under {KEYSTONE_SOURCE_DIRECTORY_NAME}/")
+    prefix = f"{KEYSTONE_SOURCE_DIRECTORY_NAME}/"
+    return sorted(line.removeprefix(prefix) for line in tracked.splitlines()
+                  if (REPO_ROOT / line).is_file())
 
 
 def search_context(site, page):

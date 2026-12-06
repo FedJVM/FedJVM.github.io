@@ -159,6 +159,10 @@
         [
           "API overview",
           "site/keystone/api/"
+        ],
+        [
+          "Source code",
+          "site/keystone/code/"
         ]
       ],
       "schema": {
@@ -369,7 +373,7 @@
       "nav_label": "Projects",
       "priority": "0.8",
       "title": "Projects: Open-Source Federated Java Systems | FedJVM",
-      "description": "Every FedJVM project: open-source Java systems with a live demo, a design-first tutorial and articles on the Java features behind them.",
+      "description": "Every FedJVM project: open-source Java systems with a live demo, a design-first tutorial, Java articles and full source to browse on the site.",
       "keywords": [
         "open source java projects",
         "java server projects",
@@ -473,6 +477,28 @@
       "modules": [
         "site/keystone/demo/app/server-status.js",
         "site/keystone/demo/app/components/ks-demo.js"
+      ]
+    },
+    {
+      "path": "site/keystone/code/",
+      "source": "keystone/code",
+      "layout": "code",
+      "section": "code",
+      "nav_label": "Source code",
+      "priority": "0.6",
+      "title": "Keystone Source Code Browser: Every Java File | FedJVM",
+      "description": "Browse Keystone's complete Java source in the browser: a folder tree on the left, highlighted code with line numbers on the right, and links you can share.",
+      "keywords": [
+        "keystone source code",
+        "java game server source",
+        "spring boot source browser",
+        "keystone code"
+      ],
+      "stylesheets": [
+        "site/keystone/code/code-viewer.css"
+      ],
+      "modules": [
+        "site/keystone/code/code-viewer.js"
       ]
     },
     {

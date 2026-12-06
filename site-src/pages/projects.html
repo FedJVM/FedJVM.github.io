@@ -1,5 +1,5 @@
 <h1>FedJVM projects</h1>
-<p class="lead">Open-source Java systems, each built around the same philosophy and each explained three ways: a live demo you can drive, a design-first tutorial, and articles on the Java ideas behind it.</p>
+<p class="lead">Open-source Java systems, each built around the same philosophy and each explained four ways: a live demo you can drive, a design-first tutorial, articles on the Java ideas behind it, and its complete source code to read right here on the site.</p>
 {{project-cards}}
 <h2 id="shared-architecture">The architecture every project shares</h2>
 <p>Each project, whatever its domain, is built from the same five layers: a boundary that lifts raw input into types, a governor that owns each resource, a mutation gateway that checks capabilities and logs every change, ports for storage, and projections for every consumer.</p>
@@ -12,6 +12,7 @@
   <div class="feature"><h3>A live demo</h3><p>The site is static; the demo runs in your browser against the project running on your own machine.</p></div>
   <div class="feature"><h3>A design-first tutorial</h3><p>Lessons that teach the thinking first, with short Java snippets you can try in a scratch project.</p></div>
   <div class="feature"><h3>Articles on Java</h3><p>Concept pieces on the JDK features and design rules the project relies on, linked to official documentation.</p></div>
+  <div class="feature"><h3>Its source, on this site</h3><p>Every file of the project in a built-in code browser: a folder tree, highlighted code with line numbers, and links to any file. No clone or GitHub needed.</p></div>
 </div>
 <h2 id="repository-layout">How the repository is laid out</h2>
 <p>Everything lives in one repository. Each project has its own folder with its own build, and the site is generated from <code>site-src/</code> by a small Python script.</p>
