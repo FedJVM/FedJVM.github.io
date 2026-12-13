@@ -21,7 +21,7 @@
     <text x="780" y="122" fill="#9fb6cc" font-size="13" text-anchor="middle">mutation</text>
     <text x="870" y="100" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">P4</text>
     <text x="870" y="122" fill="#9fb6cc" font-size="13" text-anchor="middle">sharing</text>
-    <rect x="40" y="140" width="880" height="36" rx="8" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="40" y="140" width="880" height="36" rx="8" fill="#34506e"/>
     <text x="64" y="164" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R1</text>
     <text x="124" y="164" fill="#d6e2ee" font-size="15">One owning governor per resource</text>
     <circle cx="600" cy="158.0" r="8" fill="#f89820"/>
@@ -29,7 +29,7 @@
     <text x="64" y="200" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R2</text>
     <text x="124" y="200" fill="#d6e2ee" font-size="15">Identity is typed</text>
     <circle cx="690" cy="194.0" r="8" fill="#f89820"/>
-    <rect x="40" y="212" width="880" height="36" rx="8" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="40" y="212" width="880" height="36" rx="8" fill="#34506e"/>
     <text x="64" y="236" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R3</text>
     <text x="124" y="236" fill="#d6e2ee" font-size="15">Raw input is lifted at the boundary</text>
     <circle cx="690" cy="230.0" r="8" fill="#f89820"/>
@@ -37,21 +37,21 @@
     <text x="64" y="272" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R4</text>
     <text x="124" y="272" fill="#d6e2ee" font-size="15">Rejections are typed facts</text>
     <circle cx="690" cy="266.0" r="8" fill="#f89820"/>
-    <rect x="40" y="284" width="880" height="36" rx="8" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="40" y="284" width="880" height="36" rx="8" fill="#34506e"/>
     <text x="64" y="308" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R5</text>
     <text x="124" y="308" fill="#d6e2ee" font-size="15">Lifecycle states are distinct types</text>
     <circle cx="690" cy="302.0" r="8" fill="#f89820"/>
     <text x="64" y="344" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R6</text>
     <text x="124" y="344" fill="#d6e2ee" font-size="15">Mutations carry a capability</text>
     <circle cx="780" cy="338.0" r="8" fill="#f89820"/>
-    <rect x="40" y="356" width="880" height="36" rx="8" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="40" y="356" width="880" height="36" rx="8" fill="#34506e"/>
     <text x="64" y="380" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R7</text>
     <text x="124" y="380" fill="#d6e2ee" font-size="15">Every mutation is recorded</text>
     <circle cx="780" cy="374.0" r="8" fill="#f89820"/>
     <text x="64" y="416" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R8</text>
     <text x="124" y="416" fill="#d6e2ee" font-size="15">Sharing is by projection only</text>
     <circle cx="870" cy="410.0" r="8" fill="#f89820"/>
-    <rect x="40" y="428" width="880" height="36" rx="8" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="40" y="428" width="880" height="36" rx="8" fill="#34506e"/>
     <text x="64" y="452" fill="#ffd9b3" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">R9</text>
     <text x="124" y="452" fill="#d6e2ee" font-size="15">Rules are versioned data</text>
     <circle cx="600" cy="446.0" r="8" fill="#f89820"/>

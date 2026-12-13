@@ -13,25 +13,25 @@
   <rect width="960" height="440" rx="20" fill="url(#immutability-atomic-snapshot-swap-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">SWAPPING IMMUTABLE SNAPSHOTS</text>
-    <rect x="40" y="76" width="260" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="76" width="260" height="72" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="106" fill="#ffffff" font-size="17" font-weight="700">Reader A</text>
-    <text x="64" y="132" fill="#c8d6e4" font-size="14">read before the swap</text>
-    <rect x="350" y="76" width="260" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="132" fill="#eef4f9" font-size="14">read before the swap</text>
+    <rect x="350" y="76" width="260" height="72" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="374" y="106" fill="#ffffff" font-size="17" font-weight="700">Writer</text>
-    <text x="374" y="132" fill="#c8d6e4" font-size="14">builds v2 from v1, swaps it in</text>
-    <rect x="660" y="76" width="260" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="374" y="132" fill="#eef4f9" font-size="14">builds v2 from v1, swaps it in</text>
+    <rect x="660" y="76" width="260" height="72" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="684" y="106" fill="#ffffff" font-size="17" font-weight="700">Reader B</text>
-    <text x="684" y="132" fill="#c8d6e4" font-size="14">read after the swap</text>
-    <rect x="320" y="196" width="320" height="64" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="684" y="132" fill="#eef4f9" font-size="14">read after the swap</text>
+    <rect x="320" y="196" width="320" height="64" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="480" y="225" fill="#ffffff" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">AtomicReference&lt;ServerConfig&gt;</text>
-    <text x="480" y="247" fill="#c8d6e4" font-size="13" text-anchor="middle">compare-and-set, no lock</text>
+    <text x="480" y="247" fill="#fff4e8" font-size="13" text-anchor="middle">compare-and-set, no lock</text>
     <line x1="480" y1="150" x2="480" y2="192" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-atomic-snapshot-swap-arrow)"/>
-    <rect x="40" y="316" width="380" height="76" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="316" width="380" height="76" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="346" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">ServerConfig v1</text>
     <text x="64" y="372" fill="#c8d6e4" font-size="14">port 443 · never changes</text>
-    <rect x="540" y="316" width="380" height="76" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="540" y="316" width="380" height="76" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="564" y="346" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">ServerConfig v2</text>
-    <text x="564" y="372" fill="#c8d6e4" font-size="14">port 8443 · a new object</text>
+    <text x="564" y="372" fill="#eafaf0" font-size="14">port 8443 · a new object</text>
     <line x1="170" y1="150" x2="170" y2="312" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-atomic-snapshot-swap-arrow)"/>
     <line x1="790" y1="150" x2="790" y2="312" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-atomic-snapshot-swap-arrow)"/>
     <line x1="560" y1="262" x2="640" y2="312" stroke="#9fb6cc" stroke-width="2" marker-end="url(#immutability-atomic-snapshot-swap-arrow)"/>

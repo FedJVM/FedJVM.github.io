@@ -25,7 +25,7 @@ class KsArenaCanvas extends LitElement {
 
   static styles = css`
     :host { display: block; }
-    .stage { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: #081627; box-shadow: 0 20px 40px -30px rgb(0 0 0 / 0.8); }
+    .stage { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid #081627; background: #081627; box-shadow: 0 20px 40px -30px rgb(0 0 0 / 0.8); }
     canvas { display: block; width: 100%; aspect-ratio: 16 / 10; }
     .caption { position: absolute; left: 12px; bottom: 10px; padding: 3px 10px; border-radius: 999px; background: rgb(0 0 0 / 0.45); color: #cfe0ef; font: 600 12px var(--mono); }
     .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: #e5edf5; text-align: center; font: 600 17px var(--sans); background: rgb(6 16 28 / 0.55); }

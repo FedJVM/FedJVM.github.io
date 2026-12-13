@@ -13,32 +13,32 @@
   <rect width="960" height="440" rx="20" fill="url(#rules-are-data-configuration-fails-fast-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">A BAD SETTING STOPS STARTUP, NOT A MATCH</text>
-    <rect x="40" y="90" width="260" height="150" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="90" width="260" height="150" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">APPLICATION.YML</text>
     <text x="64" y="148" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" xml:space="preserve">keystone:</text>
     <text x="64" y="174" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" xml:space="preserve">  simulation:</text>
     <text x="64" y="200" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace" xml:space="preserve">    tick-rate-hz: 500</text>
-    <rect x="350" y="90" width="260" height="150" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
-    <text x="374" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">SPRING BOOT</text>
+    <rect x="350" y="90" width="260" height="150" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
+    <text x="374" y="116" fill="#eef4f9" font-size="13" font-weight="700" letter-spacing="1.5">SPRING BOOT</text>
     <text x="374" y="142" fill="#ffffff" font-size="18" font-weight="700">Binds records</text>
-    <text x="374" y="165" fill="#c8d6e4" font-size="14">@ConfigurationProperties</text>
-    <text x="374" y="188" fill="#c8d6e4" font-size="14">through constructors</text>
-    <rect x="660" y="90" width="260" height="150" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
-    <text x="684" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">COMPACT CONSTRUCTORS</text>
+    <text x="374" y="165" fill="#eef4f9" font-size="14">@ConfigurationProperties</text>
+    <text x="374" y="188" fill="#eef4f9" font-size="14">through constructors</text>
+    <rect x="660" y="90" width="260" height="150" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
+    <text x="684" y="116" fill="#fff4e8" font-size="13" font-weight="700" letter-spacing="1.5">COMPACT CONSTRUCTORS</text>
     <text x="684" y="142" fill="#ffffff" font-size="18" font-weight="700">Validate</text>
-    <text x="684" y="166" fill="#c8d6e4" font-size="15">same TimingRules</text>
-    <text x="684" y="190" fill="#c8d6e4" font-size="15">as every ruleset</text>
+    <text x="684" y="166" fill="#fff4e8" font-size="15">same TimingRules</text>
+    <text x="684" y="190" fill="#fff4e8" font-size="15">as every ruleset</text>
     <line x1="302" y1="165" x2="346" y2="165" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
     <line x1="612" y1="165" x2="656" y2="165" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
     <polyline points="740,242 740,268 260,268 260,290" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
     <line x1="840" y1="242" x2="840" y2="290" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rules-are-data-configuration-fails-fast-arrow)"/>
-    <rect x="40" y="294" width="440" height="110" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="294" width="440" height="110" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="324" fill="#ffffff" font-size="18" font-weight="700">Startup stops</text>
     <text x="64" y="348" fill="#c8d6e4" font-size="15">the message names the property</text>
     <text x="64" y="372" fill="#c8d6e4" font-size="15">and the limit it broke</text>
-    <rect x="620" y="294" width="300" height="110" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="620" y="294" width="300" height="110" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="644" y="324" fill="#ffffff" font-size="18" font-weight="700">Server starts</text>
-    <text x="644" y="348" fill="#c8d6e4" font-size="15">values become the</text>
-    <text x="644" y="372" fill="#c8d6e4" font-size="15">ruleset defaults</text>
+    <text x="644" y="348" fill="#eafaf0" font-size="15">values become the</text>
+    <text x="644" y="372" fill="#eafaf0" font-size="15">ruleset defaults</text>
   </g>
 </svg>

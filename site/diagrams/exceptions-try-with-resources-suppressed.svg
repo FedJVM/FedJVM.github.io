@@ -14,27 +14,27 @@
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">SUPPRESSED EXCEPTIONS</text>
     <text x="40" y="84" fill="#9fb6cc" font-size="14">try (var input = …; var output = …) { … }   closes in reverse order of declaration</text>
-    <rect x="40" y="108" width="260" height="96" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="108" width="260" height="96" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="142" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">try body</text>
     <text x="64" y="168" fill="#c8d6e4" font-size="15">throws A</text>
-    <text x="64" y="190" fill="#9fb6cc" font-size="13">primary</text>
-    <rect x="350" y="108" width="260" height="96" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="190" fill="#fff0ee" font-size="13">primary</text>
+    <rect x="350" y="108" width="260" height="96" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="374" y="142" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">output.close()</text>
     <text x="374" y="168" fill="#c8d6e4" font-size="15">throws B</text>
-    <text x="374" y="190" fill="#9fb6cc" font-size="13">suppressed</text>
-    <rect x="660" y="108" width="260" height="96" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="374" y="190" fill="#fff0ee" font-size="13">suppressed</text>
+    <rect x="660" y="108" width="260" height="96" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="684" y="142" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">input.close()</text>
     <text x="684" y="168" fill="#c8d6e4" font-size="15">throws C</text>
-    <text x="684" y="190" fill="#9fb6cc" font-size="13">suppressed</text>
+    <text x="684" y="190" fill="#fff0ee" font-size="13">suppressed</text>
     <line x1="302" y1="156" x2="346" y2="156" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-try-with-resources-suppressed-arrow)"/>
     <line x1="612" y1="156" x2="656" y2="156" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-try-with-resources-suppressed-arrow)"/>
     <line x1="170" y1="206" x2="170" y2="262" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-try-with-resources-suppressed-arrow)"/>
     <line x1="480" y1="206" x2="480" y2="262" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-try-with-resources-suppressed-arrow)"/>
     <line x1="790" y1="206" x2="790" y2="262" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-try-with-resources-suppressed-arrow)"/>
-    <rect x="40" y="266" width="880" height="112" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="40" y="266" width="880" height="112" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="64" y="300" fill="#ffffff" font-size="18" font-weight="700">A reaches the caller</text>
     <text x="64" y="330" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">A.getSuppressed()  →  [B, C]</text>
-    <text x="64" y="358" fill="#c8d6e4" font-size="14">A hand-written finally block would have let C replace A and hidden the real cause.</text>
+    <text x="64" y="358" fill="#fff4e8" font-size="14">A hand-written finally block would have let C replace A and hidden the real cause.</text>
     <text x="40" y="404" fill="#9fb6cc" font-size="14">Every close() still runs even if an earlier one throws.</text>
   </g>
 </svg>

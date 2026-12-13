@@ -13,21 +13,21 @@
   <rect width="960" height="400" rx="20" fill="url(#the-server-is-the-referee-match-lifecycle-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">A MATCH IS A SEALED TYPE WITH FOUR STATES</text>
-    <rect x="40" y="140" width="220" height="110" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="140" width="220" height="110" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="169" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">LobbyForming</text>
-    <text x="64" y="193" fill="#c8d6e4" font-size="15">players join</text>
-    <text x="64" y="217" fill="#c8d6e4" font-size="15">roster not yet fixed</text>
-    <rect x="330" y="120" width="280" height="150" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="64" y="193" fill="#eef4f9" font-size="15">players join</text>
+    <text x="64" y="217" fill="#eef4f9" font-size="15">roster not yet fixed</text>
+    <rect x="330" y="120" width="280" height="150" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="354" y="149" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">ActiveSimulation</text>
-    <text x="354" y="173" fill="#c8d6e4" font-size="15">roster, rules, tick</text>
-    <text x="354" y="197" fill="#c8d6e4" font-size="15">every player's physics</text>
-    <text x="354" y="221" fill="#c8d6e4" font-size="15">recent hitbox history</text>
-    <text x="354" y="245" fill="#c8d6e4" font-size="15">advanceTick() per tick</text>
-    <rect x="680" y="96" width="240" height="100" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="354" y="173" fill="#fff4e8" font-size="15">roster, rules, tick</text>
+    <text x="354" y="197" fill="#fff4e8" font-size="15">every player's physics</text>
+    <text x="354" y="221" fill="#fff4e8" font-size="15">recent hitbox history</text>
+    <text x="354" y="245" fill="#fff4e8" font-size="15">advanceTick() per tick</text>
+    <rect x="680" y="96" width="240" height="100" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="704" y="125" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Settled</text>
-    <text x="704" y="149" fill="#c8d6e4" font-size="15">rewards equal the table</text>
-    <text x="704" y="173" fill="#c8d6e4" font-size="15">paid exactly once</text>
-    <rect x="680" y="220" width="240" height="100" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="704" y="149" fill="#eafaf0" font-size="15">rewards equal the table</text>
+    <text x="704" y="173" fill="#eafaf0" font-size="15">paid exactly once</text>
+    <rect x="680" y="220" width="240" height="100" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="704" y="249" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">QuarantinedVoid</text>
     <text x="704" y="273" fill="#c8d6e4" font-size="15">anti-cheat breach</text>
     <text x="704" y="297" fill="#c8d6e4" font-size="15">pays nothing</text>

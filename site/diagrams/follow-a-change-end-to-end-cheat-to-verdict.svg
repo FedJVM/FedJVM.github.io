@@ -16,44 +16,44 @@
   <rect width="960" height="500" rx="20" fill="url(#follow-a-change-end-to-end-cheat-to-verdict-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">FROM A CHEAT TO A VERDICT</text>
-    <rect x="40" y="80" width="260" height="100" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="80" width="260" height="100" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="112" fill="#ffffff" font-size="16" font-weight="700">Hacked intent</text>
     <text x="64" y="140" fill="#c8d6e4" font-size="14">teleport, stale tick,</text>
     <text x="64" y="162" fill="#c8d6e4" font-size="14">bad aim, rapid fire</text>
     <line x1="302" y1="130" x2="346" y2="130" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-cheat-to-verdict-arrow)"/>
-    <rect x="350" y="80" width="260" height="100" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="350" y="80" width="260" height="100" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="374" y="112" fill="#ffffff" font-size="16" font-weight="700">Lift and check</text>
-    <text x="374" y="140" fill="#c8d6e4" font-size="14">field and aggregate</text>
-    <text x="374" y="162" fill="#c8d6e4" font-size="14">rules, per tick</text>
+    <text x="374" y="140" fill="#eef4f9" font-size="14">field and aggregate</text>
+    <text x="374" y="162" fill="#eef4f9" font-size="14">rules, per tick</text>
     <line x1="612" y1="130" x2="656" y2="130" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-cheat-to-verdict-arrow)"/>
-    <rect x="660" y="80" width="260" height="100" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="660" y="80" width="260" height="100" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="684" y="112" fill="#ffffff" font-size="16" font-weight="700">Refused</text>
     <text x="684" y="140" fill="#c8d6e4" font-size="14">named rule and level,</text>
     <text x="684" y="162" fill="#c8d6e4" font-size="14">match untouched</text>
-    <rect x="40" y="220" width="260" height="100" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="40" y="220" width="260" height="100" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="64" y="252" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">QuarantinedVoid</text>
-    <text x="64" y="280" fill="#c8d6e4" font-size="14">frozen, unpaid; case</text>
-    <text x="64" y="302" fill="#c8d6e4" font-size="14">opens as Quarantined</text>
+    <text x="64" y="280" fill="#fff4e8" font-size="14">frozen, unpaid; case</text>
+    <text x="64" y="302" fill="#fff4e8" font-size="14">opens as Quarantined</text>
     <line x1="346" y1="270" x2="302" y2="270" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-cheat-to-verdict-arrow)"/>
-    <rect x="350" y="220" width="260" height="100" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="350" y="220" width="260" height="100" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="374" y="252" fill="#ffffff" font-size="16" font-weight="700">Anti-cheat governor</text>
-    <text x="374" y="280" fill="#c8d6e4" font-size="14">counts strikes; at 5</text>
-    <text x="374" y="302" fill="#c8d6e4" font-size="14">it quarantines</text>
+    <text x="374" y="280" fill="#fff4e8" font-size="14">counts strikes; at 5</text>
+    <text x="374" y="302" fill="#fff4e8" font-size="14">it quarantines</text>
     <line x1="656" y1="270" x2="612" y2="270" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-cheat-to-verdict-arrow)"/>
-    <rect x="660" y="220" width="260" height="100" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="660" y="220" width="260" height="100" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="684" y="252" fill="#ffffff" font-size="16" font-weight="700">Rejection fact</text>
     <text x="684" y="280" fill="#c8d6e4" font-size="14">rule, player, match,</text>
     <text x="684" y="302" fill="#c8d6e4" font-size="14">published as data</text>
     <line x1="790" y1="182" x2="790" y2="216" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-cheat-to-verdict-arrow)"/>
     <line x1="170" y1="322" x2="170" y2="356" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-cheat-to-verdict-arrow)"/>
-    <rect x="40" y="360" width="260" height="100" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="360" width="260" height="100" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="392" fill="#ffffff" font-size="16" font-weight="700">Morgan reviews</text>
     <text x="64" y="420" fill="#c8d6e4" font-size="14">evidence with tick,</text>
     <text x="64" y="442" fill="#c8d6e4" font-size="14">rule and score</text>
     <line x1="302" y1="410" x2="346" y2="410" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-cheat-to-verdict-arrow)"/>
-    <rect x="350" y="360" width="570" height="100" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="350" y="360" width="570" height="100" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="374" y="392" fill="#ffffff" font-size="16" font-weight="700">Uphold or overturn</text>
-    <text x="374" y="420" fill="#c8d6e4" font-size="14">upheld: account restricted, queueing refused (PLAYER_STANDING)</text>
-    <text x="374" y="442" fill="#c8d6e4" font-size="14">overturned: no penalty; either way a transition is logged</text>
+    <text x="374" y="420" fill="#eafaf0" font-size="14">upheld: account restricted, queueing refused (PLAYER_STANDING)</text>
+    <text x="374" y="442" fill="#eafaf0" font-size="14">overturned: no penalty; either way a transition is logged</text>
   </g>
 </svg>

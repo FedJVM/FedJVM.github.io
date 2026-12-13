@@ -13,7 +13,7 @@
   <rect width="960" height="380" rx="20" fill="url(#typed-identity-swapped-arguments-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">THE SAME SWAP, TWO OUTCOMES</text>
-    <rect x="40" y="84" width="430" height="270" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="84" width="430" height="270" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="110" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">EVERY ID IS A STRING</text>
     <text x="64" y="150" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">join(String matchId,</text>
     <text x="109" y="174" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">String playerId,</text>
@@ -21,13 +21,13 @@
     <text x="64" y="240" fill="#ffd9b3" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">join(playerId, matchId, tenantId)</text>
     <text x="64" y="290" fill="#ffffff" font-size="17" font-weight="700">compiles and runs</text>
     <text x="64" y="318" fill="#d6e2ee" font-size="15">a player is looked up as a match</text>
-    <rect x="490" y="84" width="430" height="270" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
-    <text x="514" y="110" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">ONE RECORD PER KIND</text>
+    <rect x="490" y="84" width="430" height="270" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
+    <text x="514" y="110" fill="#eafaf0" font-size="13" font-weight="700" letter-spacing="1.5">ONE RECORD PER KIND</text>
     <text x="514" y="150" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">join(MatchId matchId,</text>
     <text x="559" y="174" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">PlayerId playerId,</text>
     <text x="559" y="198" fill="#ffffff" font-size="15" font-family="ui-monospace, Menlo, Consolas, monospace">TenantId tenantId)</text>
-    <text x="514" y="240" fill="#ffd9b3" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">join(playerId, matchId, tenantId)</text>
+    <text x="514" y="240" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">join(playerId, matchId, tenantId)</text>
     <text x="514" y="290" fill="#ffffff" font-size="17" font-weight="700">does not compile</text>
-    <text x="514" y="318" fill="#d6e2ee" font-size="15">the compiler names the mismatch</text>
+    <text x="514" y="318" fill="#eafaf0" font-size="15">the compiler names the mismatch</text>
   </g>
 </svg>

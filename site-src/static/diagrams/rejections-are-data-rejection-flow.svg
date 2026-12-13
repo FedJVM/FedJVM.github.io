@@ -13,11 +13,11 @@
   <rect width="960" height="520" rx="20" fill="url(#rejections-are-data-rejection-flow-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONE REJECTION, TWO DESTINATIONS</text>
-    <rect x="40" y="90" width="400" height="92" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="90" width="400" height="92" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">DEEP IN THE DOMAIN</text>
     <text x="64" y="140" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">ConstraintViolation(RuleId)</text>
-    <rect x="520" y="90" width="400" height="92" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
-    <text x="544" y="116" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">WHERE THE INTENT IS SUBMITTED</text>
+    <rect x="520" y="90" width="400" height="92" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
+    <text x="544" y="116" fill="#fff4e8" font-size="13" font-weight="700" letter-spacing="1.5">WHERE THE INTENT IS SUBMITTED</text>
     <text x="544" y="142" fill="#ffffff" font-size="18" font-weight="700">Governor catches it</text>
     <line x1="442" y1="136" x2="516" y2="136" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
     <text x="479" y="124" fill="#9fb6cc" font-size="13" text-anchor="middle">throw</text>
@@ -25,20 +25,20 @@
     <line x1="820" y1="184" x2="820" y2="244" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
     <text x="40" y="236" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">TO THE CALLER</text>
     <text x="520" y="236" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">AS EVIDENCE</text>
-    <rect x="40" y="248" width="400" height="100" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="248" width="400" height="100" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="278" fill="#ffffff" font-size="18" font-weight="700">Rejected outcome</text>
     <text x="64" y="302" fill="#c8d6e4" font-size="15">problem+json · rule id · level</text>
     <text x="64" y="326" fill="#c8d6e4" font-size="15">status from the level</text>
-    <rect x="520" y="248" width="400" height="100" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="520" y="248" width="400" height="100" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="544" y="278" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">RejectionFact</text>
-    <text x="544" y="302" fill="#c8d6e4" font-size="15">actor · resource · rule · time</text>
-    <text x="544" y="326" fill="#c8d6e4" font-size="15">published on an event topic</text>
+    <text x="544" y="302" fill="#eef4f9" font-size="15">actor · resource · rule · time</text>
+    <text x="544" y="326" fill="#eef4f9" font-size="15">published on an event topic</text>
     <line x1="720" y1="350" x2="720" y2="380" stroke="#9fb6cc" stroke-width="2" marker-end="url(#rejections-are-data-rejection-flow-arrow)"/>
-    <rect x="520" y="384" width="400" height="108" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="520" y="384" width="400" height="108" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="544" y="414" fill="#ffffff" font-size="18" font-weight="700">Anti-cheat counts it</text>
-    <text x="544" y="438" fill="#c8d6e4" font-size="15">field and aggregate rules only</text>
-    <text x="544" y="462" fill="#c8d6e4" font-size="15">5 by default: quarantine + case</text>
-    <rect x="40" y="384" width="400" height="108" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="544" y="438" fill="#fff4e8" font-size="15">field and aggregate rules only</text>
+    <text x="544" y="462" fill="#fff4e8" font-size="15">5 by default: quarantine + case</text>
+    <rect x="40" y="384" width="400" height="108" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="414" fill="#ffffff" font-size="18" font-weight="700">The client can act</text>
     <text x="64" y="438" fill="#c8d6e4" font-size="15">show a translated message</text>
     <text x="64" y="462" fill="#c8d6e4" font-size="15">keyed by the stable rule id</text>

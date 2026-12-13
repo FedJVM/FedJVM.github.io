@@ -16,7 +16,7 @@
   <rect width="960" height="390" rx="20" fill="url(#lifecycles-with-sealed-types-enum-vs-sealed-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">STATUS ENUM VERSUS SEALED STATES</text>
-    <rect x="40" y="80" width="420" height="270" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="80" width="420" height="270" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="114" fill="#ffffff" font-size="17" font-weight="700">Before: one class</text>
     <text x="64" y="156" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">status = LIVE</text>
     <text x="64" y="184" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">signature = null</text>
@@ -25,14 +25,14 @@
     <text x="64" y="304" fill="#c8d6e4" font-size="14">nothing stops a live release</text>
     <text x="64" y="326" fill="#c8d6e4" font-size="14">with no signature</text>
     <line x1="462" y1="215" x2="496" y2="215" stroke="#9fb6cc" stroke-width="2" marker-end="url(#lifecycles-with-sealed-types-enum-vs-sealed-arrow)"/>
-    <rect x="500" y="80" width="420" height="270" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="500" y="80" width="420" height="270" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="524" y="114" fill="#ffffff" font-size="17" font-weight="700">After: one record per state</text>
     <text x="524" y="156" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Staged(stagedAt)</text>
     <text x="524" y="184" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Published(signature, at)</text>
     <text x="524" y="212" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">FederatedLive(signature,</text>
     <text x="524" y="240" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">  partners, since)</text>
     <text x="524" y="268" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Retired(signature, ...)</text>
-    <text x="524" y="304" fill="#c8d6e4" font-size="14">a live release always has</text>
-    <text x="524" y="326" fill="#c8d6e4" font-size="14">a signature, by construction</text>
+    <text x="524" y="304" fill="#eafaf0" font-size="14">a live release always has</text>
+    <text x="524" y="326" fill="#eafaf0" font-size="14">a signature, by construction</text>
   </g>
 </svg>

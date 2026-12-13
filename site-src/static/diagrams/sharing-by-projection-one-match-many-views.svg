@@ -13,30 +13,30 @@
   <rect width="960" height="480" rx="20" fill="url(#sharing-by-projection-one-match-many-views-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">THE RESOURCE STAYS HOME; VIEWS TRAVEL</text>
-    <rect x="300" y="84" width="360" height="100" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
-    <text x="324" y="110" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">ARENA GOVERNOR</text>
+    <rect x="300" y="84" width="360" height="100" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
+    <text x="324" y="110" fill="#fff4e8" font-size="13" font-weight="700" letter-spacing="1.5">ARENA GOVERNOR</text>
     <text x="324" y="136" fill="#ffffff" font-size="18" font-weight="700">Match resource</text>
-    <text x="324" y="160" fill="#c8d6e4" font-size="15">never serialized</text>
+    <text x="324" y="160" fill="#fff4e8" font-size="15">never serialized</text>
     <polyline points="480,186 480,214 180.0,214 180.0,246" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sharing-by-projection-one-match-many-views-arrow)"/>
-    <rect x="40" y="250" width="280" height="176" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="40" y="250" width="280" height="176" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="64" y="278" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">PlayerMatchView</text>
-    <text x="64" y="302" fill="#c8d6e4" font-size="15">own position, ammo,</text>
-    <text x="64" y="326" fill="#c8d6e4" font-size="15">cooldowns, velocity</text>
-    <text x="64" y="350" fill="#c8d6e4" font-size="15">opponents only if</text>
-    <text x="64" y="374" fill="#c8d6e4" font-size="15">perceivable</text>
+    <text x="64" y="302" fill="#eafaf0" font-size="15">own position, ammo,</text>
+    <text x="64" y="326" fill="#eafaf0" font-size="15">cooldowns, velocity</text>
+    <text x="64" y="350" fill="#eafaf0" font-size="15">opponents only if</text>
+    <text x="64" y="374" fill="#eafaf0" font-size="15">perceivable</text>
     <polyline points="480,186 480,214 480.0,214 480.0,246" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sharing-by-projection-one-match-many-views-arrow)"/>
-    <rect x="340" y="250" width="280" height="176" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="340" y="250" width="280" height="176" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="364" y="278" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">SpectatorMatchView</text>
-    <text x="364" y="302" fill="#c8d6e4" font-size="15">every player's</text>
-    <text x="364" y="326" fill="#c8d6e4" font-size="15">live position</text>
-    <text x="364" y="350" fill="#c8d6e4" font-size="15">no seed, no origins</text>
+    <text x="364" y="302" fill="#eafaf0" font-size="15">every player's</text>
+    <text x="364" y="326" fill="#eafaf0" font-size="15">live position</text>
+    <text x="364" y="350" fill="#eafaf0" font-size="15">no seed, no origins</text>
     <polyline points="480,186 480,214 780.0,214 780.0,246" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sharing-by-projection-one-match-many-views-arrow)"/>
-    <rect x="640" y="250" width="280" height="176" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="640" y="250" width="280" height="176" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="664" y="278" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">OperatorMatchView</text>
-    <text x="664" y="302" fill="#c8d6e4" font-size="15">everything, for</text>
-    <text x="664" y="326" fill="#c8d6e4" font-size="15">everyone</text>
-    <text x="664" y="350" fill="#c8d6e4" font-size="15">physics seed, ruleset</text>
-    <text x="664" y="374" fill="#c8d6e4" font-size="15">partner origins</text>
+    <text x="664" y="302" fill="#eafaf0" font-size="15">everything, for</text>
+    <text x="664" y="326" fill="#eafaf0" font-size="15">everyone</text>
+    <text x="664" y="350" fill="#eafaf0" font-size="15">physics seed, ruleset</text>
+    <text x="664" y="374" fill="#eafaf0" font-size="15">partner origins</text>
     <text x="480" y="464" fill="#9fb6cc" font-size="15" text-anchor="middle">A new domain field stays invisible until someone writes it into a view.</text>
   </g>
 </svg>

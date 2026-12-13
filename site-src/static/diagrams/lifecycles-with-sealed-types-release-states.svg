@@ -16,31 +16,31 @@
   <rect width="960" height="450" rx="20" fill="url(#lifecycles-with-sealed-types-release-states-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">RELEASE LIFECYCLE AS SEALED TYPES</text>
-    <rect x="40" y="90" width="175" height="150" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="90" width="175" height="150" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="124" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Staged</text>
     <text x="64" y="160" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">stagedAt</text>
     <text x="245" y="154" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">sign</text>
     <line x1="217" y1="166" x2="271" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#lifecycles-with-sealed-types-release-states-arrow)"/>
-    <rect x="275" y="90" width="175" height="150" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="275" y="90" width="175" height="150" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="299" y="124" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Published</text>
-    <text x="299" y="160" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">signature</text>
-    <text x="299" y="184" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">publishedAt</text>
+    <text x="299" y="160" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">signature</text>
+    <text x="299" y="184" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">publishedAt</text>
     <text x="480" y="154" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">goLive</text>
     <line x1="452" y1="166" x2="506" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#lifecycles-with-sealed-types-release-states-arrow)"/>
-    <rect x="510" y="90" width="175" height="150" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="510" y="90" width="175" height="150" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="534" y="124" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">FederatedLive</text>
-    <text x="534" y="160" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">signature</text>
-    <text x="534" y="184" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">partners</text>
-    <text x="534" y="208" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">liveSince</text>
+    <text x="534" y="160" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">signature</text>
+    <text x="534" y="184" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">partners</text>
+    <text x="534" y="208" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">liveSince</text>
     <text x="715" y="154" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">retire</text>
     <line x1="687" y1="166" x2="741" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#lifecycles-with-sealed-types-release-states-arrow)"/>
-    <rect x="745" y="90" width="175" height="150" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="745" y="90" width="175" height="150" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="769" y="124" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Retired</text>
     <text x="769" y="160" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">signature</text>
     <text x="769" y="184" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">replacement?</text>
     <text x="769" y="208" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">retiredAt</text>
     <path d="M 127 242 C 127 312, 510 312, 545 246" fill="none" stroke="#ff8b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#lifecycles-with-sealed-types-release-states-danger)"/>
-    <rect x="40" y="336" width="880" height="84" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="336" width="880" height="84" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="368" fill="#ffffff" font-size="16" font-weight="700">Illegal: Staged to FederatedLive</text>
     <text x="64" y="396" fill="#c8d6e4" font-size="14">Staged has no goLive method; a request by ID is refused with RELEASE_STATE, HTTP 409 in Keystone</text>
   </g>

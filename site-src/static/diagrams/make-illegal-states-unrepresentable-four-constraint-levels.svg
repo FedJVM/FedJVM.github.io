@@ -16,35 +16,35 @@
     <text x="450" y="84" fill="#9fb6cc" font-size="13" font-weight="700" letter-spacing="1.5">WHERE IT LIVES</text>
     <text x="720" y="84" fill="#9fb6cc" font-size="13" font-weight="700" letter-spacing="1.5">HTTP</text>
     <text x="830" y="84" fill="#9fb6cc" font-size="13" font-weight="700" letter-spacing="1.5">RULES</text>
-    <rect x="40" y="104" width="880" height="92" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
-    <text x="64" y="130" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 1 · FIELD</text>
+    <rect x="40" y="104" width="880" height="92" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
+    <text x="64" y="130" fill="#eef4f9" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 1 · FIELD</text>
     <text x="64" y="156" fill="#ffffff" font-size="18" font-weight="700">Is this one value valid?</text>
-    <text x="450" y="144" fill="#d6e2ee" font-size="15">record compact constructor</text>
-    <text x="450" y="170" fill="#9fb6cc" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">SEMVER_FORMAT</text>
+    <text x="450" y="144" fill="#eef4f9" font-size="15">record compact constructor</text>
+    <text x="450" y="170" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">SEMVER_FORMAT</text>
     <rect x="704" y="134" width="96" height="30" rx="15.0" fill="#f89820"/>
     <text x="752.0" y="154.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">422</text>
     <text x="850" y="156" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">28</text>
-    <rect x="40" y="208" width="880" height="92" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
-    <text x="64" y="234" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 2 · AGGREGATE</text>
+    <rect x="40" y="208" width="880" height="92" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
+    <text x="64" y="234" fill="#eef4f9" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 2 · AGGREGATE</text>
     <text x="64" y="260" fill="#ffffff" font-size="18" font-weight="700">Do these fields agree?</text>
-    <text x="450" y="248" fill="#d6e2ee" font-size="15">record holding all the fields</text>
-    <text x="450" y="274" fill="#9fb6cc" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">REWARD_CONSERVATION</text>
+    <text x="450" y="248" fill="#eef4f9" font-size="15">record holding all the fields</text>
+    <text x="450" y="274" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">REWARD_CONSERVATION</text>
     <rect x="704" y="238" width="96" height="30" rx="15.0" fill="#f89820"/>
     <text x="752.0" y="258.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">422</text>
     <text x="850" y="260" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">22</text>
-    <rect x="40" y="312" width="880" height="92" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
-    <text x="64" y="338" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 3 · LIFECYCLE</text>
+    <rect x="40" y="312" width="880" height="92" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
+    <text x="64" y="338" fill="#fff4e8" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 3 · LIFECYCLE</text>
     <text x="64" y="364" fill="#ffffff" font-size="18" font-weight="700">Is it legal in this state?</text>
-    <text x="450" y="352" fill="#d6e2ee" font-size="15">sealed state types</text>
-    <text x="450" y="378" fill="#9fb6cc" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">RULESET_STATE</text>
+    <text x="450" y="352" fill="#fff4e8" font-size="15">sealed state types</text>
+    <text x="450" y="378" fill="#fff4e8" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">RULESET_STATE</text>
     <rect x="704" y="342" width="96" height="30" rx="15.0" fill="#f89820"/>
     <text x="752.0" y="362.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">409</text>
     <text x="850" y="364" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">12</text>
-    <rect x="40" y="416" width="880" height="92" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
-    <text x="64" y="442" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 4 · AUTHORIZATION</text>
+    <rect x="40" y="416" width="880" height="92" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
+    <text x="64" y="442" fill="#fff4e8" font-size="13" font-weight="700" letter-spacing="1.5">LEVEL 4 · AUTHORIZATION</text>
     <text x="64" y="468" fill="#ffffff" font-size="18" font-weight="700">May this caller ask?</text>
-    <text x="450" y="456" fill="#d6e2ee" font-size="15">capability from the boundary</text>
-    <text x="450" y="482" fill="#9fb6cc" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">CAPABILITY_SCOPE</text>
+    <text x="450" y="456" fill="#fff4e8" font-size="15">capability from the boundary</text>
+    <text x="450" y="482" fill="#fff4e8" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">CAPABILITY_SCOPE</text>
     <rect x="704" y="446" width="96" height="30" rx="15.0" fill="#f89820"/>
     <text x="752.0" y="466.04" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">401 / 403</text>
     <text x="850" y="468" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">6</text>

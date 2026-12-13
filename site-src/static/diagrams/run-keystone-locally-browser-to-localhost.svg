@@ -16,25 +16,25 @@
   <rect width="960" height="430" rx="20" fill="url(#run-keystone-locally-browser-to-localhost-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">HOW THE DEMO REACHES YOUR SERVER</text>
-    <rect x="40" y="80" width="360" height="220" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="80" width="360" height="220" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="112" fill="#ffffff" font-size="17" font-weight="700">Your browser</text>
-    <rect x="64" y="128" width="312" height="80" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="64" y="128" width="312" height="80" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="88" y="160" fill="#ffffff" font-size="16" font-weight="700">Demo page</text>
-    <text x="88" y="188" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">https://fedjvm.github.io</text>
+    <text x="88" y="188" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">https://fedjvm.github.io</text>
     <text x="64" y="244" fill="#d6e2ee" font-size="15">Chrome · Edge · Firefox</text>
-    <text x="64" y="270" fill="#9fb6cc" font-size="14">allow local network access</text>
+    <text x="64" y="270" fill="#eef4f9" font-size="14">allow local network access</text>
     <text x="480" y="140" fill="#9fb6cc" font-size="13" text-anchor="middle">real API calls</text>
     <line x1="402" y1="152" x2="556" y2="152" stroke="#9fb6cc" stroke-width="2" marker-end="url(#run-keystone-locally-browser-to-localhost-arrow)"/>
     <text x="480" y="228" fill="#9fb6cc" font-size="13" text-anchor="middle">CORS: origin allowed</text>
     <line x1="556" y1="240" x2="402" y2="240" stroke="#9fb6cc" stroke-width="2" marker-end="url(#run-keystone-locally-browser-to-localhost-arrow)"/>
-    <rect x="560" y="80" width="360" height="220" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="560" y="80" width="360" height="220" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="584" y="112" fill="#ffffff" font-size="17" font-weight="700">Keystone on :8080</text>
-    <text x="584" y="146" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">ALLOWED ORIGINS</text>
-    <text x="584" y="174" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">https://FedJVM.github.io</text>
-    <text x="584" y="198" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">http://localhost:[*]</text>
-    <text x="584" y="222" fill="#d6e2ee" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">http://127.0.0.1:[*]</text>
-    <text x="584" y="270" fill="#9fb6cc" font-size="14">a bare * is refused at start-up</text>
-    <rect x="40" y="324" width="880" height="76" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="584" y="146" fill="#eafaf0" font-size="13" font-weight="700" letter-spacing="1.5">ALLOWED ORIGINS</text>
+    <text x="584" y="174" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">https://FedJVM.github.io</text>
+    <text x="584" y="198" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">http://localhost:[*]</text>
+    <text x="584" y="222" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">http://127.0.0.1:[*]</text>
+    <text x="584" y="270" fill="#eafaf0" font-size="14">a bare * is refused at start-up</text>
+    <rect x="40" y="324" width="880" height="76" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="354" fill="#ffffff" font-size="16" font-weight="700">Safari</text>
     <text x="64" y="380" fill="#c8d6e4" font-size="14">blocks http://localhost from an https page, so the demo cannot connect there</text>
   </g>

@@ -13,23 +13,23 @@
   <rect width="960" height="460" rx="20" fill="url(#sealed-classes-order-state-machine-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">A SEALED STATE MACHINE</text>
-    <rect x="40" y="100" width="220" height="132" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="100" width="220" height="132" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="134" fill="#ffffff" font-size="18" font-weight="700">Placed</text>
-    <text x="64" y="164" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">placedAt</text>
-    <rect x="370" y="100" width="220" height="132" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <text x="64" y="164" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">placedAt</text>
+    <rect x="370" y="100" width="220" height="132" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="394" y="134" fill="#ffffff" font-size="18" font-weight="700">Paid</text>
-    <text x="394" y="164" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">placedAt</text>
-    <text x="394" y="185" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paymentReference</text>
-    <text x="394" y="206" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paidAt</text>
-    <rect x="700" y="100" width="220" height="132" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="394" y="164" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">placedAt</text>
+    <text x="394" y="185" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paymentReference</text>
+    <text x="394" y="206" fill="#eef4f9" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paidAt</text>
+    <rect x="700" y="100" width="220" height="132" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="724" y="134" fill="#ffffff" font-size="18" font-weight="700">Shipped</text>
-    <text x="724" y="164" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paymentReference</text>
-    <text x="724" y="185" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">trackingNumber</text>
+    <text x="724" y="164" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">paymentReference</text>
+    <text x="724" y="185" fill="#eafaf0" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">trackingNumber</text>
     <line x1="262" y1="166" x2="366" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-order-state-machine-arrow)"/>
     <text x="314" y="154" fill="#ffd9b3" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">pay(…)</text>
     <line x1="592" y1="166" x2="696" y2="166" stroke="#9fb6cc" stroke-width="2" marker-end="url(#sealed-classes-order-state-machine-arrow)"/>
     <text x="644" y="154" fill="#ffd9b3" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">ship(…)</text>
-    <rect x="370" y="300" width="220" height="80" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="370" y="300" width="220" height="80" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="394" y="332" fill="#ffffff" font-size="18" font-weight="700">Cancelled</text>
     <text x="394" y="358" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">reason</text>
     <path d="M150,234 L150,340 L366,340" fill="none" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#sealed-classes-order-state-machine-arrow)"/>

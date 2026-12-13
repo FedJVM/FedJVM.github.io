@@ -13,19 +13,19 @@
   <rect width="960" height="400" rx="20" fill="url(#trust-across-websites-partner-lifecycle-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONLY AN OPERATOR ADMITS OR REMOVES A PARTNER</text>
-    <rect x="40" y="120" width="190" height="104" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="120" width="190" height="104" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Pending</text>
-    <text x="64" y="174" fill="#c8d6e4" font-size="15">applied, can do</text>
-    <text x="64" y="198" fill="#c8d6e4" font-size="15">almost nothing</text>
-    <rect x="270" y="120" width="190" height="104" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <text x="64" y="174" fill="#eef4f9" font-size="15">applied, can do</text>
+    <text x="64" y="198" fill="#eef4f9" font-size="15">almost nothing</text>
+    <rect x="270" y="120" width="190" height="104" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="294" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Active</text>
-    <text x="294" y="174" fill="#c8d6e4" font-size="15">embeds players,</text>
-    <text x="294" y="198" fill="#c8d6e4" font-size="15">gets notices</text>
-    <rect x="500" y="120" width="190" height="104" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="294" y="174" fill="#eafaf0" font-size="15">embeds players,</text>
+    <text x="294" y="198" fill="#eafaf0" font-size="15">gets notices</text>
+    <rect x="500" y="120" width="190" height="104" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="524" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Suspended</text>
-    <text x="524" y="174" fill="#c8d6e4" font-size="15">reads settings</text>
-    <text x="524" y="198" fill="#c8d6e4" font-size="15">only</text>
-    <rect x="730" y="120" width="190" height="104" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="524" y="174" fill="#fff4e8" font-size="15">reads settings</text>
+    <text x="524" y="198" fill="#fff4e8" font-size="15">only</text>
+    <rect x="730" y="120" width="190" height="104" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="754" y="150" fill="#ffffff" font-size="18" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">Offboarded</text>
     <text x="754" y="174" fill="#c8d6e4" font-size="15">permanent, key</text>
     <text x="754" y="198" fill="#c8d6e4" font-size="15">matches nothing</text>

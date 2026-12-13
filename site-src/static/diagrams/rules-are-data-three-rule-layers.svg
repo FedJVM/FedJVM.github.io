@@ -26,11 +26,11 @@
     <text x="900" y="408" fill="#9fb6cc" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">4.0</text>
     <text x="40" y="124" fill="#ffffff" font-size="17" font-weight="700">Platform ceilings</text>
     <text x="40" y="146" fill="#9fb6cc" font-size="14">set by Keystone</text>
-    <rect x="337.5" y="104" width="562.5" height="44" rx="10" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="337.5" y="104" width="562.5" height="44" rx="10" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="618.75" y="132" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">0.25 to 4.0</text>
     <text x="40" y="194" fill="#ffffff" font-size="17" font-weight="700">Game ruleset</text>
     <text x="40" y="216" fill="#9fb6cc" font-size="14">set by the developer</text>
-    <rect x="375.0" y="174" width="225.0" height="44" rx="10" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="375.0" y="174" width="225.0" height="44" rx="10" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="487.5" y="202" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">0.5 to 2.0</text>
     <text x="40" y="264" fill="#ffffff" font-size="17" font-weight="700">Partner saves</text>
     <text x="40" y="286" fill="#9fb6cc" font-size="14">accepted: inside the platform</text>

@@ -16,31 +16,31 @@
   <rect width="960" height="360" rx="20" fill="url(#share-through-projections-one-way-flow-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">DATA FLOWS ONE WAY</text>
-    <rect x="40" y="80" width="160" height="140" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="80" width="160" height="140" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="114" fill="#ffffff" font-size="17" font-weight="700">JSON in</text>
     <text x="64" y="146" fill="#c8d6e4" font-size="14">raw strings,</text>
     <text x="64" y="168" fill="#c8d6e4" font-size="14">request record</text>
     <text x="240" y="138" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">lift()</text>
     <line x1="202" y1="152" x2="276" y2="152" stroke="#9fb6cc" stroke-width="2" marker-end="url(#share-through-projections-one-way-flow-arrow)"/>
-    <rect x="280" y="80" width="160" height="140" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="280" y="80" width="160" height="140" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="304" y="114" fill="#ffffff" font-size="17" font-weight="700">Domain</text>
-    <text x="304" y="146" fill="#c8d6e4" font-size="14">typed IDs,</text>
-    <text x="304" y="168" fill="#c8d6e4" font-size="14">Version, sealed</text>
-    <text x="304" y="190" fill="#c8d6e4" font-size="14">state</text>
+    <text x="304" y="146" fill="#fff4e8" font-size="14">typed IDs,</text>
+    <text x="304" y="168" fill="#fff4e8" font-size="14">Version, sealed</text>
+    <text x="304" y="190" fill="#fff4e8" font-size="14">state</text>
     <text x="480" y="138" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">of(...)</text>
     <line x1="442" y1="152" x2="516" y2="152" stroke="#9fb6cc" stroke-width="2" marker-end="url(#share-through-projections-one-way-flow-arrow)"/>
-    <rect x="520" y="80" width="160" height="140" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="520" y="80" width="160" height="140" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="544" y="114" fill="#ffffff" font-size="17" font-weight="700">View</text>
-    <text x="544" y="146" fill="#c8d6e4" font-size="14">strings, numbers,</text>
-    <text x="544" y="168" fill="#c8d6e4" font-size="14">a state name</text>
+    <text x="544" y="146" fill="#eafaf0" font-size="14">strings, numbers,</text>
+    <text x="544" y="168" fill="#eafaf0" font-size="14">a state name</text>
     <text x="720" y="138" fill="#ffd9b3" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">serialise</text>
     <line x1="682" y1="152" x2="756" y2="152" stroke="#9fb6cc" stroke-width="2" marker-end="url(#share-through-projections-one-way-flow-arrow)"/>
-    <rect x="760" y="80" width="160" height="140" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="760" y="80" width="160" height="140" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="784" y="114" fill="#ffffff" font-size="17" font-weight="700">JSON out</text>
     <text x="784" y="146" fill="#c8d6e4" font-size="14">one shape per</text>
     <text x="784" y="168" fill="#c8d6e4" font-size="14">consumer</text>
     <path d="M 600 222 C 600 270, 360 270, 360 226" fill="none" stroke="#ff8b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#share-through-projections-one-way-flow-danger)"/>
-    <rect x="40" y="280" width="880" height="56" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="280" width="880" height="56" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="314" fill="#ffffff" font-size="15">Never: a view deserialised back into the domain, or a domain record serialised directly.</text>
   </g>
 </svg>

@@ -20,25 +20,25 @@
     <text x="240" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">RELEASE DESK RULE</text>
     <text x="470" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">JAVA HOME</text>
     <text x="780" y="96" fill="#ffd9b3" font-size="13" font-weight="700" letter-spacing="1.5">HTTP</text>
-    <rect x="40" y="112" width="880" height="52" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="112" width="880" height="52" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <rect x="56" y="123" width="160" height="30" rx="15" fill="#f89820"/>
     <text x="136.0" y="143.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">FIELD</text>
     <text x="240" y="144" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">VERSION_FORMAT</text>
-    <text x="470" y="144" fill="#d6e2ee" font-size="15">compact constructor</text>
+    <text x="470" y="144" fill="#eef4f9" font-size="15">compact constructor</text>
     <text x="780" y="144" fill="#ffffff" font-size="16" font-weight="700">422</text>
-    <rect x="40" y="176" width="880" height="52" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="176" width="880" height="52" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <rect x="56" y="187" width="160" height="30" rx="15" fill="#f89820"/>
     <text x="136.0" y="207.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">AGGREGATE</text>
     <text x="240" y="208" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">LITE_BUDGET</text>
-    <text x="470" y="208" fill="#d6e2ee" font-size="15">record over several fields</text>
+    <text x="470" y="208" fill="#eef4f9" font-size="15">record over several fields</text>
     <text x="780" y="208" fill="#ffffff" font-size="16" font-weight="700">422</text>
-    <rect x="40" y="240" width="880" height="52" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="40" y="240" width="880" height="52" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <rect x="56" y="251" width="160" height="30" rx="15" fill="#f89820"/>
     <text x="136.0" y="271.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">LIFECYCLE</text>
     <text x="240" y="272" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">RELEASE_STATE</text>
-    <text x="470" y="272" fill="#d6e2ee" font-size="15">sealed states, lesson 5</text>
+    <text x="470" y="272" fill="#fff4e8" font-size="15">sealed states, lesson 5</text>
     <text x="780" y="272" fill="#ffffff" font-size="16" font-weight="700">409</text>
-    <rect x="40" y="304" width="880" height="52" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="304" width="880" height="52" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <rect x="56" y="315" width="160" height="30" rx="15" fill="#f89820"/>
     <text x="136.0" y="335.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">AUTHORIZATION</text>
     <text x="240" y="336" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">NOT_OWNER</text>

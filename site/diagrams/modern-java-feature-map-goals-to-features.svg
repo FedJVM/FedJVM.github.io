@@ -13,42 +13,42 @@
   <rect width="960" height="552" rx="20" fill="url(#modern-java-feature-map-goals-to-features-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">START FROM THE GOAL, THEN PICK THE FEATURE</text>
-    <rect x="40" y="92" width="340" height="50" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="92" width="340" height="50" rx="10" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="123" fill="#ffffff" font-size="16" font-weight="700">Valid values only</text>
     <line x1="384" y1="117.0" x2="456" y2="117.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#modern-java-feature-map-goals-to-features-arrow)"/>
-    <rect x="460" y="92" width="460" height="50" rx="10" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="460" y="92" width="460" height="50" rx="10" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="484" y="123" fill="#ffffff" font-size="16">Records + compact constructors</text>
-    <rect x="40" y="152" width="340" height="50" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="152" width="340" height="50" rx="10" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="183" fill="#ffffff" font-size="16" font-weight="700">Closed lifecycles</text>
     <line x1="384" y1="177.0" x2="456" y2="177.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#modern-java-feature-map-goals-to-features-arrow)"/>
-    <rect x="460" y="152" width="460" height="50" rx="10" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="460" y="152" width="460" height="50" rx="10" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="484" y="183" fill="#ffffff" font-size="16">Sealed interfaces</text>
-    <rect x="40" y="212" width="340" height="50" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="212" width="340" height="50" rx="10" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="243" fill="#ffffff" font-size="16" font-weight="700">Every state handled</text>
     <line x1="384" y1="237.0" x2="456" y2="237.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#modern-java-feature-map-goals-to-features-arrow)"/>
-    <rect x="460" y="212" width="460" height="50" rx="10" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="460" y="212" width="460" height="50" rx="10" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="484" y="243" fill="#ffffff" font-size="16">Pattern matching for switch</text>
-    <rect x="40" y="272" width="340" height="50" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="272" width="340" height="50" rx="10" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="303" fill="#ffffff" font-size="16" font-weight="700">Cheap waiting</text>
     <line x1="384" y1="297.0" x2="456" y2="297.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#modern-java-feature-map-goals-to-features-arrow)"/>
-    <rect x="460" y="272" width="460" height="50" rx="10" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="460" y="272" width="460" height="50" rx="10" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="484" y="303" fill="#ffffff" font-size="16">Virtual threads</text>
-    <rect x="40" y="332" width="340" height="50" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="332" width="340" height="50" rx="10" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="363" fill="#ffffff" font-size="16" font-weight="700">All-or-nothing checks</text>
     <line x1="384" y1="357.0" x2="456" y2="357.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#modern-java-feature-map-goals-to-features-arrow)"/>
-    <rect x="460" y="332" width="460" height="50" rx="10" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="460" y="332" width="460" height="50" rx="10" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="484" y="363" fill="#ffffff" font-size="16">Structured concurrency</text>
-    <text x="896" y="363" fill="#ffd9b3" font-size="13" font-weight="700" text-anchor="end">preview</text>
-    <rect x="40" y="392" width="340" height="50" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="896" y="363" fill="#fff4e8" font-size="13" font-weight="700" text-anchor="end">preview</text>
+    <rect x="40" y="392" width="340" height="50" rx="10" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="423" fill="#ffffff" font-size="16" font-weight="700">SIMD arithmetic</text>
     <line x1="384" y1="417.0" x2="456" y2="417.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#modern-java-feature-map-goals-to-features-arrow)"/>
-    <rect x="460" y="392" width="460" height="50" rx="10" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="460" y="392" width="460" height="50" rx="10" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="484" y="423" fill="#ffffff" font-size="16">Vector API</text>
-    <text x="896" y="423" fill="#ffd9b3" font-size="13" font-weight="700" text-anchor="end">incubator</text>
-    <rect x="40" y="452" width="340" height="50" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="896" y="423" fill="#eef4f9" font-size="13" font-weight="700" text-anchor="end">incubator</text>
+    <rect x="40" y="452" width="340" height="50" rx="10" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="483" fill="#ffffff" font-size="16" font-weight="700">Small objects, less memory</text>
     <line x1="384" y1="477.0" x2="456" y2="477.0" stroke="#9fb6cc" stroke-width="2" marker-end="url(#modern-java-feature-map-goals-to-features-arrow)"/>
-    <rect x="460" y="452" width="460" height="50" rx="10" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="460" y="452" width="460" height="50" rx="10" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="484" y="483" fill="#ffffff" font-size="16">Compact object headers</text>
     <text x="40" y="530" fill="#9fb6cc" font-size="14">Green needs no extra flag; preview and incubator features do.</text>
   </g>

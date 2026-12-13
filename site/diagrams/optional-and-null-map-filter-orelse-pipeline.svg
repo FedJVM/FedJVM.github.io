@@ -13,43 +13,43 @@
   <rect width="960" height="440" rx="20" fill="url(#optional-and-null-map-filter-orelse-pipeline-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONE PIPELINE, TWO LANES</text>
-    <rect x="40" y="76" width="190" height="44" rx="10" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="40" y="76" width="190" height="44" rx="10" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="135" y="104" fill="#ffffff" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">findEmail(id)</text>
-    <rect x="270" y="76" width="190" height="44" rx="10" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="270" y="76" width="190" height="44" rx="10" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="365" y="104" fill="#ffffff" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">map(host)</text>
-    <rect x="500" y="76" width="190" height="44" rx="10" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="500" y="76" width="190" height="44" rx="10" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="595" y="104" fill="#ffffff" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">filter(not blank)</text>
-    <rect x="730" y="76" width="190" height="44" rx="10" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="730" y="76" width="190" height="44" rx="10" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="825" y="104" fill="#ffffff" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">orElse("unknown")</text>
-    <rect x="40" y="150" width="190" height="70" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
-    <text x="64" y="178" fill="#9fb6cc" font-size="13">present</text>
+    <rect x="40" y="150" width="190" height="70" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
+    <text x="64" y="178" fill="#eafaf0" font-size="13">present</text>
     <text x="64" y="202" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">ada@example.com</text>
     <line x1="232" y1="185" x2="266" y2="185" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-map-filter-orelse-pipeline-arrow)"/>
-    <rect x="270" y="150" width="190" height="70" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
-    <text x="294" y="178" fill="#9fb6cc" font-size="13">present</text>
+    <rect x="270" y="150" width="190" height="70" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
+    <text x="294" y="178" fill="#eafaf0" font-size="13">present</text>
     <text x="294" y="202" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">example.com</text>
     <line x1="462" y1="185" x2="496" y2="185" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-map-filter-orelse-pipeline-arrow)"/>
-    <rect x="500" y="150" width="190" height="70" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
-    <text x="524" y="178" fill="#9fb6cc" font-size="13">present</text>
+    <rect x="500" y="150" width="190" height="70" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
+    <text x="524" y="178" fill="#eafaf0" font-size="13">present</text>
     <text x="524" y="202" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">example.com</text>
     <line x1="692" y1="185" x2="726" y2="185" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-map-filter-orelse-pipeline-arrow)"/>
-    <rect x="730" y="150" width="190" height="70" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
-    <text x="754" y="178" fill="#9fb6cc" font-size="13">String</text>
+    <rect x="730" y="150" width="190" height="70" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
+    <text x="754" y="178" fill="#eef4f9" font-size="13">String</text>
     <text x="754" y="202" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">example.com</text>
-    <rect x="40" y="300" width="190" height="70" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
-    <text x="64" y="328" fill="#9fb6cc" font-size="13">empty</text>
+    <rect x="40" y="300" width="190" height="70" rx="12" fill="#34506e" stroke="#34506e"/>
+    <text x="64" y="328" fill="#eef4f9" font-size="13">empty</text>
     <text x="64" y="352" fill="#ffffff" font-size="14">no email</text>
     <line x1="232" y1="335" x2="266" y2="335" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-map-filter-orelse-pipeline-arrow)"/>
-    <rect x="270" y="300" width="190" height="70" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
-    <text x="294" y="328" fill="#9fb6cc" font-size="13">empty</text>
+    <rect x="270" y="300" width="190" height="70" rx="12" fill="#34506e" stroke="#34506e"/>
+    <text x="294" y="328" fill="#eef4f9" font-size="13">empty</text>
     <text x="294" y="352" fill="#ffffff" font-size="14">map skipped</text>
     <line x1="462" y1="335" x2="496" y2="335" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-map-filter-orelse-pipeline-arrow)"/>
-    <rect x="500" y="300" width="190" height="70" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
-    <text x="524" y="328" fill="#9fb6cc" font-size="13">empty</text>
+    <rect x="500" y="300" width="190" height="70" rx="12" fill="#34506e" stroke="#34506e"/>
+    <text x="524" y="328" fill="#eef4f9" font-size="13">empty</text>
     <text x="524" y="352" fill="#ffffff" font-size="14">still empty</text>
     <line x1="692" y1="335" x2="726" y2="335" stroke="#9fb6cc" stroke-width="2" marker-end="url(#optional-and-null-map-filter-orelse-pipeline-arrow)"/>
-    <rect x="730" y="300" width="190" height="70" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
-    <text x="754" y="328" fill="#9fb6cc" font-size="13">String</text>
+    <rect x="730" y="300" width="190" height="70" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
+    <text x="754" y="328" fill="#eef4f9" font-size="13">String</text>
     <text x="754" y="352" fill="#ffffff" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">"unknown"</text>
     <path d="M365,222 L365,260 L595,260 L595,296" fill="none" stroke="#9fb6cc" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#optional-and-null-map-filter-orelse-pipeline-arrow)"/>
     <text x="380" y="252" fill="#ffd9b3" font-size="13">blank host: filter returns empty</text>

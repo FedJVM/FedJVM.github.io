@@ -16,40 +16,40 @@
   <rect width="960" height="520" rx="20" fill="url(#follow-a-change-end-to-end-six-chapters-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">SIX CHAPTERS, ONE STORY</text>
-    <rect x="40" y="80" width="260" height="160" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="80" width="260" height="160" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="114" fill="#ffffff" font-size="17" font-weight="700">1 Studio ships</text>
-    <text x="64" y="142" fill="#9fb6cc" font-size="14">Nebula Studio (U1)</text>
+    <text x="64" y="142" fill="#eef4f9" font-size="14">Nebula Studio (U1)</text>
     <text x="64" y="178" fill="#ffffff" font-size="14">staged, signed, live</text>
-    <text x="64" y="206" fill="#c8d6e4" font-size="14">named rules, sealed lifecycle</text>
+    <text x="64" y="206" fill="#eef4f9" font-size="14">named rules, sealed lifecycle</text>
     <line x1="302" y1="160" x2="346" y2="160" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-six-chapters-arrow)"/>
-    <rect x="350" y="80" width="260" height="160" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="350" y="80" width="260" height="160" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="374" y="114" fill="#ffffff" font-size="17" font-weight="700">2 Partner joins</text>
-    <text x="374" y="142" fill="#9fb6cc" font-size="14">Arcade Hub (U4), Morgan</text>
+    <text x="374" y="142" fill="#eef4f9" font-size="14">Arcade Hub (U4), Morgan</text>
     <text x="374" y="178" fill="#ffffff" font-size="14">Pending, then Active</text>
-    <text x="374" y="206" fill="#c8d6e4" font-size="14">PARTNER_STATE refusal</text>
+    <text x="374" y="206" fill="#eef4f9" font-size="14">PARTNER_STATE refusal</text>
     <line x1="612" y1="160" x2="656" y2="160" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-six-chapters-arrow)"/>
-    <rect x="660" y="80" width="260" height="160" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="660" y="80" width="260" height="160" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="684" y="114" fill="#ffffff" font-size="17" font-weight="700">3 Players ready</text>
-    <text x="684" y="142" fill="#9fb6cc" font-size="14">Priya (U2), Sam (U3)</text>
+    <text x="684" y="142" fill="#eef4f9" font-size="14">Priya (U2), Sam (U3)</text>
     <text x="684" y="178" fill="#ffffff" font-size="14">embed session, manifest</text>
-    <text x="684" y="206" fill="#c8d6e4" font-size="14">a projection per tier</text>
-    <rect x="40" y="280" width="260" height="160" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <text x="684" y="206" fill="#eef4f9" font-size="14">a projection per tier</text>
+    <rect x="40" y="280" width="260" height="160" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="64" y="314" fill="#ffffff" font-size="17" font-weight="700">4 The match</text>
-    <text x="64" y="342" fill="#9fb6cc" font-size="14">Priya against Sam</text>
+    <text x="64" y="342" fill="#fff4e8" font-size="14">Priya against Sam</text>
     <text x="64" y="378" fill="#ffffff" font-size="14">ActiveSimulation, Settled</text>
-    <text x="64" y="406" fill="#c8d6e4" font-size="14">server clock, rewards once</text>
+    <text x="64" y="406" fill="#fff4e8" font-size="14">server clock, rewards once</text>
     <line x1="302" y1="360" x2="346" y2="360" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-six-chapters-arrow)"/>
-    <rect x="350" y="280" width="260" height="160" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="350" y="280" width="260" height="160" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="374" y="314" fill="#ffffff" font-size="17" font-weight="700">5 A cheat</text>
-    <text x="374" y="342" fill="#9fb6cc" font-size="14">a hacked client</text>
+    <text x="374" y="342" fill="#fff0ee" font-size="14">a hacked client</text>
     <text x="374" y="378" fill="#ffffff" font-size="14">four refusals, five strikes</text>
     <text x="374" y="406" fill="#c8d6e4" font-size="14">QuarantinedVoid</text>
     <line x1="612" y1="360" x2="656" y2="360" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-six-chapters-arrow)"/>
-    <rect x="660" y="280" width="260" height="160" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="660" y="280" width="260" height="160" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="684" y="314" fill="#ffffff" font-size="17" font-weight="700">6 The verdict</text>
-    <text x="684" y="342" fill="#9fb6cc" font-size="14">Morgan (U5)</text>
+    <text x="684" y="342" fill="#eafaf0" font-size="14">Morgan (U5)</text>
     <text x="684" y="378" fill="#ffffff" font-size="14">uphold or overturn</text>
-    <text x="684" y="406" fill="#c8d6e4" font-size="14">audit trail from the log</text>
+    <text x="684" y="406" fill="#eafaf0" font-size="14">audit trail from the log</text>
     <path d="M 790 242 L 790 260 L 170 260 L 170 276" fill="none" stroke="#9fb6cc" stroke-width="2" marker-end="url(#follow-a-change-end-to-end-six-chapters-arrow)"/>
     <text x="40" y="494" fill="#9fb6cc" font-size="15">Every change, by every actor, goes through the mutation gateway and leaves a transition.</text>
   </g>

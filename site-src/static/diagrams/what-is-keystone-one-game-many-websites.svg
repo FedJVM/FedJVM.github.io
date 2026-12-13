@@ -16,35 +16,35 @@
   <rect width="960" height="440" rx="20" fill="url(#what-is-keystone-one-game-many-websites-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">ONE GAME, MANY WEBSITES</text>
-    <rect x="40" y="80" width="250" height="100" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="80" width="250" height="100" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="114" fill="#ffffff" font-size="17" font-weight="700">U1 Game developer</text>
-    <text x="64" y="142" fill="#c8d6e4" font-size="15">uploads a release,</text>
-    <text x="64" y="164" fill="#c8d6e4" font-size="15">declares the rules</text>
-    <rect x="40" y="250" width="250" height="100" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <text x="64" y="142" fill="#eef4f9" font-size="15">uploads a release,</text>
+    <text x="64" y="164" fill="#eef4f9" font-size="15">declares the rules</text>
+    <rect x="40" y="250" width="250" height="100" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="284" fill="#ffffff" font-size="17" font-weight="700">U5 Operator</text>
     <text x="64" y="312" fill="#c8d6e4" font-size="15">reviews quarantines,</text>
     <text x="64" y="334" fill="#c8d6e4" font-size="15">upholds or overturns</text>
-    <rect x="340" y="80" width="280" height="270" rx="14" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="340" y="80" width="280" height="270" rx="14" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="364" y="116" fill="#ffffff" font-size="18" font-weight="700">Keystone</text>
-    <text x="364" y="156" fill="#d6e2ee" font-size="15">hosts signed releases</text>
-    <text x="364" y="186" fill="#d6e2ee" font-size="15">referees every match</text>
-    <text x="364" y="216" fill="#d6e2ee" font-size="15">keeps inventories</text>
-    <text x="364" y="246" fill="#d6e2ee" font-size="15">logs every change</text>
+    <text x="364" y="156" fill="#fff4e8" font-size="15">hosts signed releases</text>
+    <text x="364" y="186" fill="#fff4e8" font-size="15">referees every match</text>
+    <text x="364" y="216" fill="#fff4e8" font-size="15">keeps inventories</text>
+    <text x="364" y="246" fill="#fff4e8" font-size="15">logs every change</text>
     <rect x="364" y="290" width="160" height="30" rx="15" fill="#f89820"/>
     <text x="444.0" y="310.0" fill="#1d0e00" font-size="14" font-weight="700" text-anchor="middle">one server</text>
     <line x1="292" y1="130" x2="336" y2="130" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-one-game-many-websites-arrow)"/>
     <line x1="336" y1="300" x2="292" y2="300" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-one-game-many-websites-arrow)"/>
-    <rect x="670" y="80" width="250" height="80" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="670" y="80" width="250" height="80" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="694" y="112" fill="#ffffff" font-size="16" font-weight="700">Studio&#x27;s own site</text>
-    <text x="694" y="138" fill="#c8d6e4" font-size="14">U2 direct player</text>
+    <text x="694" y="138" fill="#eafaf0" font-size="14">U2 direct player</text>
     <line x1="622" y1="120" x2="666" y2="120" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-one-game-many-websites-arrow)"/>
-    <rect x="670" y="175" width="250" height="80" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="670" y="175" width="250" height="80" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="694" y="207" fill="#ffffff" font-size="16" font-weight="700">Partner site A</text>
-    <text x="694" y="233" fill="#c8d6e4" font-size="14">U3 player · U4 operator</text>
+    <text x="694" y="233" fill="#eafaf0" font-size="14">U3 player · U4 operator</text>
     <line x1="622" y1="215" x2="666" y2="215" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-one-game-many-websites-arrow)"/>
-    <rect x="670" y="270" width="250" height="80" rx="12" fill="#17703f" fill-opacity="0.3" stroke="#5bd08a" stroke-width="1.5"/>
+    <rect x="670" y="270" width="250" height="80" rx="12" fill="#1d7a48" stroke="#1d7a48" stroke-width="1.5"/>
     <text x="694" y="302" fill="#ffffff" font-size="16" font-weight="700">Partner site B</text>
-    <text x="694" y="328" fill="#c8d6e4" font-size="14">U3 player · U4 operator</text>
+    <text x="694" y="328" fill="#eafaf0" font-size="14">U3 player · U4 operator</text>
     <line x1="622" y1="310" x2="666" y2="310" stroke="#9fb6cc" stroke-width="2" marker-end="url(#what-is-keystone-one-game-many-websites-arrow)"/>
     <text x="40" y="400" fill="#9fb6cc" font-size="15">Partners restyle the game and bring players; the server alone decides who wins.</text>
   </g>

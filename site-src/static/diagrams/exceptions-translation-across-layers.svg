@@ -13,27 +13,27 @@
   <rect width="960" height="480" rx="20" fill="url(#exceptions-translation-across-layers-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">TRANSLATING EXCEPTIONS AT EACH LAYER</text>
-    <rect x="40" y="76" width="560" height="72" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.2"/>
+    <rect x="40" y="76" width="560" height="72" rx="12" fill="#34506e" stroke="#34506e"/>
     <text x="64" y="106" fill="#ffffff" font-size="17" font-weight="700">HTTP client</text>
     <text x="64" y="130" fill="#c8d6e4" font-size="14">application/problem+json: type, title, status, detail</text>
-    <rect x="640" y="76" width="280" height="72" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <rect x="640" y="76" width="280" height="72" rx="12" fill="#3a4a5c" stroke="#3a4a5c"/>
     <text x="664" y="118" fill="#c8d6e4" font-size="14">no stack traces in the body</text>
-    <rect x="40" y="172" width="560" height="72" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="172" width="560" height="72" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="202" fill="#ffffff" font-size="17" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">@RestControllerAdvice</text>
-    <text x="64" y="226" fill="#c8d6e4" font-size="14">the one place exceptions become responses</text>
-    <rect x="640" y="172" width="280" height="72" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <text x="64" y="226" fill="#eef4f9" font-size="14">the one place exceptions become responses</text>
+    <rect x="640" y="172" width="280" height="72" rx="12" fill="#3a4a5c" stroke="#3a4a5c"/>
     <text x="664" y="214" fill="#c8d6e4" font-size="14">log once, here</text>
     <line x1="320" y1="170" x2="320" y2="150" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-translation-across-layers-arrow)"/>
-    <rect x="40" y="268" width="560" height="72" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="40" y="268" width="560" height="72" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="64" y="298" fill="#ffffff" font-size="17" font-weight="700">Service layer</text>
-    <text x="64" y="322" fill="#c8d6e4" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">throws CustomerStoreUnavailableException(id, cause)</text>
-    <rect x="640" y="268" width="280" height="72" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <text x="64" y="322" fill="#fff4e8" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">throws CustomerStoreUnavailableException(id, cause)</text>
+    <rect x="640" y="268" width="280" height="72" rx="12" fill="#3a4a5c" stroke="#3a4a5c"/>
     <text x="664" y="310" fill="#c8d6e4" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Caused by: SQLException</text>
     <line x1="320" y1="266" x2="320" y2="246" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-translation-across-layers-arrow)"/>
-    <rect x="40" y="364" width="560" height="72" rx="12" fill="#b42318" fill-opacity="0.3" stroke="#ff8b80" stroke-width="1.5"/>
+    <rect x="40" y="364" width="560" height="72" rx="12" fill="#a3241a" stroke="#a3241a" stroke-width="1.5"/>
     <text x="64" y="394" fill="#ffffff" font-size="17" font-weight="700">Database driver</text>
     <text x="64" y="418" fill="#c8d6e4" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">throws java.sql.SQLException</text>
-    <rect x="640" y="364" width="280" height="72" rx="12" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="6 5"/>
+    <rect x="640" y="364" width="280" height="72" rx="12" fill="#3a4a5c" stroke="#3a4a5c"/>
     <text x="664" y="406" fill="#c8d6e4" font-size="14">low-level detail stays below</text>
     <line x1="320" y1="362" x2="320" y2="342" stroke="#9fb6cc" stroke-width="2" marker-end="url(#exceptions-translation-across-layers-arrow)"/>
     <text x="336" y="166" fill="#9fb6cc" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">ProblemDetail</text>

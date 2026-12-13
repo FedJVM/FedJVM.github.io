@@ -16,23 +16,23 @@
   <rect width="960" height="400" rx="20" fill="url(#mutation-gateway-capability-types-bg)"/>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="40" y="52" fill="#ffd9b3" font-size="15" font-weight="700" letter-spacing="2">CAPABILITIES AS A SEALED TYPE</text>
-    <rect x="270" y="76" width="420" height="64" rx="12" fill="#e76f00" fill-opacity="0.16" stroke="#f89820" stroke-width="1.5"/>
+    <rect x="270" y="76" width="420" height="64" rx="12" fill="#b35400" stroke="#b35400" stroke-width="1.5"/>
     <text x="480" y="116" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace" text-anchor="middle">sealed interface Capability</text>
     <line x1="180" y1="196" x2="360" y2="144" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-capability-types-arrow)"/>
-    <rect x="40" y="200" width="280" height="116" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="40" y="200" width="280" height="116" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="64" y="234" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">StudioCapability</text>
-    <text x="64" y="262" fill="#9fb6cc" font-size="14">from a studio key</text>
-    <text x="64" y="290" fill="#c8d6e4" font-size="14">stage, sign, goLive, retire</text>
+    <text x="64" y="262" fill="#eef4f9" font-size="14">from a studio key</text>
+    <text x="64" y="290" fill="#eef4f9" font-size="14">stage, sign, goLive, retire</text>
     <line x1="480" y1="196" x2="480" y2="144" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-capability-types-arrow)"/>
-    <rect x="340" y="200" width="280" height="116" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="340" y="200" width="280" height="116" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="364" y="234" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">PartnerCapability</text>
-    <text x="364" y="262" fill="#9fb6cc" font-size="14">from a partner key</text>
-    <text x="364" y="290" fill="#c8d6e4" font-size="14">restyle its own site</text>
+    <text x="364" y="262" fill="#eef4f9" font-size="14">from a partner key</text>
+    <text x="364" y="290" fill="#eef4f9" font-size="14">restyle its own site</text>
     <line x1="780" y1="196" x2="600" y2="144" stroke="#9fb6cc" stroke-width="2" marker-end="url(#mutation-gateway-capability-types-arrow)"/>
-    <rect x="640" y="200" width="280" height="116" rx="12" fill="#5382a1" fill-opacity="0.28" stroke="#5382a1" stroke-width="1.5"/>
+    <rect x="640" y="200" width="280" height="116" rx="12" fill="#2f6f9a" stroke="#2f6f9a" stroke-width="1.5"/>
     <text x="664" y="234" fill="#ffffff" font-size="15" font-weight="700" font-family="ui-monospace, Menlo, Consolas, monospace">OperatorCapability</text>
-    <text x="664" y="262" fill="#9fb6cc" font-size="14">from the operator key</text>
-    <text x="664" y="290" fill="#c8d6e4" font-size="14">activate, suspend, read log</text>
+    <text x="664" y="262" fill="#eef4f9" font-size="14">from the operator key</text>
+    <text x="664" y="290" fill="#eef4f9" font-size="14">activate, suspend, read log</text>
     <text x="40" y="362" fill="#9fb6cc" font-size="15">A method that takes StudioCapability cannot be called from partner code at all.</text>
   </g>
 </svg>
